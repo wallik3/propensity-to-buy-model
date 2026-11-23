@@ -1,1 +1,58 @@
 # propensity-to-buy-model
+
+An open rebuild of a bank's insurance and investment propensity stack, running
+on synthetic data: revenue-based lead scoring, trigger features from
+transactions, bandit-driven retargeting and a real-time coverage advisor for
+relationship managers. See [docs/BRIEF.md](docs/BRIEF.md) for the plan and
+status.
+
+## Quickstart
+
+```bash
+pip install -e ".[dev]"
+python -m ptb.data --customers 5000 --out data/synthetic   # ~20 s, ~21 MB
+pytest
+```
+
+```python
+from ptb.data import GeneratorConfig, generate
+
+bank = generate(GeneratorConfig(n_customers=5000, n_months=24))
+bank.transactions.head()
+```
+
+## Synthetic data (`ptb.data`)
+
+A month-by-month simulation of a retail bank's customers. Life events shift a
+customer's state and briefly raise their propensity to buy. Purchases depend on
+observable traits, hidden traits, the life-cover gap, recent triggers and a
+market trend (year-end tax season, plus an investment-market shock in month
+15). The behaviour a model should pick up only shows in the raw transactions.
+
+**Tables a model may use**
+
+| Table | Grain | Notes |
+|---|---|---|
+| `customers` | customer | Profile at the start of the window: age, occupation, declared income, dependents, branch, deposits, mortgage |
+| `holdings` | policy / fund | In-house insurance and fund holdings, both pre-existing (`source=initial`) and bought in the window |
+| `transactions` | transaction | `txn_code`, `direction`, `counterparty_type`, `counterparty_name`. Shows payroll and bonuses, self-transfers, transfers to brokers and fund houses, premiums to other insurers, maturity payouts |
+| `purchases` | purchase | Target events with `revenue`: commission on first-year premium for insurance, 2% fee on the amount invested |
+
+**Ground truth (for evaluation only)**
+
+| Table | What it holds |
+|---|---|
+| `life_events` | The true trigger events: bonus, salary raise, marriage, new child, policy maturity |
+| `customer_latent` | Hidden risk appetite, savings propensity, life cover held at other insurers, random effects |
+| `truth_monthly` | Per customer-month state, coverage need and gap, trigger boosts, true purchase probabilities |
+| `market` | True monthly trend per product line |
+
+Signals the generator plants for later components to recover:
+
+- Purchase rates roughly triple in the months after a trigger.
+- Self-transfer frequency tracks savings propensity, and transfers to brokers or
+  fund houses track risk appetite.
+- About 75% of outside life cover is visible through premium payments to other
+  insurers; the rest is paid from other banks.
+- Revenue is zero for most customer-months and right-skewed when positive,
+  which is the shape Tweedie regression is built for.
