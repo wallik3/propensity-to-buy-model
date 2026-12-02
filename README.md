@@ -13,6 +13,7 @@ pip install -e ".[dev]"
 python -m ptb.data --customers 5000 --out data/synthetic   # ~20 s, ~21 MB
 python -m ptb.features --data data/synthetic --out data/features  # ~3 s plus grading report
 python -m ptb.scoring --data data/synthetic --out data/scoring     # ~15 s backtest + latest scores
+python -m ptb.bandit --data data/synthetic --out data/bandit       # ~25 s follow-up simulation
 pytest
 ```
 
@@ -74,4 +75,13 @@ adjustment. A rolling backtest refits each month using only what was known at
 the time. The top 10% of customers capture 34% of next-3-month insurance
 revenue and 57% of investment revenue. Details are in
 [docs/SCORING.md](docs/SCORING.md).
+
+## Follow-up bandit (`ptb.bandit`)
+
+Simulates three follow-ups for investment leads (contact now, wait for a
+trigger, no action) under a stated response model, and runs bandit policies
+that learn the best one per potential tier. Waiting for a trigger wins for
+high-potential leads, and a Thompson sampling policy with a safe cold start
+learns that at low cost. Details and the sensitivity to the assumptions are in
+[docs/BANDIT.md](docs/BANDIT.md).
 
