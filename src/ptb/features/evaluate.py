@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from ptb.features.hot_leads import HOT_RULES
 from ptb.features.panel import FeatureSet
 from ptb.features.triggers import TRIGGER_TYPES, evaluate_triggers
 
@@ -80,6 +81,36 @@ def trigger_lift(fs: FeatureSet) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def hot_lead_performance(fs: FeatureSet, purchases: pd.DataFrame) -> pd.DataFrame:
+    """For each trigger, the share of new hot leads who buy the offered product while hot,
+    against the rate for customers who are not hot over a window of the same length."""
+    p = fs.panel
+    months = np.sort(p.month.unique())
+    m = len(months)
+    ids = p.customer_id.unique()
+    cidx = pd.Categorical(purchases.customer_id, categories=ids).codes
+    midx = np.searchsorted(months, purchases.purchase_date.dt.to_period("M").dt.to_timestamp().to_numpy())
+    hot = p.hot_lead.to_numpy().reshape(len(ids), m)
+    new = p.hot_lead_new.to_numpy().reshape(len(ids), m)
+    trig = p.hot_lead_trigger.to_numpy().reshape(len(ids), m)
+    rows = []
+    for typ, (window, product) in HOT_RULES.items():
+        sel = (purchases.product_line == product).to_numpy()
+        buy = np.zeros((len(ids), m), dtype=bool)
+        buy[cidx[sel], midx[sel]] = True
+        # bought at any point in [t, t + window), for every start month that has a full window
+        ahead = np.zeros((len(ids), m - window + 1), dtype=bool)
+        for k in range(window):
+            ahead |= buy[:, k:m - window + 1 + k]
+        lead = (new & (trig == typ))[:, :ahead.shape[1]]
+        cold = ~hot[:, :ahead.shape[1]]
+        rate, base = ahead[lead].mean(), ahead[cold].mean()
+        rows.append({"trigger": typ, "product": product, "window_months": window,
+                     "new_hot_leads": int(lead.sum()), "conversion": rate,
+                     "baseline": base, "lift": rate / base})
+    return pd.DataFrame(rows)
+
+
 def feature_report(fs: FeatureSet, bank) -> dict:
     return {
         "triggers": evaluate_triggers(fs.triggers, bank.life_events),
@@ -87,5 +118,6 @@ def feature_report(fs: FeatureSet, bank) -> dict:
         "external_cover": external_cover_detection(fs, bank),
         "gap_spearman": gap_recovery(fs, bank),
         "trigger_lift": trigger_lift(fs),
+        "hot_leads": hot_lead_performance(fs, bank.purchases),
         "top_features": target_association(fs),
     }

@@ -3,8 +3,10 @@ import pandas as pd
 import pytest
 
 from ptb.data import GeneratorConfig, generate
-from ptb.features import TARGET_COLUMNS, build_features, build_features_from_bank
-from ptb.features.evaluate import external_cover_detection, gap_recovery, latent_recovery
+from ptb.features import HOT_LEAD_COLUMNS, HOT_RULES, TARGET_COLUMNS, build_features, build_features_from_bank
+from ptb.features.evaluate import (
+    external_cover_detection, gap_recovery, hot_lead_performance, latent_recovery,
+)
 from ptb.features.triggers import evaluate_triggers
 
 
@@ -56,7 +58,7 @@ def test_no_future_data_in_features(bank, fs):
         bank.purchases[bank.purchases.purchase_date < cutoff],
         start=bank.config.start, n_months=bank.config.n_months,
     )
-    cols = ["customer_id", "month", *fs.feature_columns]
+    cols = ["customer_id", "month", *fs.feature_columns, *HOT_LEAD_COLUMNS]
     full = fs.panel.loc[fs.panel.month < cutoff, cols].reset_index(drop=True)
     early = cut.panel.loc[cut.panel.month < cutoff, cols].reset_index(drop=True)
     pd.testing.assert_frame_equal(full, early)
@@ -93,3 +95,35 @@ def test_feature_layer_ignores_answer_key(bank):
     a = build_features_from_bank(bank).panel.drop(columns=TARGET_COLUMNS)
     b = build_features_from_bank(scrambled).panel.drop(columns=TARGET_COLUMNS)
     pd.testing.assert_frame_equal(a, b)
+
+
+def test_hot_leads_follow_the_rules(fs):
+    p = fs.panel
+    assert not set(HOT_LEAD_COLUMNS) & set(fs.feature_columns)
+    hot = p[p.hot_lead]
+    for typ, (window, product) in HOT_RULES.items():
+        rows = hot[hot.hot_lead_trigger == typ]
+        assert len(rows) > 0
+        assert (rows.hot_lead_product == product).all()
+        assert (rows[f"months_since_{typ}"] < window).all()
+    # every live trigger makes the customer hot, and nobody is hot without one
+    live = np.zeros(len(p), dtype=bool)
+    for typ, (window, _) in HOT_RULES.items():
+        live |= (p[f"months_since_{typ}"] < window).to_numpy()
+    assert (live == p.hot_lead.to_numpy()).all()
+    assert (p.hot_lead_new <= p.hot_lead).all()
+
+
+def test_maturity_beats_bonus_when_both_live(fs):
+    p = fs.panel
+    both = p[(p.months_since_policy_maturity < 2) & (p.months_since_bonus < 2)]
+    assert (both.hot_lead_trigger == "policy_maturity").all()
+
+
+def test_hot_leads_convert_above_baseline(bank, fs):
+    # Salary raise is left out: its lift is weak (about 1.2-1.9x) and too noisy to test
+    # at this sample size.
+    perf = hot_lead_performance(fs, bank.purchases).set_index("trigger")
+    assert perf.loc["policy_maturity", "lift"] > 2.0
+    assert perf.loc["bonus", "lift"] > 2.0
+

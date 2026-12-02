@@ -9,9 +9,9 @@ grade the result.
 python -m ptb.features --data data/synthetic --out data/features
 ```
 
-Outputs `panel.csv.gz` (120,000 rows, 52 features + targets for the default
-5,000-customer run) and `triggers.csv.gz` (detected trigger events), then
-prints the grading report below.
+Outputs `panel.csv.gz` (120,000 rows, 52 features, hot-lead flags and targets
+for the default 5,000-customer run) and `triggers.csv.gz` (detected trigger
+events), then prints the grading report below.
 
 ## The panel
 
@@ -101,3 +101,37 @@ Implication: triggers are a real-time signal. They belong in event-driven
 follow-up (the lead pipeline and the bandit), not mainly in the monthly score.
 This matches the original finding that waiting for a trigger works best for
 high-potential leads.
+
+## Hot leads
+
+Decision: keep the monthly score as it is, and route triggers around it. A
+customer with a live trigger is flagged as a **hot lead** for immediate
+follow-up, tagged with the trigger and the product to offer
+(`ptb/features/hot_leads.py`).
+
+| Trigger | Offer | Hot for | Why |
+|---|---|---|---|
+| Policy maturity | investment | report month + 1 | 8.2x then 2.4x lift on investment |
+| Bonus | investment | report month + 1 | 4.1x then 2.7x |
+| Salary raise | insurance | report month only | 1.9x, then below 1x |
+
+When several triggers are live, maturity beats bonus, and bonus beats raise.
+
+Panel columns (not model features): `hot_lead`, `hot_lead_trigger`,
+`hot_lead_product`, and `hot_lead_new`, which is true only in a trigger's
+first hot month so each lead is counted once. `FeatureSet.hot_leads` returns
+just the flagged rows.
+
+**Results** (default run): 3,632 new hot leads over 24 months, 6,237 hot
+customer-months.
+
+| Trigger | New hot leads | Bought the offer while hot | Customers not hot | Lift |
+|---|---|---|---|---|
+| Policy maturity | 321 | 5.3% | 1.0% | 5.5x |
+| Bonus | 2,414 | 3.4% | 1.0% | 3.5x |
+| Salary raise | 665 | 1.2% | 0.6% | 1.9x |
+
+Salary raise is a weak trigger. Its lift ranges from 0.6x to 1.8x across seeds
+at 2,000 customers, because it is detected a month late, after most of the
+effect has passed. Maturity and bonus hold up on every seed tried (2.7x to 11x).
+

@@ -17,6 +17,7 @@ from ptb.features.common import (
     NO_EVENT, Calendar, months_since, rolling_count_positive, rolling_mean, rolling_sum,
     safe_div, to_matrix,
 )
+from ptb.features.hot_leads import hot_lead_columns
 from ptb.features.triggers import INCOME_WINDOW, TRIGGER_TYPES, detect_triggers
 
 LIFE_PRODUCTS = ("term_life", "whole_life", "endowment")
@@ -26,6 +27,8 @@ CATEGORICAL_COLUMNS = ["occupation", "region", "branch_id"]
 # Kept in the panel for filtering, not for modelling: it grows with calendar time in a
 # 24-month window, so a model could use it to learn the market trend.
 META_COLUMNS = ["history_months"]
+# Routing flags for immediate follow-up (see hot_leads.py), not model features.
+HOT_LEAD_COLUMNS = ["hot_lead", "hot_lead_trigger", "hot_lead_product", "hot_lead_new"]
 TARGET_COLUMNS = [
     "rev_insurance_next3", "rev_investment_next3", "rev_total_next3",
     "buy_insurance_next3", "buy_investment_next3", "target_complete",
@@ -45,8 +48,14 @@ class FeatureSet:
 
     @property
     def feature_columns(self) -> list[str]:
-        skip = {"customer_id", "month", *META_COLUMNS, *TARGET_COLUMNS}
+        skip = {"customer_id", "month", *META_COLUMNS, *HOT_LEAD_COLUMNS, *TARGET_COLUMNS}
         return [c for c in self.panel.columns if c not in skip]
+
+    @property
+    def hot_leads(self) -> pd.DataFrame:
+        """One row per customer-month flagged as a hot lead."""
+        cols = ["customer_id", "month", "hot_lead_trigger", "hot_lead_product", "hot_lead_new"]
+        return self.panel.loc[self.panel.hot_lead, cols].reset_index(drop=True)
 
 
 def _transaction_matrices(tx: pd.DataFrame, cal: Calendar) -> dict[str, np.ndarray]:
@@ -209,8 +218,10 @@ def build_features(
     f["coverage_gap_est"] = np.clip(1 - safe_div(f["life_sa_inhouse"] + f["ext_cover_est"], need), 0, 1)
 
     # triggers, as of the month they are reported
+    since_by_type = {}
     for typ in TRIGGER_TYPES:
         since = months_since(trig["detected"][typ])
+        since_by_type[typ] = since
         f[f"months_since_{typ}"] = since
         f[f"{typ}_last3m"] = (since <= 2).astype(float)
     f["bonus_ratio_last3m"] = safe_div(rolling_sum(trig["amount"]["bonus"], 3), income)
@@ -237,6 +248,8 @@ def build_features(
         panel[name] = np.repeat(customers[name].to_numpy(), m)
     for name, arr in f.items():
         panel[name] = np.asarray(arr, dtype=float).ravel()
+    for name, arr in hot_lead_columns(since_by_type).items():
+        panel[name] = arr.ravel()
     for name, arr in targets.items():
         panel[name] = np.where(complete, arr, np.nan).ravel()
     panel["rev_total_next3"] = panel.rev_insurance_next3 + panel.rev_investment_next3

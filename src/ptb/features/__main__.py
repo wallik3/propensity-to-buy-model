@@ -35,6 +35,7 @@ def main() -> None:
     print(f"built in {time.perf_counter() - t0:.1f}s -> {out}")
     print(f"  panel     {len(fs.panel):>9,} rows x {len(fs.feature_columns)} features")
     print(f"  triggers  {len(fs.triggers):>9,} rows")
+    print(f"  hot leads {int(fs.panel.hot_lead_new.sum()):>9,} new, {int(fs.panel.hot_lead.sum()):,} customer-months hot")
     if args.no_report:
         return
 
@@ -45,6 +46,7 @@ def main() -> None:
         print("\nExternal cover", {k: round(v, 3) for k, v in rep["external_cover"].items()})
         print(f"Coverage gap, estimate vs truth (Spearman): {rep['gap_spearman']:.3f}")
         print("\nTrigger lift (bought in next 3 months)\n", rep["trigger_lift"].to_string(index=False))
+        print("\nHot leads (bought the offered product while hot)\n", rep["hot_leads"].to_string(index=False))
         print("\nStrongest features (AUC, bought in next 3 months)\n", rep["top_features"].to_string(index=False))
 
 

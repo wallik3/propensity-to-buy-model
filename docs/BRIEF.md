@@ -48,6 +48,9 @@ under a second.
   self-transfers, external investment, coverage gaps, market trend shifts) so
   each component has something real to recover, and it keeps ground truth
   separate from what a model is allowed to see.
+- Triggers bypass the monthly score: a live trigger flags the customer as a hot
+  lead for immediate follow-up, because the effect fades within 1-2 months
+  (`docs/FEATURES.md`).
 
 ## Status
 
