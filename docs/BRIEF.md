@@ -52,7 +52,7 @@ under a second.
 ## Status
 
 - [x] 0. Synthetic data generator (`ptb.data`)
-- [ ] 1. Features and triggers
+- [x] 1. Features and triggers (`ptb.features`, see `docs/FEATURES.md`)
 - [ ] 2. Tweedie scoring + time-series adjustment
 - [ ] 4. Bandit retargeting simulation
 - [ ] 5. Advisory engine + API

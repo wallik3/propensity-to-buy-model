@@ -11,6 +11,7 @@ status.
 ```bash
 pip install -e ".[dev]"
 python -m ptb.data --customers 5000 --out data/synthetic   # ~20 s, ~21 MB
+python -m ptb.features --data data/synthetic --out data/features  # ~3 s plus grading report
 pytest
 ```
 
@@ -49,10 +50,17 @@ market trend (year-end tax season, plus an investment-market shock in month
 
 Signals the generator plants for later components to recover:
 
-- Purchase rates roughly triple in the months after a trigger.
+- Purchase rates jump in the month of a trigger and fade within 1-2 months.
 - Self-transfer frequency tracks savings propensity, and transfers to brokers or
   fund houses track risk appetite.
 - About 75% of outside life cover is visible through premium payments to other
   insurers; the rest is paid from other banks.
 - Revenue is zero for most customer-months and right-skewed when positive,
   which is the shape Tweedie regression is built for.
+
+## Features and triggers (`ptb.features`)
+
+A customer x month table of 52 as-of features, with revenue over the next
+3 months as the target, plus detectors for bonuses, salary raises and policy
+maturities. Tests check that no feature uses future data. Details and grading
+results are in [docs/FEATURES.md](docs/FEATURES.md).
