@@ -40,8 +40,11 @@ under a second.
 
 ## Decisions
 
-- Stack: Python with numpy, pandas, scikit-learn, statsmodels, scipy; FastAPI
-  for the advisory API later.
+- Stack: Python with numpy, pandas, scikit-learn, LightGBM, statsmodels, scipy;
+  FastAPI for the advisory API later.
+- Lead score: a Tweedie GLM per product line, adjusted to the recent market
+  level by a seasonal forecast at half strength. It beat gradient boosting on
+  every line (`docs/SCORING.md`).
 - Build order: 0 data -> 1 features -> 2 scoring -> 4 bandit -> 5 advisory ->
   3 pipeline -> 6 AutoML.
 - The generator plants the signals the original system relied on (triggers,
@@ -56,7 +59,7 @@ under a second.
 
 - [x] 0. Synthetic data generator (`ptb.data`)
 - [x] 1. Features and triggers (`ptb.features`, see `docs/FEATURES.md`)
-- [ ] 2. Tweedie scoring + time-series adjustment
+- [x] 2. Tweedie scoring + time-series adjustment (`ptb.scoring`, see `docs/SCORING.md`)
 - [ ] 4. Bandit retargeting simulation
 - [ ] 5. Advisory engine + API
 - [ ] 3. Lead journey pipeline

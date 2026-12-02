@@ -12,6 +12,7 @@ status.
 pip install -e ".[dev]"
 python -m ptb.data --customers 5000 --out data/synthetic   # ~20 s, ~21 MB
 python -m ptb.features --data data/synthetic --out data/features  # ~3 s plus grading report
+python -m ptb.scoring --data data/synthetic --out data/scoring     # ~15 s backtest + latest scores
 pytest
 ```
 
@@ -64,3 +65,13 @@ A customer x month table of 52 as-of features, with revenue over the next
 3 months as the target, plus detectors for bonuses, salary raises and policy
 maturities. Tests check that no feature uses future data. Details and grading
 results are in [docs/FEATURES.md](docs/FEATURES.md).
+
+## Lead scoring (`ptb.scoring`)
+
+A Tweedie GLM per product line predicts expected revenue over the next 3
+months, rescaled to the recent market level by a seasonal time-series
+adjustment. A rolling backtest refits each month using only what was known at
+the time. The top 10% of customers capture 34% of next-3-month insurance
+revenue and 57% of investment revenue. Details are in
+[docs/SCORING.md](docs/SCORING.md).
+
