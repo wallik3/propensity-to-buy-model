@@ -9,11 +9,13 @@ status.
 ## Quickstart
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,api]"
 python -m ptb.data --customers 5000 --out data/synthetic   # ~20 s, ~21 MB
 python -m ptb.features --data data/synthetic --out data/features  # ~3 s plus grading report
 python -m ptb.scoring --data data/synthetic --out data/scoring     # ~15 s backtest + latest scores
 python -m ptb.bandit --data data/synthetic --out data/bandit       # ~25 s follow-up simulation
+python -m ptb.advisory --data data/synthetic --customer C0004880   # RM advice for one customer
+uvicorn ptb.advisory.api:app                                        # the same as an HTTP API
 pytest
 ```
 
@@ -84,4 +86,11 @@ that learn the best one per potential tier. Waiting for a trigger wins for
 high-potential leads, and a Thompson sampling policy with a safe cold start
 learns that at low cost. Details and the sensitivity to the assumptions are in
 [docs/BANDIT.md](docs/BANDIT.md).
+
+## RM advisory engine (`ptb.advisory`)
+
+For one customer: their peer group and how their life cover compares, the
+cover they need, and three budget-fit bundles (5%, 10% and 15% of income)
+from a mixed-integer linear program, with talking points for the RM. Full
+advice takes about 20 ms. Details are in [docs/ADVISORY.md](docs/ADVISORY.md).
 

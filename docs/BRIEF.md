@@ -48,6 +48,9 @@ under a second.
 - Follow-up for investment leads: Thompson sampling with a safe cold start.
   Under the default response model it learns to wait for a trigger for
   high-potential leads and do nothing for the rest (`docs/BANDIT.md`).
+- RM advice: k-means peer groups for benchmarking, an income-replacement need,
+  and nested MILP bundles at 5%, 10% and 15% of income, in about 20 ms
+  (`docs/ADVISORY.md`).
 - Build order: 0 data -> 1 features -> 2 scoring -> 4 bandit -> 5 advisory ->
   3 pipeline -> 6 AutoML.
 - The generator plants the signals the original system relied on (triggers,
@@ -64,6 +67,6 @@ under a second.
 - [x] 1. Features and triggers (`ptb.features`, see `docs/FEATURES.md`)
 - [x] 2. Tweedie scoring + time-series adjustment (`ptb.scoring`, see `docs/SCORING.md`)
 - [x] 4. Bandit retargeting simulation (`ptb.bandit`, see `docs/BANDIT.md`)
-- [ ] 5. Advisory engine + API
+- [x] 5. Advisory engine + API (`ptb.advisory`, see `docs/ADVISORY.md`)
 - [ ] 3. Lead journey pipeline
 - [ ] 6. AutoML harness
