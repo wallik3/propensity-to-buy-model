@@ -51,6 +51,10 @@ under a second.
 - RM advice: k-means peer groups for benchmarking, an income-replacement need,
   and nested MILP bundles at 5%, 10% and 15% of income, in about 20 ms
   (`docs/ADVISORY.md`).
+- Lead journey: hot leads are acted on in the trigger month; everything else is
+  routed by expected value (ad, RM call or nothing). Triggered leads get their
+  trigger's product unless the score expects 2x more from the other (then
+  both); salary-raise leads are warm, ads only (`docs/PIPELINE.md`).
 - Build order: 0 data -> 1 features -> 2 scoring -> 4 bandit -> 5 advisory ->
   3 pipeline -> 6 AutoML.
 - The generator plants the signals the original system relied on (triggers,
@@ -68,5 +72,5 @@ under a second.
 - [x] 2. Tweedie scoring + time-series adjustment (`ptb.scoring`, see `docs/SCORING.md`)
 - [x] 4. Bandit retargeting simulation (`ptb.bandit`, see `docs/BANDIT.md`)
 - [x] 5. Advisory engine + API (`ptb.advisory`, see `docs/ADVISORY.md`)
-- [ ] 3. Lead journey pipeline
+- [x] 3. Lead journey pipeline (`ptb.pipeline`, see `docs/PIPELINE.md`)
 - [ ] 6. AutoML harness
