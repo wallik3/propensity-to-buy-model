@@ -73,4 +73,5 @@ under a second.
 - [x] 4. Bandit retargeting simulation (`ptb.bandit`, see `docs/BANDIT.md`)
 - [x] 5. Advisory engine + API (`ptb.advisory`, see `docs/ADVISORY.md`)
 - [x] 3. Lead journey pipeline (`ptb.pipeline`, see `docs/PIPELINE.md`)
+- [x] Dashboard for managers, campaign staff and RMs (`ptb.dashboard`, see `docs/DASHBOARD.md`)
 - [ ] 6. AutoML harness

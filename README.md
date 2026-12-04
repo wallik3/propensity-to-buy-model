@@ -9,7 +9,7 @@ status.
 ## Quickstart
 
 ```bash
-pip install -e ".[dev,api]"
+pip install -e ".[dev,api,dashboard]"
 python -m ptb.data --customers 5000 --out data/synthetic   # ~20 s, ~21 MB
 python -m ptb.features --data data/synthetic --out data/features  # ~3 s plus grading report
 python -m ptb.scoring --data data/synthetic --out data/scoring     # ~15 s backtest + latest scores
@@ -17,6 +17,7 @@ python -m ptb.bandit --data data/synthetic --out data/bandit       # ~25 s follo
 python -m ptb.advisory --data data/synthetic --customer C0004880   # RM advice for one customer
 uvicorn ptb.advisory.api:app                                        # the same as an HTTP API
 python -m ptb.pipeline --data data/synthetic --out data/pipeline   # ~20 s monthly lead journey
+python -m ptb.dashboard && streamlit run src/ptb/dashboard/app.py  # dashboard (needs the [dashboard] extra)
 pytest
 ```
 
@@ -103,4 +104,11 @@ clicks route to an RM or retargeting, and each stage is logged. RMs get a
 capped call list with suggested bundles. Against doing nothing it gains 39k
 THB net over 10 months, where ads to everyone lose 79k. Details are in
 [docs/PIPELINE.md](docs/PIPELINE.md).
+
+## Dashboard (`ptb.dashboard`)
+
+A Streamlit app on a DuckDB store, with three pages: an Overview for managers,
+Campaigns for campaign staff (with audience export), and an RM worklist with
+live advice and call outcomes saved back to the store. Details and screenshots
+are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
