@@ -36,7 +36,7 @@ under a second.
 | 3 | Lead journey pipeline | Event-driven state machine | scored -> ad audience -> engaged -> branch follow-up or retarget |
 | 4 | Investment retargeting | Multi-armed bandit (Thompson sampling per segment) | Best follow-up action per lead |
 | 5 | RM advisory engine | Clustering + linear programming | Peer coverage gap, coverage amount, cheapest bundle in budget, < 1 s |
-| 6 | AutoML harness | Train / evaluate / register loop | Quick prototyping for the models above (optional, small) |
+| 6 | AutoML harness | Train / evaluate / register loop | Dropped from the plan |
 
 ## Decisions
 
@@ -56,7 +56,8 @@ under a second.
   trigger's product unless the score expects 2x more from the other (then
   both); salary-raise leads are warm, ads only (`docs/PIPELINE.md`).
 - Build order: 0 data -> 1 features -> 2 scoring -> 4 bandit -> 5 advisory ->
-  3 pipeline -> 6 AutoML.
+  3 pipeline -> dashboard.
+- AutoML harness (component 6): dropped from the plan.
 - The generator plants the signals the original system relied on (triggers,
   self-transfers, external investment, coverage gaps, market trend shifts) so
   each component has something real to recover, and it keeps ground truth
@@ -74,4 +75,3 @@ under a second.
 - [x] 5. Advisory engine + API (`ptb.advisory`, see `docs/ADVISORY.md`)
 - [x] 3. Lead journey pipeline (`ptb.pipeline`, see `docs/PIPELINE.md`)
 - [x] Dashboard for managers, campaign staff and RMs (`ptb.dashboard`, see `docs/DASHBOARD.md`)
-- [ ] 6. AutoML harness
