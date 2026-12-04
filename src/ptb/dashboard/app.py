@@ -1,4 +1,4 @@
-"""Lead pipeline dashboard: Overview (managers), Campaigns (campaign staff), RM worklist (branch RMs).
+"""Lead pipeline dashboard: Overview and Customer journey (managers), Campaigns (campaign staff), RM worklist (branch RMs).
 
 Build the data first:  python -m ptb.dashboard
 Then run:              streamlit run src/ptb/dashboard/app.py
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import altair as alt
 import duckdb
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -185,6 +186,182 @@ def route_of(j: pd.DataFrame) -> pd.Series:
          "Ad, clicked", "Ad, no click"], "No action"), index=j.index)
 
 
+
+# ------------------------------------------------------------------ customer journey (journey-first overview)
+SEG_COLORS = {"Hot lead": "#c2410c", "Warm lead": "#d28e05", "Scored: top 10%": "#1b64be",
+              "Scored: 10-30%": "#6aabf1", "Scored: rest": "#9aa4b2"}
+ACTION_COLORS = {"RM call": "#5b3fd0", "Ad": "#1b64be", "No action": "#c3cad2"}
+
+
+def journey_page():
+    import plotly.graph_objects as go
+
+    from ptb.dashboard import journey_view as jv
+
+    st.title("Customer journey")
+    st.caption("Who we target, why, what we do, what happens next, and what each journey is worth. "
+               "Money figures are expected values against doing nothing for the same customers.")
+    months = month_filter("jr_months")
+    meta = table("meta").iloc[0]
+    a = json.loads(meta.assumptions)
+    j = table("journeys")
+    j = jv.annotate(j[j.month.isin(months)], a)
+    n = len(j)
+
+    # 1 -------------------------------------------------------------
+    st.header("1. Customer base")
+    c = st.columns(4)
+    c[0].metric("Customers", f"{j.customer_id.nunique():,}")
+    c[1].metric("Months", len(months))
+    c[2].metric("Customer-months", f"{n:,}", help="Every customer is reconsidered every month, so each month is a separate lead")
+    c[3].metric("Digitally active", f"{j.drop_duplicates('customer_id').digital.mean():.0%}", help="Reachable by online ads")
+    st.write("Every customer is eligible every month. At each month-end they get a lead score: expected revenue over "
+             "the next 3 months. Triggers (bonus, policy maturity, salary raise) are detected from transactions as they happen.")
+
+    # 2 -------------------------------------------------------------
+    st.header("2. Targeting and segmentation")
+    seg = jv.segment_table(j)
+    hot = seg.set_index("segment").loc["Hot lead"]
+    st.write(f"Customers are split by **why** they might buy now. A trigger makes a customer a hot or warm lead; everyone else "
+             f"is ranked by their lead score. **{int(hot.acted_on):,} of {int(hot.lead_months):,} hot-lead months "
+             f"({hot.acted_share:.0%})** were acted on. For the rest, the offered product scored too low for a call or an ad to pay.")
+    seg_view = seg.assign(who=seg.segment.map(jv.SEGMENT_HELP), not_acted=seg.lead_months - seg.acted_on)
+    if True:
+        st.dataframe(seg_view[["segment", "who", "lead_months", "acted_on", "acted_share", "exp_revenue_score"]],
+                     hide_index=True, width="stretch", column_config={
+                         "segment": "Segment", "who": "Who", "lead_months": st.column_config.NumberColumn("Customer-months", format="%,d"),
+                         "acted_on": st.column_config.NumberColumn("Acted on", format="%,d"),
+                         "acted_share": st.column_config.NumberColumn("Share acted on", format="percent"),
+                         "exp_revenue_score": st.column_config.NumberColumn("Avg lead score, THB", format="%,.0f")})
+    if True:
+        long = seg_view.melt(id_vars="segment", value_vars=["acted_on", "not_acted"], var_name="status", value_name="leads")
+        long["status"] = long.status.map({"acted_on": "Acted on", "not_acted": "Not acted on"})
+        ch = alt.Chart(long).mark_bar().encode(
+            y=alt.Y("segment:N", sort=jv.SEGMENTS, title=None, axis=alt.Axis(labelLimit=160, labelOverlap=False)),
+            x=alt.X("leads:Q", title="Customer-months"),
+            color=alt.Color("status:N", scale=alt.Scale(domain=["Acted on", "Not acted on"], range=[ACCENT, "#d9dee4"]),
+                            legend=alt.Legend(orient="bottom", title=None)),
+            tooltip=["segment", "status", alt.Tooltip("leads:Q", format=",")])
+        st.altair_chart(ch.properties(height=alt.Step(30)), width="stretch")
+
+    # 3 -------------------------------------------------------------
+    st.header("3. Action strategy by segment")
+    st.markdown(
+        f"Each lead gets the action whose **estimated extra revenue beats its cost**, judged from the lead score, the trigger, and later the click:\n"
+        f"- **RM call ({a['rm_cost']:.0f} THB):** if a call is worth more than it costs and more than an ad. Hot leads are called in the "
+        f"trigger month, first in line; other leads in the monthly batch. Each branch takes at most {a['rm_capacity_per_branch']} calls a month.\n"
+        f"- **Ad ({a['ad_cost']:.0f} THB):** if the customer is digitally active and an ad is worth more than it costs. Warm leads get ads only.\n"
+        f"- **Ad, then click:** a click doubles the estimate. If a call is now worth it, the lead goes to an RM; otherwise it is retargeted.\n"
+        f"- **Otherwise, no action.**")
+    left, right = st.columns([2, 3])
+    with left:
+        st.subheader("First action, by segment")
+        mix = jv.action_mix(j)
+        ch = alt.Chart(mix).mark_bar().encode(
+            y=alt.Y("segment:N", sort=jv.SEGMENTS, title=None, axis=alt.Axis(labelLimit=160, labelOverlap=False)),
+            x=alt.X("share:Q", stack="normalize", title="Share of customer-months", axis=alt.Axis(format="%")),
+            color=alt.Color("first_action:N", scale=alt.Scale(domain=jv.FIRST_ACTIONS, range=list(ACTION_COLORS.values())),
+                            legend=alt.Legend(orient="bottom", title=None)),
+            order=alt.Order("first_action:N", sort="ascending"),
+            tooltip=["segment", "first_action", alt.Tooltip("leads:Q", format=","), alt.Tooltip("share:Q", format=".0%")])
+        st.altair_chart(ch.properties(height=alt.Step(34)), width="stretch")
+    with right:
+        st.subheader("Where acted-on leads go")
+        nodes, links = jv.sankey_links(j)
+        idx = {name: i for i, name in enumerate(nodes)}
+        color = [SEG_COLORS.get(nm, "#8a94a3") for nm in nodes]
+        fig = go.Figure(go.Sankey(
+            arrangement="snap",
+            node=dict(label=[f"{nm}" for nm in nodes], color=color, pad=14, thickness=14,
+                      hovertemplate="%{label}: %{value:,} customer-months<extra></extra>"),
+            link=dict(source=[idx[s] for s in links.source], target=[idx[t] for t in links.target], value=links.value,
+                      color="rgba(138,148,163,0.28)", hovertemplate="%{source.label} → %{target.label}: %{value:,}<extra></extra>")))
+        fig.update_layout(height=320, margin=dict(l=4, r=4, t=8, b=8), font=dict(size=12))
+        st.plotly_chart(fig, width="stretch")
+        st.caption(f"Leads with no action ({int((j.first_action == 'No action').sum()):,} customer-months) are left out so the flows are readable.")
+
+    # 4 -------------------------------------------------------------
+    st.header("4. Retargeting strategy")
+    rt = jv.retarget_table(j).set_index("trigger")
+    pt = jv.path_table(j)
+    rpaths = pt[pt.path == "Ad, clicked, retargeted"]
+    clicks = int(rt.loc["Clicked an ad", "leads"])
+    c = st.columns(4)
+    c[0].metric("Clicked an ad", f"{clicks:,}", help=f"{clicks / max(1, int(j.ad_shown.sum())):.1%} of ads shown")
+    c[1].metric("Upgraded to an RM call", f"{int(rt.loc['Clicked an ad', 'rm_call']):,}")
+    c[2].metric("Retargeted", f"{int(j.retargeted.sum()):,}", help="A second ad the month after the click")
+    c[3].metric("Net from retargeted journeys", thb(rpaths.net.sum()))
+    st.write(f"Customers who click but aren't worth a call get a second ad the following month "
+             f"({a['retarget_cost']:.0f} THB). Customers who were due an RM call but missed it because the branch was full would "
+             f"be retargeted too: this happened {int(rt.loc['RM call wanted, over capacity', 'leads'])} times, as no branch reached capacity. "
+             f"Customers who don't click get no follow-up: the first ad is their whole journey.")
+
+    # 5 -------------------------------------------------------------
+    st.header("5. Cost and financial outcomes")
+    costs = {"RM calls": j.cost_rm.sum(), "Ads": j.cost_ads.sum(), "Retargeting ads": j.cost_retarget.sum()}
+    extra, net = j.extra_revenue.sum(), j.net.sum()
+    c = st.columns(5)
+    c[0].metric("Extra revenue", thb(extra))
+    for col, (k, v) in zip(c[1:4], costs.items()):
+        col.metric(f"Cost: {k}", thb(v))
+    c[4].metric("Net gain", thb(net))
+
+    left, right = st.columns([3, 2])
+    with left:
+        st.subheader("Each journey: revenue, cost and net")
+        view = st.radio("Show", ["Per customer-month", "Total"], horizontal=True, key="jr_view",
+                        help="Per customer-month compares journeys fairly; totals show where the money is")
+        acted = pt[pt.path != "No action"].copy()
+        acted["journey"] = acted.segment.astype(str) + " · " + acted.path.astype(str)
+        if view == "Per customer-month":
+            acted["extra_revenue"], acted["cost"], acted["net"] = (acted.extra_revenue / acted.leads,
+                                                                    acted.cost / acted.leads, acted.net / acted.leads)
+        order = acted.journey.tolist()
+        # a badly timed call can lower revenue (fatigue): show that as revenue lost, not as revenue
+        long = pd.concat([acted.assign(kind=np.where(acted.extra_revenue >= 0, "Extra revenue", "Revenue lost"),
+                                       value=acted.extra_revenue),
+                          acted.assign(kind="Cost", value=-acted.cost)])
+        bars = alt.Chart(long).mark_bar(opacity=0.85).encode(
+            y=alt.Y("journey:N", sort=order, title=None, axis=alt.Axis(labelLimit=260, labelOverlap=False)),
+            x=alt.X("value:Q", title=("THB per customer-month" if view == "Per customer-month" else "THB") + " (cost below zero)"),
+            color=alt.Color("kind:N", scale=alt.Scale(domain=["Extra revenue", "Cost", "Revenue lost"], range=[GOOD, BAD, "#7f1d1d"]),
+                            legend=alt.Legend(orient="bottom", title=None)),
+            tooltip=["journey", "kind", alt.Tooltip("value:Q", format=",.1f")])
+        ticks = alt.Chart(acted).mark_tick(color="#17202b", thickness=3, size=18).encode(
+            y=alt.Y("journey:N", sort=order), x="net:Q",
+            tooltip=["journey", alt.Tooltip("leads:Q", format=",", title="customer-months"),
+                     alt.Tooltip("net:Q", format=",.1f", title="net")])
+        st.altair_chart((bars + ticks).properties(height=alt.Step(30)), width="stretch")
+        st.caption("Journeys in order: segment, then path. Black tick: net gain. Hot-lead calls earn about 30 THB each after their "
+                   "100 THB cost; calls on leads without a trigger lose 180 to 350 THB each.")
+    with right:
+        st.subheader("From revenue to net gain")
+        short_names = {"RM calls": "Calls", "Ads": "Ads", "Retargeting ads": "Retarget"}
+        steps = [("Revenue", extra)] + [(f"− {short_names[k]}", -v) for k, v in costs.items()]
+        wf = pd.DataFrame(steps, columns=["step", "amount"])
+        wf["end"] = wf.amount.cumsum()
+        wf["start"] = wf.end - wf.amount
+        wf = pd.concat([wf, pd.DataFrame([{"step": "Net", "amount": net, "start": 0, "end": net}])], ignore_index=True)
+        wf["kind"] = ["revenue"] + ["cost"] * len(costs) + ["net"]
+        ch = alt.Chart(wf).mark_bar().encode(
+            x=alt.X("step:N", sort=None, title=None, axis=alt.Axis(labelAngle=0, labelLimit=120, labelOverlap=False)),
+            y=alt.Y("start:Q", title="THB"), y2="end:Q",
+            color=alt.Color("kind:N", scale=alt.Scale(domain=["revenue", "cost", "net"], range=[GOOD, BAD, ACCENT]), legend=None),
+            tooltip=["step", alt.Tooltip("amount:Q", format=",.0f")])
+        st.altair_chart(ch.properties(height=300), width="stretch")
+
+    st.subheader("Journey details")
+    detail = pt.assign(steps=pt.path.map(lambda p: " → ".join(jv.PATH_STEPS[p])))
+    st.dataframe(detail[["segment", "steps", "leads", "cost_per_lead", "cost", "extra_revenue", "extra_buyers", "net", "net_per_lead"]],
+                 hide_index=True, width="stretch", height=35 * (len(detail) + 1) + 3, column_config={
+                     "segment": "Segment", "steps": "Journey", "leads": st.column_config.NumberColumn("Customer-months", format="%,d"),
+                     "cost_per_lead": st.column_config.NumberColumn("Cost per lead", format="%,.0f"),
+                     "cost": st.column_config.NumberColumn("Cost", format="%,.0f"),
+                     "extra_revenue": st.column_config.NumberColumn("Extra revenue", format="%,.0f"),
+                     "extra_buyers": st.column_config.NumberColumn("Extra buyers", format="%.1f"),
+                     "net": st.column_config.NumberColumn("Net gain", format="%,.0f"),
+                     "net_per_lead": st.column_config.NumberColumn("Net per lead", format="%,.1f")})
+
 # ------------------------------------------------------------------ campaigns
 def campaigns():
     st.title("Campaigns")
@@ -326,6 +503,7 @@ def rm_page():
 if __name__ == "__main__" and need_store():
     nav = st.navigation([
         st.Page(overview, title="Overview", icon=":material/insights:", default=True),
+        st.Page(journey_page, title="Customer journey", icon=":material/route:"),
         st.Page(campaigns, title="Campaigns", icon=":material/campaign:"),
         st.Page(rm_page, title="RM worklist", icon=":material/call:"),
     ])

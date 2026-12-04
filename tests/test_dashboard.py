@@ -50,7 +50,27 @@ def test_rm_actions_survive_a_rebuild(store):
     assert len(acts) == 1 and acts.outcome.iloc[0] == "No answer"
 
 
-@pytest.mark.parametrize("page", ["overview", "campaigns", "rm_page"])
+def test_journey_paths_partition_the_customer_base(store):
+    import json
+
+    from ptb.dashboard import journey_view as jv
+
+    _, t = store
+    j = jv.annotate(t["journeys"], json.loads(t["meta"].assumptions.iloc[0]))
+    assert j.path.notna().all() and j.segment.notna().all()
+    paths = jv.path_table(j)
+    assert paths.leads.sum() == len(j)
+    assert np.isclose(paths.net.sum(), j.net.sum())
+    assert np.isclose(paths.cost.sum(), (paths.cost_ads + paths.cost_retarget + paths.cost_rm).sum())
+    # no-action journeys cost nothing; every RM call is either direct or after a click
+    assert paths[paths.path == "No action"].cost.sum() == 0
+    assert (j.first_action == "RM call").sum() + (j.path == "Ad, clicked, RM call").sum() == j.rm_call.sum() + j.rm_over_capacity.sum()
+    nodes, links = jv.sankey_links(j)
+    seg_out = links[links.source.isin(jv.SEGMENTS)].value.sum()
+    assert seg_out == (j.first_action != "No action").sum()
+
+
+@pytest.mark.parametrize("page", ["overview", "journey_page", "campaigns", "rm_page"])
 def test_pages_render_without_errors(store, page):
     from streamlit.testing.v1 import AppTest
 

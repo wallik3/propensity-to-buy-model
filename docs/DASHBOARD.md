@@ -38,6 +38,32 @@ capacity. The assumptions behind the numbers are one click away.
 
 ![Overview](img/dashboard-overview.png)
 
+**Customer journey (managers).** A journey-first version of the Overview, in
+five steps, so readers see who is targeted and what happens before the money:
+
+1. *Customer base:* 5,000 customers, reconsidered every month, so 50,000
+   customer-months.
+2. *Targeting and segmentation:* hot leads (bonus or maturity), warm leads
+   (salary raise), and scored leads in three bands (top 10%, 10-30%, rest), with
+   how many in each were acted on.
+3. *Action strategy:* the decision rules, the first action per segment, and a
+   flow diagram from segment to first action (RM call or ad) to response
+   (clicked or not) to follow-up (RM call after a click, or retargeting).
+4. *Retargeting:* what happens after a click, and to leads that missed an RM
+   slot.
+5. *Cost and outcomes:* cost by action type, revenue, cost and net for each
+   journey (per customer-month or total), a waterfall from revenue to net gain,
+   and a table of every journey.
+
+Every customer-month ends in exactly one journey (`ptb/dashboard/journey_view.py`),
+so journeys add up to the whole customer base and to the pipeline's net gain.
+The page makes two things visible that the Overview hid: 65% of hot-lead
+months get no action, because the offered product scores too low for a call
+or an ad to pay; and the funnel's RM calls are mostly direct calls to hot
+leads, not calls after a click (14 of 1,030).
+
+![Customer journey](img/dashboard-journey.png)
+
 **Campaigns (campaign staff).** Month and product filters. Ad audience,
 clicks, click rate, retargeting and net gain; a breakdown by lead type and
 product; click rate by score decile; the audience trend; and a CSV export of
