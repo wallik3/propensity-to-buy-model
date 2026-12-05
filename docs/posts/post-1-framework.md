@@ -6,6 +6,18 @@ Because the simulated bank keeps an answer key (the true life events, hidden tra
 
 Each customer gets an expected revenue for the next 3 months, one model per product line. I used a Tweedie model because revenue is zero for most customers and occasionally large, which is exactly the shape it's built for. To keep the test honest, the model is refitted every month from December 2024 to September 2025 using only data the bank had at the time, then graded on what customers actually bought.
 
+#### Which features carry the signal
+
+The coverage gap was the feature I expected to lead insurance. It does carry signal: ranking customers by the gap alone gets 54% of the full model's Gini. But coverage need alone gets 94%, and when I dropped the gap and refitted, the model lost nothing, because the gap is built from income, family and current cover, which the model already has. It's still the most useful number for the RM to say out loud, which is why the advisor is built around it.
+
+For investment, deposits alone get 97% of the full model's ranking power, and money sent to brokers 80%. The "investing elsewhere" signal is real; it just overlaps with being wealthy.
+
+[Image: fig-0b-feature-power.png — ranking power of each feature alone, as a share of the full model's Gini]
+
+I used single-feature power rather than the usual permutation importance because the features overlap heavily. Shuffle income and the model leans on deposits instead, so a strong feature can look useless.
+
+Triggers don't show up in this chart at all: shuffling every trigger feature together moved the insurance Gini from 0.47 to 0.45. Their value isn't in the monthly score. It's in acting the same month, which is why they get their own step next.
+
 Scorecard:
 
 - The top 10% of customers brought in 57% of next quarter's investment revenue and 34% of insurance revenue (a random list gets 10%)
