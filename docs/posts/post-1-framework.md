@@ -2,25 +2,7 @@
 
 Because the simulated bank keeps an answer key (the true life events, hidden traits and true chance of buying for every customer), every step can be scored against the truth, which real data never allows. Here's what each step uses and how it scored.
 
-### 1. Detect Triggers — rule-based
-
-Three simple rules read the transaction stream:
-
-- Bonus: a payroll credit more than 1.5 times the customer's usual pay
-- Salary raise: base pay at least 5% higher than the past six months, two months in a row, so it's reported a month after it starts
-- Policy maturity: a transfer of 20,000 THB or more from an insurer
-
-Benchmark against the true life events:
-
-- Bonus: 90% precision, 87% recall
-- Salary raise: 83% precision, 83% recall
-- Policy maturity: 100% precision, 100% recall
-
-Marriage and a new child leave no trace in transactions, so they can't be detected. My first salary-raise rule raised a false alarm for every real raise, because normal payroll wobbles by a couple of percent; looking back six months instead of three and raising the bar to 5% fixed it.
-
-[Image: fig-1-triggers.png — detection precision and recall, and how fast each trigger's effect fades]
-
-### 2. Score Customers — Tweedie GLM with a seasonal trend adjustment
+### 1. Score Customers — Tweedie GLM with a seasonal trend adjustment
 
 Each customer gets an expected revenue for the next 3 months, one model per product line. I used a Tweedie model because revenue is zero for most customers and occasionally large, which is exactly the shape it's built for. To keep the test honest, the model is refitted every month from December 2024 to September 2025 using only data the bank had at the time, then graded on what customers actually bought.
 
@@ -38,6 +20,24 @@ Scorecard:
 The trend adjustment rescales each product line to recent market conditions using last year's season and this year's growth. It cut the error on predicted totals from 41% to 34% for investment. A perfect model would still miss by about 15%, so the gain is real but modest with only two years of history.
 
 [Image: fig-2c-scoring-trend.png — calibration error by adjustment method]
+
+### 2. Detect Triggers — rule-based
+
+Three simple rules read the transaction stream:
+
+- Bonus: a payroll credit more than 1.5 times the customer's usual pay
+- Salary raise: base pay at least 5% higher than the past six months, two months in a row, so it's reported a month after it starts
+- Policy maturity: a transfer of 20,000 THB or more from an insurer
+
+Benchmark against the true life events:
+
+- Bonus: 90% precision, 87% recall
+- Salary raise: 83% precision, 83% recall
+- Policy maturity: 100% precision, 100% recall
+
+Marriage and a new child leave no trace in transactions, so they can't be detected. My first salary-raise rule raised a false alarm for every real raise, because normal payroll wobbles by a couple of percent; looking back six months instead of three and raising the bar to 5% fixed it.
+
+[Image: fig-1-triggers.png — detection precision and recall, and how fast each trigger's effect fades]
 
 ### 3. Choose Actions — expected-value rules, plus a bandit for follow-up timing
 
