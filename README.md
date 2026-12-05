@@ -28,6 +28,17 @@ bank = generate(GeneratorConfig(n_customers=5000, n_months=24))
 bank.transactions.head()
 ```
 
+## Notebooks
+
+One notebook per step, each generating its own data (seed 42) and running in
+under a minute from the `notebooks/` folder:
+
+1. [01_synthetic_data](notebooks/01_synthetic_data.ipynb): the simulated bank, observable tables vs the answer key
+2. [02_features_and_triggers](notebooks/02_features_and_triggers.ipynb): one combined feature row, trigger detection, lift, feature power and the coverage gap
+3. [03_revenue_scoring](notebooks/03_revenue_scoring.ipynb): Tweedie GLM vs LightGBM, rolling backtest, trend adjustment
+4. [04_choose_actions](notebooks/04_choose_actions.ipynb): expected-value routing, journey paths, the follow-up bandit and its sensitivity
+5. [05_build_advice](notebooks/05_build_advice.ipynb): peer groups, the MILP behind the three bundles, and grading
+
 ## Synthetic data (`ptb.data`)
 
 A month-by-month simulation of a retail bank's customers. Life events shift a
