@@ -4,25 +4,33 @@ Because the simulated bank keeps an answer key (the true life events, hidden tra
 
 ### 1. Score Customers — Tweedie GLM with a seasonal trend adjustment
 
+We have already how we scored customer via model. what's each customer's expected mutual fund revenue over the next 3 months.
+
+Now's let's we will build and train the model.
+
+The first step is pick the right candidate of being our models; one of the model we pick is tweedie regression model, the reason is the following data problem
+
 #### The data problem
 
-The score is each customer's expected revenue over the next 3 months, one model per product line. The hard part is the target: it's almost always zero. Here are nine customers as of June 2025:
+The hard part is the target: it's almost always zero. Here's example: nine customers as of June 2025:
 
-| Customer | Insurance revenue, next 3 months (THB) | Investment revenue, next 3 months (THB) |
-| --- | --- | --- |
-| C0000613 | 0 | 0 |
-| C0003123 | 0 | 0 |
-| C0000253 | 0 | 0 |
-| C0001482 | 0 | 7,900 |
-| C0003537 | 0 | 0 |
-| C0004913 | 0 | 0 |
-| C0002713 | 0 | 0 |
-| C0001361 | 4,808 | 0 |
-| C0000334 | 1,635 | 5,420 |
+| Customer | Mutual fund revenue, next 3 months (THB) |
+| --- | --- |
+| C0000613 | 0 |
+| C0003123 | 0 |
+| C0000253 | 0 |
+| C0001482 | 7,900 |
+| C0003537 | 0 |
+| C0004913 | 0 |
+| C0002713 | 0 |
+| C0001361 | 0 |
+| C0000334 | 5,420 |
 
-Across 105,000 customer-months, 96.6% bring in nothing on either line. When someone does buy, amounts vary widely: insurance has a median of about 3,400 THB and a maximum of 35,500, and the top 1% of customer-months hold 80% of insurance revenue and 93% of investment revenue.
+Without the tweedie regression, the model mostly predict zeros since the majority of it. so, we pick
 
-[Image: fig-2-revenue-dist.png — share of customer-months with zero revenue, and how revenue spreads out for the rest]
+Across 105,000 customer-months (5000 cust x21 month), 98.4% bring in no mutual fund revenue at all. When someone does buy, amounts vary widely: the median is 960 THB, the maximum 43,480, and the top 1% of customer-months hold 93% of all mutual fund revenue.
+
+[Image: fig-2-revenue-dist-mf.png — share of customer-months with no mutual fund revenue, and how revenue spreads out for the rest]
 
 #### Candidate models
 
@@ -47,40 +55,36 @@ The training set grows from 20,000 rows for December 2024 to 65,000 for Septembe
 
 #### Results
 
-Averages over the 10 test months. "Top 10% captures" is the share of next-quarter revenue that came from the top 10% of the list; a random list gets 10%.
+Mutual fund model, averages over the 10 test months. "Top 10% captures" is the share of next-quarter revenue that came from the top 10% of the list; a random list gets 10%.
 
-| Model | Insurance: top 10% captures | Insurance: Gini | Investment: top 10% captures | Investment: Gini |
-| --- | --- | --- | --- | --- |
-| Tweedie GLM | 34% | 0.45 | 57% | 0.66 |
-| Ordinary regression | 37% | 0.46 | 45% | 0.59 |
-| Buy/no-buy (logistic) | 29% | 0.38 | 45% | 0.52 |
-| LightGBM (Tweedie) | 28% | 0.41 | 40% | 0.55 |
+| Model | Top 10% captures | Gini |
+| --- | --- | --- |
+| Tweedie GLM | 57% | 0.66 |
+| Ordinary regression | 45% | 0.59 |
+| Buy/no-buy (logistic) | 45% | 0.52 |
+| LightGBM (Tweedie) | 40% | 0.55 |
 
-I picked the Tweedie GLM. It's well ahead on investment. Ordinary regression ranks insurance slightly better, but 20% of its insurance predictions and 32% of its investment predictions are negative revenue, which can't go into step 3's cost-versus-value decision. The buy/no-buy model finds about as many buyers but picks smaller ones, and LightGBM lost on both lines.
+I picked the Tweedie GLM. It beat every other model in all 10 test months, by about 13 points of top-10% capture on average. Ordinary regression came second, but 32% of its predictions were negative revenue, which can't go into step 3's cost-versus-value decision. The buy/no-buy model finds about as many buyers but picks smaller ones, and LightGBM did worse than the plain GLM.
 
-[Image: fig-2a-scoring-ranking.png — revenue reached by share of customers called, and revenue by predicted decile]
-
-[Image: fig-2b-scoring-models.png — Tweedie GLM vs gradient boosting]
+[Image: fig-2a-scoring-ranking-mf.png — share of mutual fund revenue reached by share of customers called, Tweedie GLM]
 
 #### Which features carry the signal
 
-The coverage gap was the feature I expected to lead insurance. It does carry signal: ranking customers by the gap alone gets 54% of the full model's Gini. But coverage need alone gets 94%, and when I dropped the gap and refitted, the model lost nothing, because the gap is built from income, family and current cover, which the model already has. It's still the most useful number for the RM to say out loud, which is why the advisor is built around it.
+Deposits alone get 97% of the full model's ranking power, and money sent to brokers 80%. The "investing elsewhere" signal is real; it just overlaps with being wealthy.
 
-For investment, deposits alone get 97% of the full model's ranking power, and money sent to brokers 80%. The "investing elsewhere" signal is real; it just overlaps with being wealthy.
-
-[Image: fig-0b-feature-power.png — ranking power of each feature alone, as a share of the full model's Gini]
+[Image: fig-0b-feature-power-mf.png — ranking power of each feature alone, as a share of the full model's Gini]
 
 I used single-feature power rather than the usual permutation importance because the features overlap heavily. Shuffle income and the model leans on deposits instead, so a strong feature can look useless.
 
-Triggers don't show up in this chart at all: shuffling every trigger feature together moved the insurance Gini from 0.47 to 0.45. Their value isn't in the monthly score. It's in acting the same month, which is why they get their own step next.
+Triggers don't show up in this chart at all: shuffling every trigger feature together moved the Gini from 0.73 to 0.70. Their value isn't in the monthly score. It's in acting the same month, which is why they get their own step next.
 
 #### Why it still needs a trend adjustment
 
 The model learns revenue levels from the months it was trained on, but the market keeps moving: there are seasonal swings and growth from one year to the next. A list can be ranked correctly while its predicted total is off, and step 3 needs the total right, because it weighs revenue against the cost of a call or an ad.
 
-The adjustment rescales each product line using last year's seasonal pattern and this year's growth, at half strength so it doesn't chase noise. It cut the error on predicted investment totals from 41% to 34%. A perfect model would still miss by about 15%, because who buys in a given month is partly random, so with two years of history the gain is real but modest.
+The adjustment rescales the predicted total using last year's seasonal pattern and this year's growth, at half strength so it doesn't chase noise. It cut the error on predicted mutual fund totals from 41% to 34%. A perfect model would still miss by about 15%, because who buys in a given month is partly random, so with two years of history the gain is real but modest.
 
-[Image: fig-2c-scoring-trend.png — calibration error by adjustment method]
+[Image: fig-2c-scoring-trend-mf.png — calibration error by adjustment method]
 
 ### 2. Detect Triggers — rule-based
 
