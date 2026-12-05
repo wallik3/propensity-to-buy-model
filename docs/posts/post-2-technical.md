@@ -4,9 +4,9 @@ Because the simulated bank keeps an answer key (the true life events, hidden tra
 
 ### 1. Score Customers — Tweedie GLM with a seasonal trend adjustment
 
-Each customer gets an expected revenue for the next 3 months, one model per product line. I used a Tweedie model because revenue is zero for most customers and occasionally large, which is exactly the shape it's built for.
+#### The data problem
 
-Here are nine customers as of June 2025. Three of them bought something in the next 3 months, and only one bought both, which is already more than a random nine would show: only 135 of the 5,000 customers did.
+The score is each customer's expected revenue over the next 3 months, one model per product line. The hard part is the target: it's almost always zero. Here are nine customers as of June 2025:
 
 | Customer | Insurance revenue, next 3 months (THB) | Investment revenue, next 3 months (THB) |
 | --- | --- | --- |
@@ -20,9 +20,47 @@ Here are nine customers as of June 2025. Three of them bought something in the n
 | C0001361 | 4,808 | 0 |
 | C0000334 | 1,635 | 5,420 |
 
-Across all 105,000 customer-months in the training data, 96.6% bring in nothing at all. Insurance revenue is zero 98% of the time; when it isn't, the median is about 3,400 THB and the largest is 35,500. The top 1% of customer-months hold 80% of insurance revenue and 93% of investment revenue. An ordinary regression gets pulled around by those few large values, and a buy/no-buy model throws the amounts away. A Tweedie model handles both: a big spike at zero and a long tail of sales.
+Across 105,000 customer-months, 96.6% bring in nothing on either line. When someone does buy, amounts vary widely: insurance has a median of about 3,400 THB and a maximum of 35,500, and the top 1% of customer-months hold 80% of insurance revenue and 93% of investment revenue.
 
-To keep the test honest, the model is refitted every month from December 2024 to September 2025 using only data the bank had at the time, then graded on what customers actually bought.
+[Image: fig-2-revenue-dist.png — share of customer-months with zero revenue, and how revenue spreads out for the rest]
+
+#### Candidate models
+
+I compared four ways to score the same features:
+
+- Buy/no-buy (logistic regression): the classic propensity score. It ranks by chance of buying and ignores the amount
+- Ordinary regression (ridge): predicts revenue directly but assumes symmetric errors, so it can predict negative revenue
+- Tweedie GLM: a regression made for this shape, a spike at zero plus a long tail, with a log link that keeps predictions positive
+- LightGBM with a Tweedie objective: the same target with gradient-boosted trees, to test whether non-linear patterns help
+
+There's no feature shortlist. All four models get all 52 features: profile, income, saving and investing behaviour, cover held at other insurers, cash flow, holdings, coverage need and gap, and trigger history. Amounts are log-scaled, and light regularisation handles the overlap between them.
+
+#### Training and testing
+
+A random train/test split would leak the future, because the same customer shows up in neighbouring months and the model would see market conditions it couldn't have known. I used a rolling monthly backtest. For each scoring month from December 2024 to September 2025:
+
+1. Train on every customer-month from June 2024 (the first with six months of history) up to three months before the scoring month, the latest month whose 3-month revenue is already known
+2. Score all 5,000 customers in the scoring month
+3. Grade the scores on what those customers bought over the following 3 months
+
+The training set grows from 20,000 rows for December 2024 to 65,000 for September 2025. The test covers 50,000 customer-months over 10 months, none of them seen in training.
+
+#### Results
+
+Averages over the 10 test months. "Top 10% captures" is the share of next-quarter revenue that came from the top 10% of the list; a random list gets 10%.
+
+| Model | Insurance: top 10% captures | Insurance: Gini | Investment: top 10% captures | Investment: Gini |
+| --- | --- | --- | --- | --- |
+| Tweedie GLM | 34% | 0.45 | 57% | 0.66 |
+| Ordinary regression | 37% | 0.46 | 45% | 0.59 |
+| Buy/no-buy (logistic) | 29% | 0.38 | 45% | 0.52 |
+| LightGBM (Tweedie) | 28% | 0.41 | 40% | 0.55 |
+
+I picked the Tweedie GLM. It's well ahead on investment. Ordinary regression ranks insurance slightly better, but 20% of its insurance predictions and 32% of its investment predictions are negative revenue, which can't go into step 3's cost-versus-value decision. The buy/no-buy model finds about as many buyers but picks smaller ones, and LightGBM lost on both lines.
+
+[Image: fig-2a-scoring-ranking.png — revenue reached by share of customers called, and revenue by predicted decile]
+
+[Image: fig-2b-scoring-models.png — Tweedie GLM vs gradient boosting]
 
 #### Which features carry the signal
 
@@ -36,18 +74,11 @@ I used single-feature power rather than the usual permutation importance because
 
 Triggers don't show up in this chart at all: shuffling every trigger feature together moved the insurance Gini from 0.47 to 0.45. Their value isn't in the monthly score. It's in acting the same month, which is why they get their own step next.
 
-Scorecard:
+#### Why it still needs a trend adjustment
 
-- The top 10% of customers brought in 57% of next quarter's investment revenue and 34% of insurance revenue (a random list gets 10%)
-- Gini of 0.66 for investment and 0.45 for insurance
-- The GLM beat gradient boosting (LightGBM) on both lines: 0.55 and 0.41
-- Against a classic buy/no-buy model (logistic regression on the same features), the top 10% by expected revenue reached 57% vs 45% of investment revenue and 34% vs 29% of insurance revenue, catching about the same number of buyers
+The model learns revenue levels from the months it was trained on, but the market keeps moving: there are seasonal swings and growth from one year to the next. A list can be ranked correctly while its predicted total is off, and step 3 needs the total right, because it weighs revenue against the cost of a call or an ad.
 
-[Image: fig-2a-scoring-ranking.png — revenue reached by share of customers called, and revenue by predicted decile]
-
-[Image: fig-2b-scoring-models.png — Tweedie GLM vs gradient boosting]
-
-The trend adjustment rescales each product line to recent market conditions using last year's season and this year's growth. It cut the error on predicted totals from 41% to 34% for investment. A perfect model would still miss by about 15%, so the gain is real but modest with only two years of history.
+The adjustment rescales each product line using last year's seasonal pattern and this year's growth, at half strength so it doesn't chase noise. It cut the error on predicted investment totals from 41% to 34%. A perfect model would still miss by about 15%, because who buys in a given month is partly random, so with two years of history the gain is real but modest.
 
 [Image: fig-2c-scoring-trend.png — calibration error by adjustment method]
 
