@@ -120,6 +120,8 @@ Each customer gets whichever action is expected to earn more than it costs:
 - A click doubles the estimate: if a call is now worth it, the lead goes to an RM, otherwise they get a second ad the next month
 - Otherwise, nothing
 
+[Image: fig-3d-routing-rules-mf.png — the expected-value rules behind each lead's first action, and what a click changes]
+
 [Image: fig-3c-journey-flow-mf.png — first action by segment, mutual fund only]
 
 Benchmark:
@@ -174,6 +176,8 @@ I used normal draws rather than the usual Beta-Bernoulli because the reward is m
 
 The delay is the hard part. Nothing comes back for the first three months, so plain Thompson sampling assigns those batches blind and pays for a lot of calls. The safe start handles that: until every arm in a tier has 30 results, 80% of that tier's leads go to "none" and only 20% follow the draw. After that it's plain Thompson sampling.
 
+[Image: fig-3e-bandit-loop-mf.png — each month's batch updates the bandit's nine cells three months after it was assigned]
+
 #### Training and testing
 
 There's no training set in the usual sense, because a bandit learns online as rewards arrive. To test it I replayed a 36-month stream of 2,000 leads a month, drawn from the 10 real months. Every policy saw the same leads, and the simulator drew one outcome per lead per arm that all policies shared, so the only difference between policies is what they chose. Each was graded on expected net revenue per lead against an oracle that knows the best arm for each tier.
@@ -202,7 +206,13 @@ How each policy did over the 36-month stream:
 
 Over three years the safe-start bandit only matches doing nothing, because most of its cost is the cold start. It does find the answer: in the last six months it sent 97% of high-tier leads to "wait for trigger" and over 99% of the rest to "none". Run for ten years its shortfall falls to 2.3%, while doing nothing stays at 6.8%. Plain Thompson sampling takes about a year to settle, with its shortfall falling from 19 THB per lead in the first six months to 3 THB by month 12.
 
+[Image: fig-3f-bandit-learning-mf.png — shortfall against the oracle by month, and where the safe-start bandit sends high-tier leads]
+
+The right panel shows its one wobble. In month 23, one of only two high-tier leads it called straight away brought in about 8,700 THB. That single result, known three months later, made calling look best, so for months 26 to 28 it sent about 90 high-tier leads a month to an immediate call. They lost money, and once those results came back it went back to waiting. With rewards this lumpy, one big buyer can move the bandit for a quarter.
+
 All of this rests on the response model, so I recomputed the best arm across 72 settings: call lift 0.2, 0.8 or 1.5, timing effect from 0 to 1.2, fatigue on or off, and a call cost of 20, 100 or 200 THB. Waiting for a trigger stayed best for high-tier leads in 58 of them. It loses when a call works just as well whatever the timing, which is exactly what a live bandit would find out at a limited cost.
+
+[Image: fig-3g-bandit-sensitivity-mf.png — the best arm for high-tier leads under each response assumption; the outlined cell is the default]
 
 ### 4. Track the Journey — rule-based logging
 
