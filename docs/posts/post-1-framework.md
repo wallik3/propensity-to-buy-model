@@ -29,6 +29,7 @@ Scorecard:
 - The top 10% of customers brought in 57% of next quarter's investment revenue and 34% of insurance revenue (a random list gets 10%)
 - Gini of 0.66 for investment and 0.45 for insurance
 - The GLM beat gradient boosting (LightGBM) on both lines: 0.55 and 0.41
+- Against a classic buy/no-buy model (logistic regression on the same features), the top 10% by expected revenue reached 57% vs 45% of investment revenue and 34% vs 29% of insurance revenue, catching about the same number of buyers
 
 [Image: fig-2a-scoring-ranking.png — revenue reached by share of customers called, and revenue by predicted decile]
 
