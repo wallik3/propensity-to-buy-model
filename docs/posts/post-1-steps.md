@@ -50,3 +50,30 @@ Every customer, every month, ends in exactly one journey (called, shown an ad, c
 - In Part 2: how journeys are counted so the totals add up, and what they revealed
 
 [Image: fig-5-journey-money.png]
+
+## Glossary
+
+Terms in this post that may be new if you don't work in banking or data science.
+
+- Answer key — the simulator's record of what really happened to each customer (life events, hidden traits, true chance of buying). The models never see it; it's only used to grade them
+- Bandit (multi-armed bandit) — a method that learns which option works best by trying each one and shifting toward the winners as results come in, instead of running a fixed A/B test
+- Bundle — a ready-made mix of insurance products (term life, whole life, savings plan, health plan) fitted to a budget. The advisor builds three: Essential, Balanced and Comprehensive
+- Coverage gap — the part of a customer's coverage need that no policy covers yet
+- Coverage need — how much life cover a family would need if the customer died: here, five years of income plus two more per dependent, plus the mortgage
+- Customer journey — the path a customer takes after the bank acts: ad, click, call, purchase, or nothing
+- Customer-month — one customer in one month, the unit the pipeline scores and tracks
+- Decile — one tenth of customers after ranking by score; decile 1 is the top 10%
+- Digital customer — a customer active on the bank's app or website, so ads can reach them
+- Expected revenue — the revenue a customer is predicted to bring in over the next 3 months, combining how likely they are to buy and how much they'd likely spend
+- Hot lead — a customer with a fresh trigger (a bonus or a maturing policy), handled the same month and first in line for RM calls
+- Life cover (sum assured) — the amount a life insurance policy pays out
+- Maturing policy — a savings-type insurance policy reaching its end date and paying the customer a lump sum
+- Next-best action — the action expected to earn the most for a customer right now: an RM call, an ad, or nothing
+- Peer group — customers similar in age, income, family, mortgage and savings, used to compare life cover
+- Propensity-to-buy model — a model that predicts how likely a customer is to buy a product. Here it predicts expected revenue instead
+- Retargeting — showing another ad to someone who engaged with an earlier one
+- Revenue — the commission and fees the bank earns when a customer buys
+- RM (relationship manager) — the bank staff member who looks after a customer and calls them about products
+- Tier — a score band: high (top 10%), medium (next 20%) and low (the rest), with cut-offs set by judgement
+- Trigger — a life event spotted in transactions, such as a bonus, a salary raise or a maturing policy, that signals a customer may be ready to buy
+- Warm lead — a customer with a salary-raise trigger, a weaker signal, so they get ads only
