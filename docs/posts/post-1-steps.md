@@ -1,6 +1,6 @@
 ## How each step works
 
-Here's each step at a high level: what goes in, what comes out, and how the next step uses it. How each model is built and tested is the topic of Part 2 (draft in `post-1-framework.md`).
+Here's each step at a high level: what goes in, what comes out, and how the next step uses it. How each model is built and tested is the topic of Part 2 (draft in `post-2-technical.md`).
 
 ### 1. Score Customers
 
