@@ -12,7 +12,7 @@ The first step is pick the right candidate of being our models; one of the model
 
 #### The data problem
 
-The hard part is the target: it's almost always zero. Here's example: nine customers as of June 2025:
+The hard part is the target: it's almost always zero. Here's example: 4 customers as of June 2025:
 
 | Customer | Mutual fund revenue, next 3 months (THB) |
 | --- | --- |
@@ -20,11 +20,6 @@ The hard part is the target: it's almost always zero. Here's example: nine custo
 | C0003123 | 0 |
 | C0000253 | 0 |
 | C0001482 | 7,900 |
-| C0003537 | 0 |
-| C0004913 | 0 |
-| C0002713 | 0 |
-| C0001361 | 0 |
-| C0000334 | 5,420 |
 
 Without the tweedie regression, the model mostly predict zeros since the majority of it. so, we pick
 
@@ -54,6 +49,8 @@ A random train/test split would leak the future, because the same customer shows
 
 The training set grows from 20,000 rows for December 2024 to 65,000 for September 2025. The test covers 50,000 customer-months over 10 months, none of them seen in training.
 
+[Image: fig-2e-oot-splits-mf.png — the ten out-of-time splits. Blue months train the model, the dark orange month is scored, and the light orange months are the purchases it's graded on]
+
 #### Results
 
 Mutual fund model, averages over the 10 test months. "Top 10% captures" is the share of next-quarter revenue that came from the top 10% of the list; a random list gets 10%.
@@ -70,7 +67,7 @@ I picked the Tweedie GLM. It ranked ahead of ordinary regression in all 10 test 
 
 [Image: fig-2a-scoring-ranking-mf.png — share of mutual fund revenue reached by share of customers called, Tweedie GLM]
 
-#### Tuning the Tweedie power
+#### Tuning the Tweedie power (Hyperparameter Tuning)
 
 Tweedie has one setting, the power, which says how fast the spread of revenue grows with its average. At 1.0 it's the Poisson GLM; between 1 and 2 it's a spike at zero plus a continuous tail. I refitted the backtest at every power from 1.0 to 1.9. Poisson did worst: its spread grows only in step with the average, so a handful of very large purchases dominate the fit. Results climb up to about 1.4 and stay flat until 1.7, and 1.5, the textbook middle I started with, sits on that plateau.
 
