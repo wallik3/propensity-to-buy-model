@@ -122,18 +122,87 @@ Each customer gets whichever action is expected to earn more than it costs:
 
 [Image: fig-3c-journey-flow-mf.png — first action by segment, mutual fund only]
 
-On top of that, a Thompson sampling bandit learns the best follow-up for mutual fund leads: contact now, wait for a trigger, or do nothing. Since the simulated bank has no record of ads or calls, how customers respond to them is an assumption, and I tested how much the results depend on it.
-
 Benchmark:
 
 - Over ten months, the full pipeline earned 39,700 THB more than doing nothing, against a 3,700 loss for using the score alone and a 182,000 loss for sending an ad to every digital customer. On mutual funds the score alone doesn't pay for its calls and ads; the gain comes from calling customers in their bonus or maturity month
-- For high-potential leads, waiting for a trigger earned 95 THB per lead, against 81 for doing nothing and a 23 THB loss for calling straight away
-- The bandit's shortfall against the best possible choice was 7.5% over three years and 2.3% over ten
-- Waiting for a trigger stayed the best choice for high-potential leads in 58 of 72 response assumptions; it fails when a call works just as well whatever the timing
 
 [Image: fig-3b-strategies-mf.png — net gain of the full pipeline, score only, and ads to everyone]
 
+#### Follow-up timing as a bandit problem
+
+The rules above decide who's worth contacting this month. The bandit answers a narrower question for mutual fund leads that aren't hot yet: call now, wait for a trigger, or leave them alone? Nobody knows the answer in advance and a wrong guess costs 100 THB a call, which makes it a good fit for a multi-armed bandit: try the options, keep score, and move leads toward whatever earns the most.
+
+#### The dataset
+
+One row per lead per month, built from step 1's backtest scores for December 2024 to September 2025:
+
+1. Rank all 5,000 customers each month by expected mutual fund revenue and give each a tier: high (top 10%), medium (next 20%) or low (the rest)
+2. Drop customers who are already hot leads, since the fast lane calls them anyway
+3. Keep 47,266 lead-months: 4,525 high, 9,314 medium and 33,427 low
+
+| Field | Source | Seen by the bandit? |
+| --- | --- | --- |
+| Tier | Step 1 score | Yes, it's the only context |
+| Month of the first bonus or maturity in the next 3 months, if any | Step 2 detector | Only through the "wait for trigger" arm |
+| Chance of buying in each of the next 3 months | Simulator's answer key | No |
+| How in-market the customer is each month | Simulator's answer key | No |
+| Fee if they buy (2% of a typical purchase) | Simulator | Only as the reward, 3 months later |
+
+About 6% of leads get a trigger within 3 months, 9% in the high tier.
+
+#### Arms, reward and the response model
+
+Three arms, each followed for 3 months:
+
+- Immediate: call in the first month
+- Wait for trigger: call in the month a bonus or maturity is detected, and never if none comes
+- None: no contact
+
+The reward is net revenue over those 3 months: the fee if the customer buys, minus 100 THB if they were called. Most rewards are 0 or −100, and a few are in the thousands.
+
+The simulated bank never recorded calls, so how customers respond is an assumption I added on top of the answer key. In the month of a call, the log-odds of buying rise by 0.2 + 0.8 × in-market, where in-market is 0 normally and about 1 to 1.6 right after a bonus or maturity. A call while the customer isn't in market (below 0.3) lowers the log-odds by 0.5 for the next two months.
+
+#### The algorithm: Thompson sampling with a safe start
+
+The bandit keeps 9 cells, one per tier and arm, each holding a count, a mean reward and a variance. For every lead it:
+
+1. Draws a plausible mean reward for each arm from N(mean, variance / n), with a wide prior (standard deviation 500 THB) until the arm has two results
+2. Picks the arm with the highest draw
+3. Adds the reward to that cell three months later, once the revenue is in
+
+I used normal draws rather than the usual Beta-Bernoulli because the reward is money, not buy or no-buy, and a 4,000 THB buyer shouldn't count the same as a 300 THB one.
+
+The delay is the hard part. Nothing comes back for the first three months, so plain Thompson sampling assigns those batches blind and pays for a lot of calls. The safe start handles that: until every arm in a tier has 30 results, 80% of that tier's leads go to "none" and only 20% follow the draw. After that it's plain Thompson sampling.
+
+#### Training and testing
+
+There's no training set in the usual sense, because a bandit learns online as rewards arrive. To test it I replayed a 36-month stream of 2,000 leads a month, drawn from the 10 real months. Every policy saw the same leads, and the simulator drew one outcome per lead per arm that all policies shared, so the only difference between policies is what they chose. Each was graded on expected net revenue per lead against an oracle that knows the best arm for each tier.
+
+#### Results
+
+First, the answer the bandit has to find: expected net revenue per lead over 3 months, worked out exactly from the simulator.
+
 [Image: fig-3a-bandit.png — net revenue per lead for each follow-up, by tier]
+
+Waiting wins for high-tier leads because it spends the call only when it's likely to land. Calling straight away loses money in every tier, and for medium and low leads doing nothing is best.
+
+How each policy did over the 36-month stream:
+
+| Policy | Net per lead (THB) | Shortfall vs oracle |
+| --- | --- | --- |
+| Oracle (knows the best arm) | 17.2 | 0% |
+| Always none | 16.1 | 6.8% |
+| Thompson, safe start | 15.9 | 7.5% |
+| Always wait for trigger | 14.2 | 18% |
+| Thompson sampling | 13.4 | 22% |
+| UCB | 7.8 | 55% |
+| Epsilon-greedy (10%) | 5.6 | 68% |
+| A/B test, equal split | −17.9 | 204% |
+| Always immediate | −84.5 | 590% |
+
+Over three years the safe-start bandit only matches doing nothing, because most of its cost is the cold start. It does find the answer: in the last six months it sent 97% of high-tier leads to "wait for trigger" and over 99% of the rest to "none". Run for ten years its shortfall falls to 2.3%, while doing nothing stays at 6.8%. Plain Thompson sampling takes about a year to settle, with its shortfall falling from 19 THB per lead in the first six months to 3 THB by month 12.
+
+All of this rests on the response model, so I recomputed the best arm across 72 settings: call lift 0.2, 0.8 or 1.5, timing effect from 0 to 1.2, fatigue on or off, and a call cost of 20, 100 or 200 THB. Waiting for a trigger stayed best for high-tier leads in 58 of them. It loses when a call works just as well whatever the timing, which is exactly what a live bandit would find out at a limited cost.
 
 ### 4. Track the Journey — rule-based logging
 
