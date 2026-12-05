@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pipeline Overview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--ink:#17202b;--muted:#5a6573;--line:#d5dbe1;--fast:#e2601c;--fast-soft:#fdeee5;--month:#1b64be;--month-soft:#e3eefb;--neutral-soft:#f1f3f6;}
+body{margin:0;background:var(--bg);font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
+.card{width:1106px;margin:24px;background:var(--surface);border:1px solid #e1e6eb;border-radius:14px;padding:28px 30px 22px}
+h1{font-size:24px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--muted);font-size:17px}
+svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
+.t{font-size:17px;font-weight:600;fill:var(--ink)}
+.d{font-size:13.5px;fill:var(--muted)}
+.lane{font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.08em}
+.lbl{font-size:13px;font-weight:600}
+</style></head><body>
+<div class="card" id="fig">
+<h1>How the pipeline fits together</h1>
+<p>It runs at the end of every month, and again the moment a trigger fires.</p>
+<svg width="1046" height="525" viewBox="-2 25 1046 525">
+<defs>
+ <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a1"/></marker>
+ <marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e2601c"/></marker>
+ <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b64be"/></marker>
+</defs>
+<!-- data -->
+<rect x="0" y="95" width="170" height="350" rx="10" fill="#f1f3f6" stroke="#d5dbe1"/>
+<text x="16" y="126" class="t">Data the bank</text><text x="16" y="147" class="t">can see</text>
+<g class="d"><text x="16" y="190">Transactions</text><text x="16" y="216">Policy holdings</text><text x="16" y="242">Customer profile</text><text x="16" y="268">Past purchases</text></g>
+<line x1="16" x2="154" y1="300" y2="300" stroke="#d5dbe1"/>
+<text x="16" y="328" class="d">Combined into</text><text x="16" y="348" class="d">52 features per</text><text x="16" y="368" class="d">customer, per month</text>
+<!-- lanes -->
+<text x="230" y="82" class="lane" fill="#e2601c">FAST LANE · WHEN A TRIGGER FIRES</text>
+<text x="230" y="322" class="lane" fill="#1b64be">MONTHLY · END OF EVERY MONTH</text>
+<!-- step 1 -->
+<rect x="230" y="95" width="270" height="110" rx="10" fill="#fdeee5" stroke="#e2601c" stroke-width="1.5"/>
+<text x="248" y="128" class="t">1  Detect Triggers</text>
+<text x="248" y="155" class="d">Bonus, salary raise or a maturing</text><text x="248" y="175" class="d">savings policy, read from transactions</text>
+<!-- step 2 -->
+<rect x="230" y="335" width="270" height="110" rx="10" fill="#e3eefb" stroke="#1b64be" stroke-width="1.5"/>
+<text x="248" y="368" class="t">2  Score Customers</text>
+<text x="248" y="395" class="d">Expected revenue over the next</text><text x="248" y="415" class="d">3 months, adjusted for trends</text>
+<!-- data arrows -->
+<line x1="170" y1="150" x2="228" y2="150" stroke="#8a94a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="170" y1="390" x2="228" y2="390" stroke="#8a94a1" stroke-width="1.6" marker-end="url(#a)"/>
+<!-- step 3 -->
+<rect x="660" y="200" width="220" height="150" rx="10" fill="#fff" stroke="#17202b" stroke-width="1.5"/>
+<text x="678" y="233" class="t">3  Choose Actions</text>
+<text x="678" y="260" class="d">RM call, ad or nothing,</text><text x="678" y="280" class="d">whichever earns more</text><text x="678" y="300" class="d">than it costs. A bandit</text><text x="678" y="320" class="d">times the follow-up.</text>
+<path d="M500,150 H555 V250 H658" fill="none" stroke="#e2601c" stroke-width="2" marker-end="url(#af)"/>
+<text x="563" y="186" class="lbl" fill="#e2601c">Hot lead,</text><text x="563" y="203" class="lbl" fill="#e2601c">same month</text>
+<path d="M500,390 H555 V300 H658" fill="none" stroke="#1b64be" stroke-width="2" marker-end="url(#am)"/>
+<text x="563" y="368" class="lbl" fill="#1b64be">Ranked by</text><text x="563" y="385" class="lbl" fill="#1b64be">revenue</text>
+<!-- step 4 -->
+<rect x="890" y="40" width="150" height="110" rx="10" fill="#fff" stroke="#17202b" stroke-width="1.5"/>
+<text x="905" y="73" class="t">4  Build Advice</text>
+<text x="905" y="100" class="d">Peer cover gap and</text><text x="905" y="120" class="d">3 bundles in ~20 ms</text>
+<path d="M770,200 V95 H888" fill="none" stroke="#8a94a1" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="779" y="88" class="lbl" fill="#5a6573">RM call</text>
+<!-- step 5 -->
+<rect x="890" y="335" width="150" height="110" rx="10" fill="#fff" stroke="#17202b" stroke-width="1.5"/>
+<text x="905" y="368" class="t">5  Track the</text><text x="905" y="388" class="t">    Journey</text>
+<text x="905" y="413" class="d">Every ad, click, call</text><text x="905" y="433" class="d">and outcome</text>
+<path d="M770,350 V390 H888" fill="none" stroke="#8a94a1" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="779" y="382" class="lbl" fill="#5a6573">Ad or nothing</text>
+<path d="M965,150 V333" fill="none" stroke="#8a94a1" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="973" y="246" class="lbl" fill="#5a6573">Call</text><text x="973" y="263" class="lbl" fill="#5a6573">outcome</text>
+<!-- dashboard -->
+<rect x="230" y="485" width="810" height="60" rx="10" fill="#17202b"/>
+<text x="250" y="521" style="font-size:16px;font-weight:600" fill="#fff">Dashboard</text>
+<text x="350" y="521" style="font-size:14.5px" fill="#c9d1db">Customer journey  ·  campaign performance  ·  RM call list with reason, revenue and bundle</text>
+<path d="M965,445 V483" fill="none" stroke="#8a94a1" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>
+</div></body></html>
