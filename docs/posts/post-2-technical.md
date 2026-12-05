@@ -6,19 +6,19 @@ Because the simulated bank keeps an answer key (the true life events, hidden tra
 
 Each customer gets an expected revenue for the next 3 months, one model per product line. I used a Tweedie model because revenue is zero for most customers and occasionally large, which is exactly the shape it's built for.
 
-Here are nine customers as of June 2025. Two of them bought something in the next 3 months, which is already more than a random nine would show: only 135 of the 5,000 customers did.
+Here are nine customers as of June 2025. Three of them bought something in the next 3 months, and only one bought both, which is already more than a random nine would show: only 135 of the 5,000 customers did.
 
 | Customer | Insurance revenue, next 3 months (THB) | Investment revenue, next 3 months (THB) |
 | --- | --- | --- |
 | C0000613 | 0 | 0 |
 | C0003123 | 0 | 0 |
 | C0000253 | 0 | 0 |
-| C0001946 | 0 | 0 |
 | C0001482 | 0 | 7,900 |
 | C0003537 | 0 | 0 |
 | C0004913 | 0 | 0 |
 | C0002713 | 0 | 0 |
 | C0001361 | 4,808 | 0 |
+| C0000334 | 1,635 | 5,420 |
 
 Across all 105,000 customer-months in the training data, 96.6% bring in nothing at all. Insurance revenue is zero 98% of the time; when it isn't, the median is about 3,400 THB and the largest is 35,500. The top 1% of customer-months hold 80% of insurance revenue and 93% of investment revenue. An ordinary regression gets pulled around by those few large values, and a buy/no-buy model throws the amounts away. A Tweedie model handles both: a big spike at zero and a long tail of sales.
 
