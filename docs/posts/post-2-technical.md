@@ -34,14 +34,15 @@ Across 105,000 customer-months (5000 cust x21 month), 98.4% bring in no mutual f
 
 #### Candidate models
 
-I compared four ways to score the same features:
+I compared five ways to score the same features:
 
 - Buy/no-buy (logistic regression): the classic propensity score. It ranks by chance of buying and ignores the amount
 - Ordinary regression (ridge): predicts revenue directly but assumes symmetric errors, so it can predict negative revenue
 - Tweedie GLM: a regression made for this shape, a spike at zero plus a long tail, with a log link that keeps predictions positive
+- Poisson GLM: the same log-linear model with the Tweedie power set to 1, a common default for zero-heavy amounts
 - LightGBM with a Tweedie objective: the same target with gradient-boosted trees, to test whether non-linear patterns help
 
-There's no feature shortlist. All four models get all 52 features: profile, income, saving and investing behaviour, cover held at other insurers, cash flow, holdings, coverage need and gap, and trigger history. Amounts are log-scaled, and light regularisation handles the overlap between them.
+There's no feature shortlist. All five models get all 52 features: profile, income, saving and investing behaviour, cover held at other insurers, cash flow, holdings, coverage need and gap, and trigger history. Amounts are log-scaled, and light regularisation handles the overlap between them.
 
 #### Training and testing
 
@@ -60,13 +61,22 @@ Mutual fund model, averages over the 10 test months. "Top 10% captures" is the s
 | Model | Top 10% captures | Gini |
 | --- | --- | --- |
 | Tweedie GLM | 57% | 0.66 |
+| Poisson GLM | 49% | 0.61 |
 | Ordinary regression | 45% | 0.59 |
 | Buy/no-buy (logistic) | 45% | 0.52 |
 | LightGBM (Tweedie) | 40% | 0.55 |
 
-I picked the Tweedie GLM. It beat every other model in all 10 test months, by about 13 points of top-10% capture on average. Ordinary regression came second, but 32% of its predictions were negative revenue, which can't go into step 3's cost-versus-value decision. The buy/no-buy model finds about as many buyers but picks smaller ones, and LightGBM did worse than the plain GLM.
+I picked the Tweedie GLM. It ranked ahead of ordinary regression in all 10 test months, by about 13 points of top-10% capture on average, and ahead of the Poisson GLM in 8. Ordinary regression also returned negative revenue for 32% of customers, which can't go into step 3's cost-versus-value decision. The buy/no-buy model finds about as many buyers but picks smaller ones, and LightGBM did worse than the plain GLM.
 
 [Image: fig-2a-scoring-ranking-mf.png — share of mutual fund revenue reached by share of customers called, Tweedie GLM]
+
+#### Tuning the Tweedie power
+
+Tweedie has one setting, the power, which says how fast the spread of revenue grows with its average. At 1.0 it's the Poisson GLM; between 1 and 2 it's a spike at zero plus a continuous tail. I refitted the backtest at every power from 1.0 to 1.9. Poisson did worst: its spread grows only in step with the average, so a handful of very large purchases dominate the fit. Results climb up to about 1.4 and stay flat until 1.7, and 1.5, the textbook middle I started with, sits on that plateau.
+
+Picking the best power from this chart would be tuning on the test set, so I also let the model choose its power each month from the months already graded. Over the seven months where that's possible it captured 57.4%, against 58.5% for a fixed 1.5. The curve is too flat for tuning to pay, so I kept 1.5.
+
+[Image: fig-2d-tweedie-power-mf.png — top-10% capture and Gini by Tweedie power, mutual fund model]
 
 #### Which features carry the signal
 
