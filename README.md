@@ -1,7 +1,7 @@
 # propensity-to-buy-model
 
 A bank that sells health insurance has to decide every month who to contact, which
-package to offer them, and at what price. This repository builds that flow end to end
+package to offer them, and how much to charge customers who are likely to claim more. This repository builds that flow end to end
 on simulated data: a synthetic bank with 20,000 customers, 24 months of transactions,
 policies and claims, and an answer key that says what really drove each purchase and
 each claim. The design comes from my own experience with this kind of system plus a lot
@@ -15,8 +15,8 @@ and every number below comes from running the code in this repository.
 | 0 | What data would the bank have? | Monthly simulation with hidden health risk and life events | Customers, policies, claims, transactions, plus the answer key |
 | 1 | Who will buy, and what will they cost? | Logistic regression for buying; frequency x severity GLMs for claims | Buy tier (high / medium / low), temperature (hot / warm / cold), risk level (preferred / standard / substandard) |
 | 2 | Which groups behave differently? | optbinning: information value to pick two attributes, 2D optimal bins, crossed with risk level | 18 segments |
-| 3 | Which package for each segment? | Mixed-integer program (HiGHS) | One of 16 packages per segment, or none |
-| 4 | At what price? | Thompson sampling per segment over four price levels | A learned price per segment |
+| 3 | Which package for each segment, at what loading? | Mixed-integer program (HiGHS), solved twice | Best package and runner-up per segment, each at list, +10% or +20%, or none |
+| 4 | Does the best package really sell best? | Thompson sampling per segment, LP package against runner-up | The package each segment is offered |
 
 ## What came out
 
@@ -33,17 +33,21 @@ and every number below comes from running the code in this repository.
   low-risk lower-middle income, and nothing to the other 12 segments. Most of those lose
   money on every package; the healthier customers in the oldest bin would make money but
   cannot afford the premium.
-- In the simulated market customers are not very price sensitive, so the best price is
-  20% above list in every offered segment. A bandit that learns one price response
-  shared across segments gets 89% of the possible gain within the 36 simulated months.
-  Learning each price on its own gets 54%.
+- Risky segments are charged more instead of dropped: each package gets the lowest
+  loading (list, +10% or +20%) that keeps its expected loss ratio within 65%. Loadings
+  let B2-standard and B1-substandard in one and two months earlier than list prices
+  alone would.
+- The bandit tests the LP's package against the runner-up. In the base simulation the
+  LP package wins in all four segments that have a runner-up, and Thompson sampling
+  confirms it within about a year at a cost of 17 THB per offer. In a mock-up where
+  preferred segments are much more price sensitive, it moves B1-preferred to the
+  cheaper 1M plan (91% of offers by the end) and gains 9 THB per offer.
 - Graded on true claims and true buying, net of the purchases these customers would
-  have made anyway, the full flow loses 17 THB per offer at list price, against 90 for a
-  mass campaign and 110 for the buy model alone. Priced by the bandit it makes 31 THB
-  per offer. Whether any campaign pays depends on how much an offer really moves people,
-  which only a holdout group can measure: at list price the flow breaks even when an
-  offer multiplies the odds of buying by 1.54, the buy model alone needs 2.1 and mass
-  marketing 3.0.
+  have made anyway, the full flow loses 14 THB per offer, against 90 for a mass
+  campaign and 110 for the buy model alone. Whether any campaign pays depends on how
+  much an offer really moves people, which only a holdout group can measure: the flow
+  breaks even when an offer multiplies the odds of buying by 1.53, the buy model alone
+  needs 2.1 and mass marketing 3.0.
 
 ## Quickstart
 
@@ -53,7 +57,7 @@ python -m ptb.data --out data/synthetic                              # generate 
 python -m ptb.features --data data/synthetic --out data/features     # feature panel plus a grading report
 python -m ptb.scoring --data data/synthetic --out data/scoring       # backtests and the latest scores
 python -m ptb.pipeline --data data/synthetic --out data/pipeline     # segments, LP, bandit, money
-pytest                                                               # 37 tests, about a minute
+pytest                                                               # 42 tests, about a minute
 ```
 
 ```python
@@ -77,7 +81,7 @@ Each one generates its own data (seed 42) and runs from the `notebooks/` folder
 3. [03_scoring](notebooks/03_scoring.ipynb): buy model and pure premium backtests, tiers, the 3 x 3 grid, risk levels
 4. [04_segments](notebooks/04_segments.ipynb): attribute ranking, the 2D bins and the 18 segments
 5. [05_packages](notebooks/05_packages.ipynb): appeal, the LP, what the constraints do, the contact list
-6. [06_pricing_and_value](notebooks/06_pricing_and_value.ipynb): the pricing bandit, sensitivity, and the money
+6. [06_pricing_and_value](notebooks/06_pricing_and_value.ipynb): the package bandit, the price-sensitive mock-up, and the money
 
 ## Code
 
@@ -87,8 +91,8 @@ src/ptb/
   features/   customer x month panel, triggers, temperature, grading against the answer key
   scoring/    buy model, pure premium models, backtests, tiers and risk levels
   segment/    attribute ranking and 2D behaviour bins (optbinning)
-  packages/   economics, package appeal, the package LP
-  bandit/     price-response simulator, pricing policies, simulation
+  packages/   economics, package appeal, risk loading, the package LP and its runner-up
+  bandit/     offer-response simulator, package policies, simulation, price-sensitivity mock-up
   pipeline/   the monthly flow and its grading
 ```
 
@@ -123,10 +127,12 @@ peaks before the year-end tax deadline.
 - Nothing in the data measures the effect of an offer. The bank assumes an offer
   multiplies the odds of buying by about 1.5, and the answer key uses the same. The
   pipeline reports how the result changes if that is wrong.
-- The bank never ran price tests, so the response to price comes from the simulator's
-  own price coefficient, the same one that shapes buying in the data.
-- In a real market price changes go through the insurer's filed rates. The price arms
-  stand for whatever the bank can actually vary, such as a discount or cashback.
+- The bank never ran price tests. Its LP assumes a loading lowers the log-odds of buying
+  by 1.0 per log of price; the answer key uses the simulator's own price coefficient.
+- The per-segment price sensitivities in the bandit mock-up are set by hand to show
+  what the bandit does when the LP is wrong. They are not estimated from anything.
+- In a real market loadings go through the insurer's underwriting rules and filed
+  rates.
 
 ## Docs
 

@@ -11,12 +11,17 @@ from pathlib import Path
 
 import pandas as pd
 
-from ptb.bandit import SimConfig, arm_table, final_choices, run_many, sensitivity, summarize
+from ptb.bandit import (
+    SimConfig, arm_table, break_even_elasticity, final_choices, run_many, summarize, with_price_sensitivity,
+)
 from ptb.data import SyntheticBank, generate
 from ptb.features import build_features_from_bank
 from ptb.pipeline import (
-    PipelineConfig, break_even_lift, campaign_value, lift_sensitivity, run_pipeline, with_pricing,
+    PipelineConfig, break_even_lift, campaign_value, lift_sensitivity, run_pipeline, with_bandit,
 )
+
+
+BEST = "oracle (knows the best package)"
 
 
 def main() -> None:
@@ -55,29 +60,32 @@ def main() -> None:
         leads.to_csv(out / "contact_lists.csv.gz", index=False)
         print("Offers by segment\n", leads.segment.value_counts().to_string(), "\n")
 
+        seconds = pd.concat([r.second.assign(month=r.month) for r in results], ignore_index=True)
+        seconds.to_csv(out / "runner_up_plans.csv", index=False)
+        print(f"Runner-up packages, {results[-1].month:%b %Y}\n", results[-1].second.to_string(index=False), "\n")
+
         table, episodes = campaign_value(bank, results, econ)
-        ep = episodes["pipeline, list price"]
-        arms = arm_table(ep, econ)
-        arms.to_csv(out / "price_arms.csv", index=False)
-        print("Value per offer by segment and price (answer key)\n",
-              arms.pivot(index="segment", columns="arm", values="true")[["-10%", "list", "+10%", "+20%"]].round(0)
-              .to_string(), "\n")
+        ep = episodes["pipeline"]
+        policies = {"pipeline, bandit": "Thompson sampling", "pipeline, best package (oracle)": BEST}
+        for label, e in (("base", ep), ("price-sensitive mock-up", with_price_sensitivity(ep))):
+            arms = arm_table(e, econ)
+            arms.to_csv(out / f"package_arms_{label.split()[0]}.csv", index=False)
+            print(f"[{label}] Optimal vs runner-up per segment (answer key)\n",
+                  arms[["segment", "arm", "package", "loading", "conv", "true", "best_true"]].round(3)
+                  .to_string(index=False), "\n")
+            t0 = time.perf_counter()
+            history = run_many(e, econ, SimConfig(), n_runs=args.runs)
+            summary = summarize(history)
+            summary.to_csv(out / f"bandit_summary_{label.split()[0]}.csv", index=False)
+            print(f"[{label}] Package bandit, {args.runs} simulated 36-month runs "
+                  f"({time.perf_counter() - t0:.0f}s)\n", summary.round(3).to_string(index=False), "\n")
+            print(f"[{label}] Thompson, share of offers per arm in the last 6 months\n",
+                  final_choices(history).loc["Thompson sampling"].round(2).to_string(), "\n")
+            if label == "base":
+                money = with_bandit(table, summary, policies)
+        print("Price elasticity at which the runner-up would win\n",
+              break_even_elasticity(ep, econ).to_string(), "\n")
 
-        t0 = time.perf_counter()
-        history = run_many(ep, econ, SimConfig(), n_runs=args.runs)
-        summary = summarize(history)
-        summary.to_csv(out / "bandit_summary.csv", index=False)
-        print(f"Pricing bandit, {args.runs} simulated 36-month runs ({time.perf_counter() - t0:.0f}s)\n",
-              summary.to_string(index=False), "\n")
-        fc = final_choices(history)
-        print("Shared-curve Thompson, share of offers per price in the last 6 months\n",
-              fc.loc["Thompson, shared price curve"].round(2).to_string(), "\n")
-        sens = sensitivity(ep, econ)
-        sens.to_csv(out / "price_sensitivity.csv", index=False)
-        print("Best price per segment as customers' price response changes\n", sens.to_string(index=False), "\n")
-
-        money = with_pricing(table, summary, {"pipeline, bandit price": "Thompson, shared price curve",
-                                              "pipeline, best price (oracle)": "oracle (knows the best price)"})
         money.to_csv(out / "money.csv", index=False)
         print("Money, graded with the answer key (THB)\n", money.round(3).to_string(index=False), "\n")
         lifts = lift_sensitivity(episodes, econ)

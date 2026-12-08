@@ -66,12 +66,16 @@ def test_contact_list_rules(pipe):
         assert set(r.leads.segment) <= offered
         assert (r.leads.ev_model > 0).all()
         assert r.leads.grid_rank.is_monotonic_increasing
+        second = r.second.set_index("segment").package
+        best = r.plan.set_index("segment").package
+        assert ((second != best) | (best == "none")).all()        # the runner-up is a different package
+        assert (r.plan.loading.dropna().isin(PipelineConfig().econ.loadings)).all()
         for b in r.baselines.values():
             assert len(b) == 400 and set(b.package) == {"1M-D0"}
 
 
 def test_campaign_value_grades_every_strategy(bank, pipe):
     table, episodes = campaign_value(bank, pipe[2], PipelineConfig().econ)
-    assert set(table.strategy) == {"mass", "buy model only", "pipeline, list price"}
+    assert set(table.strategy) == {"mass", "buy model only", "pipeline"}
     assert (table.offers > 0).all()
     assert (table.loss_ratio_true > 0).all()

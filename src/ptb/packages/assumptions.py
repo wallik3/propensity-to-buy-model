@@ -1,4 +1,4 @@
-"""Business assumptions shared by the package LP, the pricing bandit and the pipeline.
+"""Business assumptions shared by the package LP, the package bandit and the pipeline.
 
 None of these come from the data. They are stated here once, and the notebooks show
 how the answers move when they change.
@@ -18,3 +18,5 @@ class Economics:
     max_loss_ratio: float = 0.65      # per segment and package: expected claims / premium
     portfolio_loss_ratio: float = 0.60  # across all expected sales
     max_premium_share: float = 0.05   # premium at most 5% of the segment's annual income
+    price_response: float = 1.0       # log-odds lost per log of price: a guess, no price test yet
+    loadings: tuple[float, ...] = (1.0, 1.1, 1.2)  # premium loadings a risky segment can get

@@ -5,12 +5,14 @@ At the end of each month T, using only data known by then:
 1. Score every customer (buy chance, buy tier, temperature, pure premium, risk level).
 2. Assign segments (behaviour bins x risk level). The bins are fitted once, at the
    first month, and kept, so a segment means the same thing all year.
-3. Solve the package LP: one package per segment, or none.
+3. Solve the package LP: one package per segment, or none, each with its risk
+   loading, and the runner-up package.
 4. Build the contact list: prospects in segments with a package, in order of the
    3x3 grid (buy tier, then temperature, by measured buy rate), keeping only leads
    whose expected value is positive, up to the monthly capacity.
 
-The pricing bandit (ptb.bandit) then sets the price of each segment's package.
+The package bandit (ptb.bandit) then learns, per segment, whether the optimal
+package or the runner-up does better.
 
 For comparison each month also gets two simpler contact lists of the same size,
 both offering the reference package (1M, no deductible, no OPD) at list price:
@@ -26,7 +28,7 @@ import pandas as pd
 
 from ptb.data.products import CATALOG, REFERENCE_PACKAGE, Package, tariff
 from ptb.features import FeatureSet
-from ptb.packages import Economics, package_appeal, package_matrix, solve
+from ptb.packages import Economics, package_appeal, package_matrix, runner_up, solve
 from ptb.packages.optimize import offer_take_up
 from ptb.scoring import fit_models, score_month, with_package
 from ptb.segment import Segmenter, fit_segments
@@ -50,6 +52,7 @@ class MonthResult:
     scores: pd.DataFrame       # every customer
     matrix: pd.DataFrame       # LP inputs per (segment, package)
     plan: pd.DataFrame         # LP answer per segment
+    second: pd.DataFrame       # runner-up per segment
     leads: pd.DataFrame        # the contact list
     baselines: dict[str, pd.DataFrame] = field(default_factory=dict)  # simpler lists to compare with
 
@@ -75,13 +78,17 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
     appeal = package_appeal(purchases, p, segmenter, months[T])
     matrix = package_matrix(pros, X, claims, appeal, econ)
     plan = solve(matrix, econ)
+    second = runner_up(matrix, plan, econ)
 
-    pkg = pros.segment.map(plan.set_index("segment").package)
-    offered = (pkg != "none").to_numpy()
+    best = plan.set_index("segment")
+    offered = (pros.segment.map(best.package) != "none").to_numpy()
     leads = pros.loc[offered, ["customer_id", "month", "segment", "bin", "temperature", "temperature_trigger",
                                "buy_tier", "risk_level", "p_buy", "pp_ref"]].copy()
-    leads["package"] = pkg[offered].to_numpy()
-    leads = _price_leads(leads, X.loc[offered], claims, appeal, econ)
+    ru = second.set_index("segment")
+    for pre, table in (("", best), ("ru_", ru)):
+        leads[f"{pre}package"] = leads.segment.map(table.package).to_numpy()
+        leads[f"{pre}loading"] = leads.segment.map(table.loading).to_numpy()
+        leads = _price_leads(leads, X.loc[offered], claims, appeal, econ, pre)
     leads["grid_rank"] = grid_rank(leads.temperature, leads.buy_tier)
     leads = leads[leads.ev_model > 0].sort_values(["grid_rank", "ev_model"], ascending=[True, False])
     leads = leads.head(cfg.capacity).reset_index(drop=True)
@@ -94,24 +101,30 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
             "buy model only": np.argsort(-pros.p_buy.to_numpy(), kind="stable")[:n]}
     baselines = {}
     for name, idx in pick.items():
-        b = pros.iloc[idx][cols].assign(package=ref)
+        b = pros.iloc[idx][cols].assign(package=ref, loading=1.0)
         baselines[name] = _price_leads(b, X.iloc[idx], claims, appeal, econ).reset_index(drop=True)
-    return MonthResult(month=pd.Timestamp(months[T]), scores=scores, matrix=matrix, plan=plan, leads=leads,
-                       baselines=baselines)
+    return MonthResult(month=pd.Timestamp(months[T]), scores=scores, matrix=matrix, plan=plan, second=second,
+                       leads=leads, baselines=baselines)
 
 
-def _price_leads(leads: pd.DataFrame, X: pd.DataFrame, claims, appeal: pd.DataFrame, econ: Economics) -> pd.DataFrame:
-    """Add list premium, predicted annual cost, appeal and the model's expected value per lead."""
+def _price_leads(leads: pd.DataFrame, X: pd.DataFrame, claims, appeal: pd.DataFrame, econ: Economics,
+                 prefix: str = "") -> pd.DataFrame:
+    """Add premium (loading included), predicted annual cost, appeal and the model's expected
+    value per lead, for the package in `{prefix}package` at `{prefix}loading`."""
     leads = leads.copy()
-    prem, cost, app = np.zeros(len(leads)), np.zeros(len(leads)), np.zeros(len(leads))
-    for code in leads.package.unique():
-        pk, sel = PACKAGES[code], (leads.package == code).to_numpy()
-        prem[sel] = tariff(X.age.to_numpy()[sel], pk.limit, pk.deductible, pk.opd)
+    n = len(leads)
+    prem, cost, app = np.full(n, np.nan), np.full(n, np.nan), np.full(n, np.nan)
+    codes = leads[f"{prefix}package"].fillna("none").to_numpy()
+    load = leads[f"{prefix}loading"].fillna(1.0).to_numpy(dtype=float)
+    for code in set(codes) - {"none"}:
+        pk, sel = PACKAGES[code], codes == code
+        prem[sel] = tariff(X.age.to_numpy()[sel], pk.limit, pk.deductible, pk.opd) * load[sel]
         cost[sel] = 12 * claims.predict(with_package(X[sel], pk.limit, pk.deductible, pk.opd))
-        app[sel] = appeal.loc[leads.bin[sel], code].to_numpy()
-    leads["premium"], leads["pred_cost"], leads["appeal"] = prem, cost, app
-    take = offer_take_up(leads.p_buy.to_numpy(), app, econ)
-    leads["ev_model"] = take * (prem * (1 - econ.expense_ratio) - cost) * econ.policy_years - econ.contact_cost
+        app[sel] = appeal.loc[leads.bin.to_numpy()[sel], code].to_numpy()
+    leads[f"{prefix}premium"], leads[f"{prefix}pred_cost"], leads[f"{prefix}appeal"] = prem, cost, app
+    take = offer_take_up(leads.p_buy.to_numpy(), np.nan_to_num(app), econ, load)
+    ev = take * (prem * (1 - econ.expense_ratio) - cost) * econ.policy_years - econ.contact_cost
+    leads[f"{prefix}ev_model"] = ev
     return leads
 
 

@@ -16,7 +16,7 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from ptb.bandit import ARMS, LIST_ARM, Episodes, build_episodes, expected_outcome
+from ptb.bandit import BASELINE, Episodes, build_episodes, expected_outcome
 from ptb.packages import Economics
 
 
@@ -24,21 +24,24 @@ def strategy_leads(results) -> dict[str, pd.DataFrame]:
     """The monthly contact lists of each strategy, stacked over months."""
     out = {name: pd.concat([r.baselines[name] for r in results], ignore_index=True)
            for name in results[0].baselines}
-    out["pipeline, list price"] = pd.concat([r.leads for r in results], ignore_index=True)
+    out["pipeline"] = pd.concat([r.leads for r in results], ignore_index=True)
     return out
 
 
-def grade(ep: Episodes, econ: Economics, arm: int = LIST_ARM) -> dict:
+def grade(ep: Episodes, econ: Economics, arm: int = 0) -> dict:
+    """Expected sales, loss ratios and value when every lead gets `arm` (0 = the LP optimal)."""
     o = expected_outcome(ep, arm, econ)
-    prem = ep.lead.premium.to_numpy() * ARMS[arm]
+    a = ep.resolve(arm)
+    rows = np.arange(len(a))
+    prem, true_cost, pred_cost = ep.premium[rows, a], ep.true_cost[rows, a], ep.pred_cost[rows, a]
     sales = o["conv"].sum()
     return {
         "offers": len(ep.lead),
         "expected_sales": sales,
-        "conversion": sales / len(ep.lead),
+        "bought_rate": sales / len(ep.lead),
         "premium_per_sale": (o["conv"] * prem).sum() / sales,
-        "loss_ratio_true": (o["conv"] * ep.true_cost).sum() / (o["conv"] * prem).sum(),
-        "loss_ratio_booked": (o["conv"] * ep.lead.pred_cost.to_numpy()).sum() / (o["conv"] * prem).sum(),
+        "loss_ratio_true": (o["conv"] * true_cost).sum() / (o["conv"] * prem).sum(),
+        "loss_ratio_booked": (o["conv"] * pred_cost).sum() / (o["conv"] * prem).sum(),
         "booked_value": o["booked"].sum(),
         "true_value": o["true"].sum(),
         "incremental_value": o["true"].sum() - ep.organic.sum(),
@@ -46,30 +49,31 @@ def grade(ep: Episodes, econ: Economics, arm: int = LIST_ARM) -> dict:
 
 
 def campaign_value(bank, results, econ: Economics) -> tuple[pd.DataFrame, dict[str, Episodes]]:
-    """One row per strategy at list price. Returns (table, episodes per strategy)."""
+    """One row per strategy, the pipeline with each segment's LP-optimal package.
+    Returns (table, episodes per strategy)."""
     episodes = {name: build_episodes(bank, leads, econ) for name, leads in strategy_leads(results).items()}
     table = pd.DataFrame([{"strategy": name, **grade(ep, econ)} for name, ep in episodes.items()])
     table["incremental_per_offer"] = table.incremental_value / table.offers
     return table, episodes
 
 
-def with_pricing(table: pd.DataFrame, bandit_summary: pd.DataFrame, policies: dict[str, str]) -> pd.DataFrame:
-    """Append pipeline rows priced by bandit policies, from their simulated value per
-    offer (learning included), scaled to the pipeline's number of offers.
-    policies: {row label: policy name in bandit_summary}."""
-    base = table[table.strategy == "pipeline, list price"].iloc[0]
+def with_bandit(table: pd.DataFrame, bandit_summary: pd.DataFrame, policies: dict[str, str]) -> pd.DataFrame:
+    """Append pipeline rows run by bandit policies, from their simulated value per offer
+    (learning included), shifted from the LP-optimal grade and scaled to the pipeline's
+    number of offers. policies: {row label: policy name in bandit_summary}."""
+    base = table[table.strategy == "pipeline"].iloc[0]
     s = bandit_summary.set_index("policy")
-    list_row = s.loc[next(i for i in s.index if i.startswith("always list"))]
+    ref = s.loc[BASELINE]
     rows = []
     for label, pol in policies.items():
         r = s.loc[pol]
-        # shift the list-price grade by the policy's simulated gain per offer
         rows.append({"strategy": label, "offers": base.offers,
-                     "expected_sales": r.conversion * base.offers, "conversion": r.conversion,
-                     "booked_value": base.booked_value + (r.booked_per_offer - list_row.booked_per_offer) * base.offers,
-                     "true_value": base.true_value + (r.true_per_offer - list_row.true_per_offer) * base.offers,
+                     "expected_sales": base.expected_sales * r.bought_rate / ref.bought_rate,
+                     "bought_rate": base.bought_rate * r.bought_rate / ref.bought_rate,
+                     "booked_value": base.booked_value + (r.booked_per_offer - ref.booked_per_offer) * base.offers,
+                     "true_value": base.true_value + (r.true_per_offer - ref.true_per_offer) * base.offers,
                      "incremental_value": base.incremental_value
-                     + (r.incremental_per_offer - list_row.incremental_per_offer) * base.offers})
+                     + (r.incremental_per_offer - ref.incremental_per_offer) * base.offers})
     out = pd.concat([table, pd.DataFrame(rows)], ignore_index=True)
     out["incremental_per_offer"] = out.incremental_value / out.offers
     return out
@@ -87,7 +91,7 @@ def lift_sensitivity(episodes: dict[str, Episodes], econ: Economics,
         for name, ep in episodes.items():
             g = grade(ep, e)
             rows.append({"contact_lift": lift, "odds_multiplier": float(np.exp(lift)), "strategy": name,
-                         "conversion": g["conversion"], "incremental_per_offer": g["incremental_value"] / g["offers"]})
+                         "bought_rate": g["bought_rate"], "incremental_per_offer": g["incremental_value"] / g["offers"]})
     return pd.DataFrame(rows)
 
 
