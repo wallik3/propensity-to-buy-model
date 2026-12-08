@@ -1,5 +1,11 @@
 # propensity-to-buy-model
 
+> **Rebuild in progress (health insurance only).** The stack is being rebuilt around one
+> product: health insurance. Done so far: synthetic data with claims and buy/no-buy history,
+> the feature panel, hot/warm/cold triggers, the buy propensity model and the pure premium
+> (frequency x severity) model. Segments, the package LP and the pricing bandit come next.
+> The sections below still describe the earlier mutual fund version and will be rewritten.
+
 An open rebuild of a bank's insurance and investment propensity stack, running
 on synthetic data: revenue-based lead scoring, trigger features from
 transactions, bandit-driven retargeting and a real-time coverage advisor for

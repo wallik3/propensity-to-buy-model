@@ -1,13 +1,13 @@
-"""Metrics for revenue scores: ranking (capture, Gini), calibration (A/E) and fit (deviance)."""
+"""Metrics: ranking (capture, Gini, AUC), calibration (A/E) and fit (deviance, Brier)."""
 
 from __future__ import annotations
 
 import numpy as np
-from sklearn.metrics import mean_tweedie_deviance
+from sklearn.metrics import brier_score_loss, mean_tweedie_deviance, roc_auc_score
 
 
 def capture(actual: np.ndarray, score: np.ndarray, frac: float) -> float:
-    """Share of actual revenue earned by the top `frac` of customers ranked by score."""
+    """Share of the actual total (buyers, or claims paid) in the top `frac` of rows by score."""
     actual = np.asarray(actual, dtype=float)
     total = actual.sum()
     if total <= 0:
@@ -26,7 +26,7 @@ def _gini(actual: np.ndarray, score: np.ndarray) -> float:
 
 
 def normalized_gini(actual: np.ndarray, score: np.ndarray) -> float:
-    """Gini of the score's revenue curve relative to a perfect ranking: 1 is perfect, 0 is random."""
+    """Gini of the score's curve relative to a perfect ranking: 1 is perfect, 0 is random."""
     if np.asarray(actual).sum() <= 0:
         return np.nan
     return _gini(actual, score) / _gini(actual, actual)
@@ -37,15 +37,25 @@ def ae_ratio(actual: np.ndarray, pred: np.ndarray) -> float:
     return float(np.sum(actual) / np.sum(pred))
 
 
-def tweedie_deviance(actual: np.ndarray, pred: np.ndarray, power: float) -> float:
-    return float(mean_tweedie_deviance(actual, np.maximum(pred, 1e-9), power=power))
-
-
-def score_metrics(actual: np.ndarray, pred: np.ndarray, power: float) -> dict:
+def buy_metrics(y: np.ndarray, p: np.ndarray) -> dict:
+    y = np.asarray(y, dtype=float)
     return {
-        "ae_ratio": ae_ratio(actual, pred),
-        "capture_10": capture(actual, pred, 0.10),
-        "capture_20": capture(actual, pred, 0.20),
-        "gini": normalized_gini(actual, pred),
-        "deviance": tweedie_deviance(actual, pred, power),
+        "auc": float(roc_auc_score(y, p)),
+        "capture_10": capture(y, p, 0.10),
+        "capture_30": capture(y, p, 0.30),
+        "ae_ratio": ae_ratio(y, p),
+        "brier": float(brier_score_loss(y, p)),
+    }
+
+
+def claim_metrics(paid: np.ndarray, exposure: np.ndarray, pp: np.ndarray, power: float = 1.5) -> dict:
+    """paid: claims in the window; exposure: months of cover; pp: predicted claims per month."""
+    pred = pp * exposure
+    return {
+        "gini": normalized_gini(paid, pred),
+        "capture_10": capture(paid, pred, 0.10),
+        "capture_20": capture(paid, pred, 0.20),
+        "ae_ratio": ae_ratio(paid, pred),
+        "deviance": float(mean_tweedie_deviance(paid / exposure, np.maximum(pp, 1e-9),
+                                                sample_weight=exposure, power=power)),
     }

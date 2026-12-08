@@ -3,11 +3,12 @@
 Each detector only looks at data up to the month it reports in, so its output
 can be used as an as-of feature. Detectors:
 
-bonus            a payroll or business credit far above the customer's usual
-                 monthly income from that source
-salary_raise     base payroll steps up and stays up the next month; reported
-                 one month after it starts (the confirmation month)
-policy_maturity  a large transfer in from an insurer
+bonus         a payroll or business credit far above the customer's usual
+              monthly income from that source
+salary_raise  base payroll steps up and stays up the next month; reported
+              one month after it starts (the confirmation month)
+job_change    payroll starts arriving from a different employer
+medical_bill  a hospital card payment of at least 5,000 THB
 
 Marriage and a new child leave no trace in transactions, so they are not
 detected. Banks miss them too.
@@ -22,13 +23,13 @@ import pandas as pd
 
 from ptb.features.common import Calendar, to_matrix
 
-TRIGGER_TYPES = ("bonus", "salary_raise", "policy_maturity")
+TRIGGER_TYPES = ("bonus", "salary_raise", "job_change", "medical_bill")
 UNDETECTABLE = ("marriage", "new_child")
 
 BONUS_MULTIPLE = 1.5     # credit > 1.5x usual monthly income from that source
 RAISE_THRESHOLD = 1.05   # base payroll > 105% of the recent median, two months running
 RAISE_LOOKBACK = 6       # months of payroll used as the reference
-MATURITY_MIN_AMOUNT = 20_000
+MEDICAL_MIN_AMOUNT = 5_000
 INCOME_WINDOW = 6        # months of history for the usual-income reference
 
 
@@ -92,6 +93,21 @@ def detect_raises(
     return event, ratio
 
 
+def detect_employer_change(cidx: np.ndarray, midx: np.ndarray, employer: np.ndarray,
+                           n: int, m: int) -> np.ndarray:
+    """True in month t when payroll comes from an employer other than last month's."""
+    codes = pd.Categorical(employer).codes.astype(float)
+    last = np.full((n, m), np.nan)
+    last[cidx, midx] = codes  # one employer per customer-month
+    prev = np.full(n, np.nan)
+    out = np.zeros((n, m), dtype=bool)
+    for t in range(m):
+        cur = last[:, t]
+        out[:, t] = ~np.isnan(cur) & ~np.isnan(prev) & (cur != prev)
+        prev = np.where(np.isnan(cur), prev, cur)
+    return out
+
+
 def detect_triggers(customers: pd.DataFrame, transactions: pd.DataFrame, cal: Calendar) -> dict:
     """Run all detectors. Returns a dict with:
 
@@ -107,7 +123,6 @@ def detect_triggers(customers: pd.DataFrame, transactions: pd.DataFrame, cal: Ca
     amt = tx.amount.to_numpy(dtype=float)
     code = tx.txn_code.astype(str).to_numpy()
     cpt = tx.counterparty_type.astype(str).to_numpy()
-    direction = tx.direction.astype(str).to_numpy()
     in_window = (midx >= 0) & (midx < m)
     declared = customers.income_monthly.to_numpy(dtype=float)
 
@@ -139,13 +154,24 @@ def detect_triggers(customers: pd.DataFrame, transactions: pd.DataFrame, cal: Ca
         "amount": bases["payroll"][c, t], "ratio": raise_ratio[c, t],
     }))
 
-    mask = in_window & (cpt == "insurer") & (direction == "in") & (amt >= MATURITY_MIN_AMOUNT)
-    c, t, a = cidx[mask], midx[mask], amt[mask]
-    detected["policy_maturity"] |= to_matrix(c, t, 1.0, n, m) > 0
-    amount["policy_maturity"] += to_matrix(c, t, a, n, m)
+    pay = in_window & (code == "PAYROLL")
+    change = detect_employer_change(cidx[pay], midx[pay], tx.counterparty_name.astype(str).to_numpy()[pay], n, m)
+    detected["job_change"] = change
+    c, t = np.nonzero(change)
+    amount["job_change"][c, t] = bases["payroll"][c, t]
     events.append(pd.DataFrame({
-        "customer_idx": c, "trigger_type": "policy_maturity", "event_t": t, "detected_t": t,
-        "amount": a, "ratio": np.nan,
+        "customer_idx": c, "trigger_type": "job_change", "event_t": t, "detected_t": t,
+        "amount": bases["payroll"][c, t], "ratio": np.nan,
+    }))
+
+    hosp = in_window & (cpt == "hospital")
+    hosp_amt = to_matrix(cidx[hosp], midx[hosp], amt[hosp], n, m)
+    detected["medical_bill"] = hosp_amt >= MEDICAL_MIN_AMOUNT
+    amount["medical_bill"] = np.where(detected["medical_bill"], hosp_amt, 0.0)
+    c, t = np.nonzero(detected["medical_bill"])
+    events.append(pd.DataFrame({
+        "customer_idx": c, "trigger_type": "medical_bill", "event_t": t, "detected_t": t,
+        "amount": hosp_amt[c, t], "ratio": np.nan,
     }))
 
     ev = pd.concat(events, ignore_index=True)
@@ -167,7 +193,9 @@ def detect_triggers(customers: pd.DataFrame, transactions: pd.DataFrame, cal: Ca
 def evaluate_triggers(events: pd.DataFrame, life_events: pd.DataFrame) -> pd.DataFrame:
     """Compare detected triggers with the true life events, matched by customer, type and month.
 
-    Uses the answer key, so call it only for grading.
+    Uses the answer key, so call it only for grading. A medical bill in the answer key is
+    a hospital stay paid by an uninsured customer; policyholders paying a deductible also
+    leave hospital payments, which count against precision here.
     """
     truth = life_events.assign(event_month=life_events.event_date.dt.to_period("M").dt.to_timestamp())
     rows = []

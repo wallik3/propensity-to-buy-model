@@ -1,36 +1,63 @@
-"""Month-end lead scores: what the bank would run at the end of month T."""
+"""Month-end scoring: what the bank runs at the end of month T."""
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
+from ptb.data.products import REFERENCE_PACKAGE
 from ptb.features import FeatureSet
-from ptb.scoring.backtest import LINES, fit_and_score
+from ptb.scoring.backtest import month_index, train_mask
+from ptb.scoring.buy import BuyModel
+from ptb.scoring.claims import TARGETS, PurePremiumModel, layer_curve
+from ptb.scoring.tiers import buy_tier, risk_cut_points, risk_level
 
-DEFAULT_METHOD = "seasonal"
-DEFAULT_SHRINK = 0.5
+DEFAULT_BUY_KIND = "logit"
+DEFAULT_CLAIM_KIND = "freqsev"
 
 
-def score_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, *, kind: str = "glm",
-                method: str = DEFAULT_METHOD, shrink: float = DEFAULT_SHRINK) -> pd.DataFrame:
-    """Expected revenue over the next 3 months for every customer, from data known at the end of T.
+def with_package(X: pd.DataFrame, limit: int, deductible: int, opd: bool) -> pd.DataFrame:
+    """Claim features with the package columns set to one plan, to price any customer on it."""
+    X = X.copy()
+    X["coverage_limit"], X["deductible"], X["opd_rider"] = float(limit), float(deductible), float(opd)
+    return X
 
-    Columns: customer_id, month, exp_rev_insurance, exp_rev_investment, exp_rev_total,
-    best_product, rank (1 = highest total), decile (1 = top 10%), trend factors, and the
-    hot-lead flags from the feature panel.
+
+def fit_models(fs: FeatureSet, T: int, *, buy_kind: str = DEFAULT_BUY_KIND,
+               claim_kind: str = DEFAULT_CLAIM_KIND, min_history: int = 6) -> tuple[BuyModel, PurePremiumModel]:
+    """Train both models on everything known at the end of month T."""
+    p = fs.panel
+    _, t_idx = month_index(p)
+    tr = train_mask(t_idx, T, min_history)
+    br = fs.buy_rows.to_numpy() & tr
+    cr = fs.claim_rows.to_numpy() & tr & (p.exposure_next3.fillna(0).to_numpy() > 0)
+    buy = BuyModel(buy_kind).fit(p.loc[br, fs.buy_features], p.loc[br, "buy_next3"].to_numpy())
+    claims = PurePremiumModel(claim_kind).fit(p.loc[cr, fs.claim_features], p.loc[cr, TARGETS],
+                                              layer_curve(fs, T))
+    return buy, claims
+
+
+def score_month(fs: FeatureSet, T: int, *, buy_kind: str = DEFAULT_BUY_KIND,
+                claim_kind: str = DEFAULT_CLAIM_KIND, models=None) -> pd.DataFrame:
+    """Score every customer at month T.
+
+    Columns: customer_id, month, holder, p_buy and buy_tier (customers without a policy),
+    temperature and its trigger, pure premium per month on the reference plan (pp_ref),
+    its frequency and severity parts, and the risk level.
     """
-    scored = fit_and_score(fs, purchases, T, kind=kind, methods=(method,), shrink=shrink)
-    month = np.sort(fs.panel.month.unique())[T]
-    out = pd.DataFrame({"customer_id": scored[LINES[0]]["customer_id"], "month": month})
-    for line in LINES:
-        s = scored[line]
-        out[f"exp_rev_{line}"] = s["raw"] * s["factors"][method]
-        out[f"trend_factor_{line}"] = s["factors"][method]
-    out["exp_rev_total"] = out.exp_rev_insurance + out.exp_rev_investment
-    out["best_product"] = np.where(out.exp_rev_investment > out.exp_rev_insurance, "investment", "insurance")
-    out["rank"] = out.exp_rev_total.rank(ascending=False, method="first").astype(int)
-    out["decile"] = np.ceil(out["rank"] / len(out) * 10).astype(int)
-    hot = fs.panel.loc[fs.panel.month == month,
-                       ["customer_id", "hot_lead", "hot_lead_trigger", "hot_lead_product"]]
-    return out.merge(hot, on="customer_id", how="left").sort_values("rank", ignore_index=True)
+    p = fs.panel
+    months, t_idx = month_index(p)
+    buy, claims = models or fit_models(fs, T, buy_kind=buy_kind, claim_kind=claim_kind)
+    d = p.loc[t_idx == T].reset_index(drop=True)
+    out = d[["customer_id", "month", "holder", "eligible_buy", "temperature", "temperature_trigger"]].copy()
+    elig = d.eligible_buy.to_numpy()
+    out["p_buy"] = np.nan
+    out.loc[elig, "p_buy"] = buy.predict(d.loc[elig, fs.buy_features])
+    out["buy_tier"] = ""
+    out.loc[elig, "buy_tier"] = buy_tier(out.loc[elig, "p_buy"].to_numpy())
+    X_ref = with_package(d[fs.claim_features], *REFERENCE_PACKAGE)
+    out["pp_ref"] = claims.predict(X_ref)
+    if claim_kind == "freqsev":
+        out = out.join(claims.frequency_severity(X_ref).reset_index(drop=True))
+    out["risk_level"] = risk_level(out.pp_ref.to_numpy(), risk_cut_points(out.pp_ref.to_numpy()))
+    return out
