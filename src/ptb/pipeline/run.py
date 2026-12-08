@@ -1,0 +1,126 @@
+"""The monthly flow: score -> grid -> segments -> package LP -> contact list.
+
+At the end of each month T, using only data known by then:
+
+1. Score every customer (buy chance, buy tier, temperature, pure premium, risk level).
+2. Assign segments (behaviour bins x risk level). The bins are fitted once, at the
+   first month, and kept, so a segment means the same thing all year.
+3. Solve the package LP: one package per segment, or none.
+4. Build the contact list: prospects in segments with a package, in order of the
+   3x3 grid (buy tier, then temperature, by measured buy rate), keeping only leads
+   whose expected value is positive, up to the monthly capacity.
+
+The pricing bandit (ptb.bandit) then sets the price of each segment's package.
+
+For comparison each month also gets two simpler contact lists of the same size,
+both offering the reference package (1M, no deductible, no OPD) at list price:
+a mass campaign (random prospects) and the buy model alone (top buy chance).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+from ptb.data.products import CATALOG, REFERENCE_PACKAGE, Package, tariff
+from ptb.features import FeatureSet
+from ptb.packages import Economics, package_appeal, package_matrix, solve
+from ptb.packages.optimize import offer_take_up
+from ptb.scoring import fit_models, score_month, with_package
+from ptb.segment import Segmenter, fit_segments
+
+# Contact order on the 3x3 grid, by measured buy rate (notebook 03): tier first, then temperature.
+GRID_ORDER = [(t, b) for b in ("high", "medium", "low") for t in ("hot", "warm", "cold")]
+PACKAGES = {pk.code: pk for pk in CATALOG}
+
+
+@dataclass
+class PipelineConfig:
+    first_month: int = 11            # Dec 2024
+    last_month: int | None = None    # default: last month with a complete target
+    capacity: int = 1_500            # offers per month
+    econ: Economics = field(default_factory=Economics)
+
+
+@dataclass
+class MonthResult:
+    month: pd.Timestamp
+    scores: pd.DataFrame       # every customer
+    matrix: pd.DataFrame       # LP inputs per (segment, package)
+    plan: pd.DataFrame         # LP answer per segment
+    leads: pd.DataFrame        # the contact list
+    baselines: dict[str, pd.DataFrame] = field(default_factory=dict)  # simpler lists to compare with
+
+
+def grid_rank(temperature: pd.Series, tier: pd.Series) -> np.ndarray:
+    order = {cell: i for i, cell in enumerate(GRID_ORDER)}
+    return np.array([order.get((t, b), len(order)) for t, b in zip(temperature, tier)])
+
+
+def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmenter,
+              cfg: PipelineConfig) -> MonthResult:
+    p = fs.panel
+    months = np.sort(p.month.unique())
+    econ = cfg.econ
+    buy, claims = fit_models(fs, T)
+    scores = score_month(fs, T, models=(buy, claims))
+    pT = p[p.month == months[T]]
+    scores["segment"] = segmenter.assign(scores, pT)
+    scores["bin"] = scores.segment.str.split("-").str[0]
+
+    pros = scores[scores.eligible_buy].merge(pT[["customer_id", *fs.claim_features]], on="customer_id")
+    X = pros[fs.claim_features]
+    appeal = package_appeal(purchases, p, segmenter, months[T])
+    matrix = package_matrix(pros, X, claims, appeal, econ)
+    plan = solve(matrix, econ)
+
+    pkg = pros.segment.map(plan.set_index("segment").package)
+    offered = (pkg != "none").to_numpy()
+    leads = pros.loc[offered, ["customer_id", "month", "segment", "bin", "temperature", "temperature_trigger",
+                               "buy_tier", "risk_level", "p_buy", "pp_ref"]].copy()
+    leads["package"] = pkg[offered].to_numpy()
+    leads = _price_leads(leads, X.loc[offered], claims, appeal, econ)
+    leads["grid_rank"] = grid_rank(leads.temperature, leads.buy_tier)
+    leads = leads[leads.ev_model > 0].sort_values(["grid_rank", "ev_model"], ascending=[True, False])
+    leads = leads.head(cfg.capacity).reset_index(drop=True)
+
+    n = min(cfg.capacity, len(pros))
+    ref = Package(*REFERENCE_PACKAGE).code
+    cols = ["customer_id", "month", "segment", "bin", "temperature", "temperature_trigger",
+            "buy_tier", "risk_level", "p_buy", "pp_ref"]
+    pick = {"mass": np.random.default_rng(T).choice(len(pros), n, replace=False),
+            "buy model only": np.argsort(-pros.p_buy.to_numpy(), kind="stable")[:n]}
+    baselines = {}
+    for name, idx in pick.items():
+        b = pros.iloc[idx][cols].assign(package=ref)
+        baselines[name] = _price_leads(b, X.iloc[idx], claims, appeal, econ).reset_index(drop=True)
+    return MonthResult(month=pd.Timestamp(months[T]), scores=scores, matrix=matrix, plan=plan, leads=leads,
+                       baselines=baselines)
+
+
+def _price_leads(leads: pd.DataFrame, X: pd.DataFrame, claims, appeal: pd.DataFrame, econ: Economics) -> pd.DataFrame:
+    """Add list premium, predicted annual cost, appeal and the model's expected value per lead."""
+    leads = leads.copy()
+    prem, cost, app = np.zeros(len(leads)), np.zeros(len(leads)), np.zeros(len(leads))
+    for code in leads.package.unique():
+        pk, sel = PACKAGES[code], (leads.package == code).to_numpy()
+        prem[sel] = tariff(X.age.to_numpy()[sel], pk.limit, pk.deductible, pk.opd)
+        cost[sel] = 12 * claims.predict(with_package(X[sel], pk.limit, pk.deductible, pk.opd))
+        app[sel] = appeal.loc[leads.bin[sel], code].to_numpy()
+    leads["premium"], leads["pred_cost"], leads["appeal"] = prem, cost, app
+    take = offer_take_up(leads.p_buy.to_numpy(), app, econ)
+    leads["ev_model"] = take * (prem * (1 - econ.expense_ratio) - cost) * econ.policy_years - econ.contact_cost
+    return leads
+
+
+def run_pipeline(fs: FeatureSet, purchases: pd.DataFrame, cfg: PipelineConfig | None = None
+                 ) -> tuple[Segmenter, pd.DataFrame, list[MonthResult]]:
+    """Run every month from first_month on. Returns (segmenter, attribute ranking, months)."""
+    cfg = cfg or PipelineConfig()
+    months = np.sort(fs.panel.month.unique())
+    last = cfg.last_month if cfg.last_month is not None else len(months) - 4
+    segmenter, ranking = fit_segments(fs, cfg.first_month)
+    results = [run_month(fs, purchases, T, segmenter, cfg) for T in range(cfg.first_month, last + 1)]
+    return segmenter, ranking, results

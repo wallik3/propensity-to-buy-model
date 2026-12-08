@@ -42,6 +42,20 @@ def scoring_months(panel: pd.DataFrame, cfg: BacktestConfig) -> list[int]:
     return list(range(cfg.first_month, last + 1))
 
 
+def seasonal_factor(fs: FeatureSet, model: BuyModel, T: int) -> float:
+    """Actual over predicted buyers for the same three months a year earlier (customers
+    scored at T-12, already graded at T). Buying follows the tax season, which a model
+    trained on a sliding window gets wrong by up to 40%; this puts the level back.
+    Returns 1 when there is no year of history yet."""
+    p = fs.panel
+    _, t_idx = month_index(p)
+    rows = fs.buy_rows.to_numpy() & (t_idx == T - 12) & p.target_complete.to_numpy()
+    if T < 12 or not rows.any():
+        return 1.0
+    pred = model.predict(p.loc[rows, fs.buy_features]).sum()
+    return float(np.clip(p.loc[rows, "buy_next3"].sum() / pred, 0.5, 2.0))
+
+
 def backtest_buy(fs: FeatureSet, models: dict[str, Callable[[], BuyModel]] | None = None,
                  cfg: BacktestConfig | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Returns (metrics per month and model, predictions)."""
@@ -59,8 +73,10 @@ def backtest_buy(fs: FeatureSet, models: dict[str, Callable[[], BuyModel]] | Non
         for name, make in models.items():
             model = make().fit(p.loc[tr, feats], p.loc[tr, "buy_next3"].to_numpy())
             prob = model.predict(p.loc[te, feats])
+            factor = seasonal_factor(fs, model, T)
             metrics.append({"month": months[T], "model": name, "train_rows": int(tr.sum()),
-                            "test_rows": int(te.sum()), "buyers": int(y_te.sum()), **buy_metrics(y_te, prob)})
+                            "test_rows": int(te.sum()), "buyers": int(y_te.sum()), **buy_metrics(y_te, prob),
+                            "seasonal_factor": factor, "ae_seasonal": float(y_te.sum() / (prob.sum() * factor))})
             preds.append(pd.DataFrame({"customer_id": p.loc[te, "customer_id"].to_numpy(), "month": months[T],
                                        "model": name, "p_buy": prob, "bought": y_te}))
     return pd.DataFrame(metrics), pd.concat(preds, ignore_index=True)

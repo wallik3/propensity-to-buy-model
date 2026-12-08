@@ -7,7 +7,7 @@ import pandas as pd
 
 from ptb.data.products import REFERENCE_PACKAGE
 from ptb.features import FeatureSet
-from ptb.scoring.backtest import month_index, train_mask
+from ptb.scoring.backtest import month_index, seasonal_factor, train_mask
 from ptb.scoring.buy import BuyModel
 from ptb.scoring.claims import TARGETS, PurePremiumModel, layer_curve
 from ptb.scoring.tiers import buy_tier, risk_cut_points, risk_level
@@ -41,7 +41,8 @@ def score_month(fs: FeatureSet, T: int, *, buy_kind: str = DEFAULT_BUY_KIND,
                 claim_kind: str = DEFAULT_CLAIM_KIND, models=None) -> pd.DataFrame:
     """Score every customer at month T.
 
-    Columns: customer_id, month, holder, p_buy and buy_tier (customers without a policy),
+    Columns: customer_id, month, holder, p_buy (seasonally corrected, see seasonal_factor)
+    and buy_tier (customers without a policy),
     temperature and its trigger, pure premium per month on the reference plan (pp_ref),
     its frequency and severity parts, and the risk level.
     """
@@ -52,7 +53,9 @@ def score_month(fs: FeatureSet, T: int, *, buy_kind: str = DEFAULT_BUY_KIND,
     out = d[["customer_id", "month", "holder", "eligible_buy", "temperature", "temperature_trigger"]].copy()
     elig = d.eligible_buy.to_numpy()
     out["p_buy"] = np.nan
-    out.loc[elig, "p_buy"] = buy.predict(d.loc[elig, fs.buy_features])
+    factor = seasonal_factor(fs, buy, T)
+    out.loc[elig, "p_buy"] = buy.predict(d.loc[elig, fs.buy_features]) * factor
+    out["seasonal_factor"] = factor
     out["buy_tier"] = ""
     out.loc[elig, "buy_tier"] = buy_tier(out.loc[elig, "p_buy"].to_numpy())
     X_ref = with_package(d[fs.claim_features], *REFERENCE_PACKAGE)
