@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ptb"
-version = "0.1.0"
+version = "0.2.0"
 description = "Health insurance propensity, pricing and package pipeline on synthetic bank data"
 readme = "README.md"
 requires-python = ">=3.10"

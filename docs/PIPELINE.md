@@ -1,112 +1,68 @@
-# Lead journey pipeline (`ptb.pipeline`)
+# Monthly pipeline and what it is worth
 
-Connects the other components into one monthly flow: score customers, act on
-triggers as they happen, choose a product and channel for each lead, track
-the journey, and route engaged leads to branch staff or ad retargeting.
+Code: `src/ptb/pipeline/`. Notebook: `06_pricing_and_value`.
+Run: `python -m ptb.pipeline --data data/synthetic --out data/pipeline`.
 
-```bash
-python -m ptb.pipeline --data data/synthetic --out data/pipeline
-```
+## Each month
 
-Writes `journeys.csv.gz` (one row per customer per month per strategy),
-`journey_log.csv.gz` (one row per journey event) and
-`rm_worklist_latest.csv` (the RM call list with suggested bundles).
+At the end of month T, using only data known by then:
 
-## The monthly flow
+1. Refit both models and score every customer: buy chance, buy tier, temperature,
+   pure premium on the reference package, risk level.
+2. Assign segments (behaviour bins fitted once at Dec 2024, crossed with this month's
+   risk level).
+3. Solve the package LP.
+4. Build the contact list: prospects in segments with a package, in grid order,
+   positive expected value, up to 1,500.
+5. Price each segment's package with the bandit.
 
-| When | What happens |
-|---|---|
-| During month T | A trigger is detected: the hot lead is acted on now, while the effect is strongest |
-| End of month T | `ptb.scoring` scores every customer for the next 3 months |
-| Month T+1 | Monthly batch: ads and RM calls for scored leads. A click can upgrade a lead to an RM call |
-| Month T+2 | Retargeting ads for leads who clicked but weren't called |
+The backtest runs this for Dec 2024 to Sep 2025 (10 months, about 30 seconds).
 
-**Product (decision B).** A triggered lead is offered its trigger's product
-(bonus or maturity: investment; salary raise: insurance), unless the score
-expects at least 2x more revenue from the other product. Then both are
-offered, and the RM gets the advisory engine's bundle for the insurance side.
+## Grading
 
-**Channel: routing by expected value.** For each lead the pipeline estimates
-the extra revenue an ad or an RM call would bring, using only what the bank
-knows:
+Every strategy makes 1,500 offers a month for 10 months, and every offer is graded on
+the answer key: the true chance the customer buys the offered package at the offered
+price, the true expected claims on it, and the margin they would have brought by buying
+on their own. Incremental value subtracts that last part: an offer replaces the
+purchase that would have happened anyway.
 
-- one month of the lead score (a third of its 3-month expected revenue);
-- the response to a contact: an ad adds 0.1 to the log-odds of buying, an RM
-  call 0.2 plus 0.8 times how in-market the lead is. In-market is estimated from
-  the trigger's measured lift, for example ln 4.1 for a bonus and investment;
-- a click doubles the estimate.
+- mass: random prospects, offered the 1M plan at list price
+- buy model only: the top buy scores, offered the 1M plan at list price
+- pipeline: grid order within LP segments, each with its LP package
 
-It picks the channel whose gain beats its cost (ad 5 THB, RM call 100 THB), or
-no action. Salary-raise leads are **warm**: ads only, never an RM call. RM
-time is capped at 12 calls per branch per month, by priority: hot leads,
-then leads who clicked, then other high-value leads.
-
-**Stages logged per lead:** scored, ad shown, clicked, RM call, over RM
-capacity, retargeted.
-
-## Assumptions
-
-The synthetic bank has no ads, clicks or calls, so these are stated
-assumptions (`ptb/pipeline/assumptions.py`):
-
-- The chance of clicking an ad is 1% plus the customer's true chance of buying
-  the offered product within 3 months, up to 30%.
-- Response to contact matches the bandit's response model, so the two
-  components agree.
-- Revenue per purchase: for investment, the 2% fee on a typical purchase for
-  that customer; for insurance, the average commission scaled by income.
-
-Outcomes are exact expected values computed from the answer key, so strategy
-comparisons carry no sampling noise apart from which leads click.
-
-## Results (default run: 10 scoring months, 5,000 customers)
-
-Strategies compared on the same customers and months. Extra revenue is against
-doing nothing:
-
-| Strategy | Leads acted on | RM calls | Cost | Extra revenue | Net gain | Return on cost |
-|---|---|---|---|---|---|---|
-| **Full pipeline (score + triggers)** | 7,539 | 1,030 | 137k | 176k | **+39k** | +28% |
-| Score only | 7,089 | 89 | 45k | 56k | +11k | +24% |
-| Ads to every digital customer | 40,640 | 0 | 209k | 130k | -79k | -38% |
-| Do nothing | 0 | 0 | 0 | 0 | 0 | |
-
-Value by route in the full pipeline:
-
-| Route | Leads | Net gain | Per lead |
-|---|---|---|---|
-| RM call: hot lead | 966 | +29.1k | +30 |
-| Ad, no click | 6,247 | +19.2k | +3 |
-| Retargeted after a click | 262 | +4.5k | +17 |
-| RM call: high value, no trigger | 50 | -8.9k | -178 |
-| RM call: clicked an ad | 14 | -4.9k | -347 |
-
-What this shows:
-
-- **Triggers are where the money is.** Hot-lead calls produce three quarters
-  of the pipeline's extra revenue. Without triggers, the score alone earns
-  less than a third as much.
-- **Ads to everyone lose money.** Targeting by expected value spends a sixth
-  of the ad budget and earns more per ad.
-- **Timing decides whether a call pays.** The first version called hot leads
-  the month after the trigger, when its effect had halved, and lost 85 THB per
-  call. Calling in the trigger month earns +30 per call.
-- **The value estimate is optimistic for leads without a trigger.** The 64 RM
-  calls on high-value or clicked leads lose money. Raising their bar, or
-  letting the bandit decide those calls, would help.
-- A first version also double-counted triggers (the score already includes
-  trigger features) and called too many low-potential hot leads. Removing the
-  double count turned the pipeline from a 32k loss into a 39k gain.
-- RM capacity never binds at 12 calls per branch per month: branches average
-  about 3 calls a month.
-
-## The RM worklist
-
-`rm_worklist(journeys, month, advisor)` lists the month's calls by branch and
-priority. For insurance offers it attaches the advisory engine's Balanced
-bundle and its first talking point, for example:
-
-| Branch | Priority | Customer | Why | Offer | Suggested bundle |
+| Strategy | Expected sales | True loss ratio | True value (THB) | Incremental (THB) | Incremental per offer |
 |---|---|---|---|---|---|
-| B000 | 1 | C0000563 | hot: bonus | both | Term life 4.34M + Endowment 170k + Health 1M |
-| B001 | 1 | C0002750 | hot: policy maturity | investment | |
+| mass | 165 | 0.49 | 0.05M | -1.35M | -90 |
+| buy model only | 576 | 0.54 | 2.68M | -1.65M | -110 |
+| pipeline, list price | 580 | 0.38 | 7.03M | -0.25M | -17 |
+| pipeline, bandit price | 470 | | 7.76M | 0.47M | +31 |
+| pipeline, best price | 446 | | 7.84M | 0.56M | +37 |
+
+The bandit rows include its learning and come from the 36-month simulation scaled to the
+same 15,000 offers.
+
+The buy model alone sells as many policies as the pipeline, at a worse loss ratio and
+mostly to people who would have bought anyway, so it adds less than nothing. The
+pipeline's segments and packages more than double the true value of the same number of
+offers, and pricing turns it positive.
+
+## The main unknown: the effect of an offer
+
+The bank assumes an offer multiplies the odds of buying by about 1.5, and the answer key
+uses the same, because nothing in the synthetic data measures it. Incremental value per
+offer if the true effect differs, with the contact lists unchanged:
+
+| Odds multiplier | mass | buy model only | pipeline, list price |
+|---|---|---|---|
+| 1.0 (no effect) | -123 | -198 | -191 |
+| 1.5 (assumed) | -90 | -110 | -17 |
+| 2.0 | -57 | -21 | 158 |
+| 2.7 | -14 | 92 | 378 |
+| 4.1 | 64 | 290 | 759 |
+
+Break-even: 1.54 for the pipeline, 2.1 for the buy model alone, 3.0 for mass marketing.
+With no real effect every campaign loses money, and the pipeline loses about as much as
+the buy model alone, because both contact people who were going to buy. A real bank
+would measure the effect with a holdout group before trusting any of these numbers. If
+it turns out small, the contact list should move toward people an offer actually
+persuades (uplift modelling), not just people likely to buy.

@@ -1,110 +1,78 @@
-# Lead scoring (`ptb.scoring`)
+# Scoring
 
-Predicts each customer's expected revenue over the next 3 months, separately
-for insurance and investment, with a Tweedie model. A time-series adjustment
-then rescales each product line to the recent market level.
+Code: `src/ptb/scoring/`. Notebook: `03_scoring`.
 
-```bash
-python -m ptb.scoring --data data/synthetic --out data/scoring [--compare-gbm]
-```
+## Rolling backtest
 
-This runs the rolling backtest, prints the results, and scores the latest month
-into `scores_latest.csv.gz`. For each customer, that file holds the expected
-revenue per product, the best product, a rank and decile, and the hot-lead
-flags.
+At the end of month T the bank knows outcomes only up to T, so a model may train on rows
+whose 3-month window has closed: months up to T-3, with at least 6 months of history.
+The backtest refits both models every month from Dec 2024 to Sep 2025, scores month T
+and grades against the 3 months that followed.
 
-## How it works
+## Buy propensity
 
-**Model.** A log-link Tweedie GLM, power 1.5, built for revenue that is zero
-for most customers and skewed when positive. Amount features are log-scaled
-and standardised; occupation, region and branch are one-hot encoded. One model
-per product line.
+Customers without a policy. Logistic regression (L2, C=0.5) on standardised features,
+log amounts and one-hot categories, against LightGBM.
 
-**Balance correction.** Tweedie fits don't keep predicted totals equal to
-actual totals. The boosted model was off by 2x on its own training data. After
-fitting, one factor rescales predictions so the training totals match. Ranking
-is unchanged.
-
-**No look-ahead.** At the end of month T, revenue is known only up to T, so
-the model trains on rows whose 3-month target window has closed (months up to
-T-3). The backtest refits every month from Dec 2024 to Sep 2025 (10 scoring
-months) and grades each against the revenue that followed. A test confirms
-that changing anything after T leaves the scores unchanged.
-
-**Time-series adjustment.** One factor per product line multiplies every
-customer's prediction. It fixes the line's total without changing the ranking
-within the line, but it does change the ranking across lines and the best
-product.
-
-| Method | Forecast for months T+1..T+3 |
-|---|---|
-| `none` | No adjustment |
-| `recent_ae` | Actual / predicted for the latest closed window |
-| `ets` | Damped-trend exponential smoothing on monthly revenue |
-| `seasonal` | The same 3 months last year x year-over-year growth over the last 3 months (from month 14; `recent_ae` before that) |
-
-The factor is applied at half strength (`factor ** 0.5`), which damps
-month-to-month noise.
-
-**Default: GLM + `seasonal` at half strength.**
-
-## Results
-
-**GLM vs gradient boosting** (default run, average over 10 scoring months)
-
-| Line | Model | Gini | Top 10% capture | Top 20% capture |
+| Model | AUC | Top 10% capture | Top 30% capture | Brier |
 |---|---|---|---|---|
-| Insurance | GLM | 0.45 | 34% | 52% |
-| Insurance | LightGBM | 0.41 | 28% | 47% |
-| Investment | GLM | 0.66 | 57% | 71% |
-| Investment | LightGBM | 0.55 | 40% | 58% |
-| Total | GLM | 0.50 | 38% | 55% |
-| Total | LightGBM | 0.45 | 33% | 51% |
+| Logistic regression | 0.766 | 0.377 | 0.684 | 0.012 |
+| LightGBM | 0.761 | 0.339 | 0.674 | 0.012 |
 
-"Top 10% capture" is the share of next-3-month revenue earned by the 10% of
-customers the model ranks highest; a random list gets 10%. The GLM wins on
-every line. With about a year of training data and few buyers per month, the
-boosted model has too little to learn from. Across four random datasets, the
-GLM's Gini ranges 0.40-0.47 for insurance and 0.55-0.66 for investment.
+The logistic regression is kept. A model trained on a sliding window misses the
+year-end tax-season peak, so scores are multiplied by actual over predicted buyers for
+the same three months a year earlier. That cuts the average |A/E - 1| from 0.25 to 0.09.
 
-**Time-series adjustment** (calibration error = average |actual / predicted - 1|
-over scoring months; mean of four random datasets)
+Tiers: top 10% of scores high, next 20% medium, the rest low. Buy rate in the next
+3 months, %, by tier and temperature:
 
-| Method | Insurance, full | Insurance, half | Investment, full | Investment, half |
+| | hot | warm | cold |
+|---|---|---|---|
+| high | 9.8 | 4.9 | 4.4 |
+| medium | 2.6 | 1.9 | 1.9 |
+| low | 0.7 | 0.7 | 0.6 |
+
+The tier separates more than temperature; temperature still adds inside the high tier.
+The contact list follows this order: tier first, then temperature.
+
+## Pure premium
+
+Policyholders. The target is claims paid per month of cover, weighted by months of cover.
+
+| Model | Gini | Top 10% capture | A/E | Deviance |
 |---|---|---|---|---|
-| none | 26% | 26% | 41% | 41% |
-| recent_ae | 33% | 28% | 55% | 41% |
-| ets | 35% | 27% | 51% | 36% |
-| **seasonal** | 32% | **24%** | 43% | **34%** |
-| Noise floor | 15% | | 15% | |
+| Frequency x severity | 0.427 | 0.264 | 0.89 | 136.0 |
+| LightGBM Tweedie | 0.424 | 0.260 | 0.90 | 136.7 |
+| Tweedie GLM (power 1.5) | 0.422 | 0.250 | 0.88 | 136.5 |
+| Poisson GLM | 0.418 | 0.251 | 0.89 | 136.6 |
 
-The noise floor is the error of a perfect model that knows each customer's
-true buying chance: purchases are random, so totals still miss by about 15%.
+A model that knew each customer's true expected claims would reach a Gini of about 0.52,
+so the models get most of what is learnable. A/E sits below 1 because claims are
+seasonal and a few large cases land unevenly; it is reported, not corrected.
 
-What this shows:
+Frequency x severity is kept. It fits four GLMs: inpatient frequency (Poisson) and
+severity (gamma), and the same pair for outpatient claims on policies with the rider.
+Deductible and limit do not get coefficients, because a few hundred inpatient claims
+cannot pin them down: a first attempt priced the 3M plan below the 1M plan. They
+enter as fixed offsets from a layer curve built from hospital bills on policies with
+no deductible:
 
-- **The adjustment helps, but modestly.** At half strength the seasonal method
-  cuts investment calibration error from 41% to 34% and Tweedie deviance by
-  about 1%. Insurance barely moves, because it was already close.
-- **At full strength every method makes things worse** on average. Monthly
-  revenue is noisy (a few large purchases swing it), so the factor chases
-  noise.
-- **Forecasting purchase counts instead of revenue didn't help** (investment
-  38% vs 34%).
-- **The gap is mostly unforecastable.** The investment model overpredicts from
-  Jan 2025: the year-end tax peak inflates its training data, and then the
-  April 2025 market drop arrives with no warning in the history. A seasonal
-  forecast needs at least a year of history before it can help, which leaves
-  only 7 of the 10 scoring months.
+| | 500k | 1M | 3M | 5M |
+|---|---|---|---|---|
+| no deductible | 0.95 | 1.00 | 1.03 | 1.03 |
+| 20k deductible | 0.63 | 0.67 | 0.70 | 0.70 |
 
-The original description says the time-series adjustment "significantly
-improved overall accuracy". Here the gain is real but small. More history
-(three or more years, for a proper seasonal model) or external market signals
-(fund flows, an index) would be the way to get more.
+(inpatient cost relative to 1M with no deductible). The OPD rider stays a risk factor
+in the inpatient models too: customers who choose it also stay in hospital more. Every
+model is rescaled after fitting so predicted claims match actual claims on the
+training rows.
 
-## Using the scores
+## Risk level
 
-`score_month(fs, purchases, T)` returns one row per customer, ranked by total
-expected revenue, with `best_product` and the hot-lead flags. Hot leads are
-handled separately (see `docs/FEATURES.md`): a hot lead's offer comes from its
-trigger, which may differ from `best_product`.
+Everyone is priced on the reference package (1M, no deductible, no OPD) so prospects
+and holders compare on the same plan. Bottom 40% preferred, next 40% standard, top 20%
+substandard. On holders in the backtest, actual claims per month of cover were 315,
+776 and 1,838 THB.
+
+Hot leads are riskier. In Sep 2025, 46% of hot prospects were substandard against 18%
+of cold ones: the hospital bill that makes someone want cover also predicts their claims.

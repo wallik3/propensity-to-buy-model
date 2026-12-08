@@ -1,112 +1,91 @@
-# Follow-up strategy bandit (`ptb.bandit`)
+# Pricing bandit
 
-Which follow-up should an investment lead get: contact now, wait for a
-trigger, or nothing? This module simulates those choices and runs bandit
-policies that learn the answer from outcomes alone.
+Code: `src/ptb/bandit/`. Notebook: `06_pricing_and_value`.
 
-```bash
-python -m ptb.bandit --data data/synthetic --out data/bandit [--months 36 --leads 2000]
-```
+The LP picks each segment's package at list price. The bandit then tests four prices
+per segment: 10% below list, list, 10% above and 20% above. It sets one price per
+segment and learns from results; it never looks at a customer's own features.
 
-## Setup
+In a real market price changes go through the insurer's filed rates. The arms stand for
+whatever the bank can actually vary, such as a discount or cashback.
 
-**Leads.** Each month from Dec 2024 to Sep 2025, every customer gets an
-investment-potential tier from the backtest scores (`ptb.scoring`): high (top
-10%), medium (next 20%) and low (the rest). Customers who are already hot
-investment leads are left out, because the hot-lead flow contacts them anyway.
-That leaves 47,266 lead-months in the default run.
+## The simulated response
 
-**Arms**, each followed for 3 months:
+The synthetic bank never ran price tests, so the response to an offer comes from the
+simulator's own rule (the answer key):
 
-| Arm | What happens |
-|---|---|
-| Immediate | Contact in the first month |
-| Wait for trigger | Contact in the month a bonus or maturity payout is detected (`ptb.features`); no contact if none comes. About 6% of leads get a trigger within 3 months, 9% in the high tier |
-| None | No contact |
+    P(buy within 3 months) = appeal x sigmoid(logit(p3) + 0.4 - 1.5 x s x log(price multiple))
 
-**Response model.** The synthetic bank has no marketing actions, so this is an
-added assumption:
+p3 is the customer's true chance of buying in the next 3 months without an offer, s
+their hidden price sensitivity, appeal how much they want the offered package compared
+with their favourite. The 1.5 is the same price coefficient that shapes buying in the
+generated data. Price-sensitive customers are healthier on average, so a higher price
+also changes who buys.
 
-- A contact raises the log-odds of buying that month by `lift` (0.2), plus
-  `timing` (0.8) times how in-market the customer is. In-market is the true
-  trigger boost from the answer key: 0 normally, about 1-1.6 right after a
-  bonus or maturity.
-- A contact while not in market (boost below 0.3) lowers the log-odds by
-  `fatigue` (0.5) for the next 2 months.
-- Each contact costs 100 THB.
-- Revenue is the 2% fee on a typical purchase for that customer.
+The bank sees whether each customer bought, three months later, and the margin it
+books with its own cost model. Policies are graded on the true margin, with each
+customer's true expected claims.
 
-The bandit sees only the lead's tier and, 3 months later, the revenue that
-came in.
+## Value per offer by segment and price (true, THB)
 
-## Results (default run)
-
-**Expected result per lead** (exact, not sampled):
-
-| Tier | Immediate | Wait for trigger | None | Best |
+| Segment | -10% | list | +10% | +20% |
 |---|---|---|---|---|
-| High | -23 THB (1.9% buy) | **95 THB** (2.5% buy) | 81 THB (2.0% buy) | wait for trigger |
-| Medium | -78 | 21 | **23** | none (trigger close) |
-| Low | -94 | 2 | **6** | none |
+| B1-preferred | 620 | 635 | 644 | 650 |
+| B1-standard | 487 | 536 | 576 | 607 |
+| B1-substandard | -62 | 49 | 140 | 216 |
+| B2-preferred | 409 | 431 | 446 | 457 |
+| B2-standard | 175 | 245 | 300 | 344 |
+| B3-preferred | 77 | 103 | 122 | 136 |
 
-This matches the original finding: waiting for a trigger is best for
-high-potential leads. Contacting everyone immediately loses money, because
-the small lift does not cover the contact cost. Waiting spends the contact
-only when it is likely to land.
+Customers here are not very price sensitive, so +20% is best everywhere. The gain is
+small for preferred segments and large for substandard ones, where a low price sells
+policies that lose money. In B1-substandard the true cost per sale rises from 13,700 to
+14,100 THB as the price goes up (the healthier buyers drop out first), while the cost
+model's estimate stays at 11,560: the booked margin looks better than the true one.
 
-**Policies over 36 months, 2,000 leads a month** (shortfall = expected net
-revenue lost against an oracle that knows the best arm per tier):
+## Policies
 
-| Policy | Net per lead | Shortfall |
-|---|---|---|
-| Oracle | 17.2 THB | 0% |
-| **Thompson, safe start** | 15.9 | 7.5% |
-| Always none | 16.1 | 6.8% |
-| Always wait for trigger | 14.2 | 18% |
-| Thompson sampling | 13.4 | 22% |
-| UCB | 7.8 | 55% |
-| Epsilon-greedy (0.1) | 5.6 | 68% |
-| A/B test (equal split) | -17.9 | 204% |
-| Always immediate | -84.5 | 590% |
+| Policy | How it chooses |
+|---|---|
+| Thompson, shared price curve | Bayesian logistic regression with a level per segment and one price slope for all, refitted each month; draws from the posterior, multiplies take-up by the segment's booked margin at each price |
+| Thompson, each price alone | Beta posterior on take-up per segment and price, times booked margin |
+| A/B test | Equal random split across the four prices, never adapts |
+| Always list price | The status quo |
+| Oracle | The true best price per segment; an upper bound |
 
-- **The bandits find the right answer.** In the last 6 months, the safe-start
-  Thompson policy sends 97% of high-tier leads to "wait for trigger" and over
-  99% of the rest to "none". UCB gets there too.
-- **Learning is slow, and most of the cost is the cold start.** Rewards arrive
-  3 months late, so early leads are assigned blind. In the high tier the gap
-  between the two good arms is 14 THB per lead, against outcomes that are
-  mostly 0 and occasionally thousands. Plain Thompson sampling's shortfall
-  falls from 19 THB per lead in the first 6 months to 3 THB by month 12 and
-  under 0.4 THB from year two. Over 10 years its total shortfall is 8%.
-- **The safe start fixes most of that.** Until every arm in a tier has 30
-  results, it sends leads to "none" and explores with only 20% of them. It
-  matches "always none" over 3 years and reaches a 2.3% shortfall over 10
-  years, the best real policy. It is the recommended policy.
-- More leads per month did not speed things up, because the cold-start cost
-  grows with volume too.
+## Results
 
-## How much the finding depends on the assumptions
+36 months of 1,500 offers a month (the pipeline's contact lists, cycled), results known
+3 months after each offer, averaged over 20 runs. All policies face the same customers
+making the same decisions.
 
-Best arm per tier across 72 settings: contact lift 0.2 / 0.8 / 1.5, timing
-effect 0 / 0.4 / 0.8 / 1.2, fatigue 0 / 0.5, cost 20 / 100 / 200 THB.
-
-| High | Medium | Low | Settings |
+| Policy | True value per offer | Gain over list | Offers at the best price |
 |---|---|---|---|
-| trigger | none | none | 23 |
-| trigger | trigger | none | 20 |
-| trigger | trigger | trigger | 15 |
-| none | none | none | 8 |
-| immediate | trigger | trigger | 4 |
-| immediate | trigger | none | 1 |
-| immediate | immediate | trigger | 1 |
+| Oracle | 514 | 54 | 100% |
+| Thompson, shared price curve | 508 | 48 | 84% |
+| Thompson, each price alone | 489 | 29 | 41% |
+| A/B test | 471 | 11 | 25% |
+| Always list price | 460 | 0 | 0% |
 
-- **Wait for trigger** wins for high-potential leads in 58 of 72 settings.
-- **No action** wins everywhere when contact has no timing effect, a small
-  lift and costs 100 THB or more.
-- **Immediate** wins only when contact is cheap (20 THB) and strong on its own
-  (lift 0.8 or more), such as low-cost ads that work regardless of timing.
+Most offers do not sell and a sale is worth tens of thousands of baht, so results are
+noisy against differences of a few percent. Learning each segment's four prices
+separately is slow: after 36 months it still makes most offers at the wrong price. The
+shared curve learns the effect of price from every offer in every segment and lets each
+segment's own margins choose its price. Its prior puts the price effect at zero, so it
+starts out leaning to the highest price, which happens to be right in this market.
 
-So the original finding holds when contact works better while a customer is
-in market, which is the usual experience in bank marketing. It is not
-something the data proves by itself: in a real deployment the bandit is what
-tests it, and the safe start limits what that test costs.
+## If customers were more price sensitive
+
+Best price per segment by the true price coefficient (the simulator uses 1.5):
+
+| Coefficient | B1-pref | B1-std | B1-sub | B2-pref | B2-std | B3-pref |
+|---|---|---|---|---|---|---|
+| 1.0 to 1.5 | +20% | +20% | +20% | +20% | +20% | +20% |
+| 2.0 | -10% | +20% | +20% | -10% | +20% | +20% |
+| 3.0 | -10% | -10% | +20% | -10% | +10% | -10% |
+
+At 3.0, preferred segments want a discount and B1-substandard still wants +20%. The
+bank's booked margins would point B1-standard and B2-standard to higher prices than
+their true best, because the cost model misses part of the adverse selection. Run at
+3.0, the shared curve gains 26 THB per offer over list (the oracle gains 61) and makes
+57% of its offers at the best price; learning each price alone gains 2.

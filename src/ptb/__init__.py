@@ -1,3 +1,3 @@
-"""Propensity-to-buy stack: synthetic data, features, scoring, bandits and advisory."""
+"""Health insurance propensity, pricing and package pipeline on synthetic bank data."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
