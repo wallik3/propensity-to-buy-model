@@ -54,12 +54,14 @@ class Episodes:
     has_arm: np.ndarray       # whether the lead's segment had that arm this month
     segments: tuple[str, ...]
     elasticity: np.ndarray | None = None   # mock-up only: price elasticity of take-up per lead
+    lift: np.ndarray | None = None         # offer effect per lead (log-odds); None = econ.contact_lift
 
     def subset(self, idx: np.ndarray) -> "Episodes":
+        cut = lambda x: None if x is None else x[idx]  # noqa: E731
         return Episodes(self.lead.iloc[idx].reset_index(drop=True), self.p3[idx], self.price_sens[idx],
                         self.organic[idx], self.package[idx], self.loading[idx], self.premium[idx],
                         self.pred_cost[idx], self.true_cost[idx], self.appeal[idx], self.has_arm[idx],
-                        self.segments, None if self.elasticity is None else self.elasticity[idx])
+                        self.segments, cut(self.elasticity), cut(self.lift))
 
     @property
     def segment_code(self) -> np.ndarray:
@@ -93,9 +95,9 @@ def build_episodes(bank, leads: pd.DataFrame, econ: Economics) -> Episodes:
         p3[sel] = true_buy_chance_next3(bank, pd.Timestamp(m), cid[sel])
 
     choice = true_package_choice(state.income_monthly.to_numpy(), ps, health, state.n_dependents.to_numpy())
-    cost_by_pkg = np.column_stack([true_annual_cost(cfg, age, region, retired, health, pk.limit, pk.deductible, pk.opd)
+    cost_by_pkg = np.column_stack([true_annual_cost(cfg, age, region, retired, health, pk.limit, pk.copay, pk.opd)
                                    for pk in CATALOG])
-    prem_by_pkg = np.column_stack([tariff(age, pk.limit, pk.deductible, pk.opd) for pk in CATALOG])
+    prem_by_pkg = np.column_stack([tariff(age, pk.limit, pk.copay, pk.opd) for pk in CATALOG])
     organic = p3 * ((prem_by_pkg * (1 - econ.expense_ratio) - cost_by_pkg) * econ.policy_years * choice).sum(axis=1)
 
     shape = (n, len(ARMS))
@@ -177,7 +179,8 @@ def conversion(ep: Episodes, arm, econ: Economics, price_effect: float | None = 
         price_term = pe * ep.price_sens * np.log(_pick(ep.loading, arm))
     else:   # mock-up: take-up moves with the premium relative to the optimal package at list
         price_term = ep.elasticity * np.log(_pick(ep.premium, arm) / (ep.premium[:, 0] / ep.loading[:, 0]))
-    logit = np.log(p / (1 - p)) + econ.contact_lift - price_term
+    lift = econ.contact_lift if ep.lift is None else ep.lift
+    logit = np.log(p / (1 - p)) + lift - price_term
     return _pick(ep.appeal, arm) / (1 + np.exp(-logit))
 
 

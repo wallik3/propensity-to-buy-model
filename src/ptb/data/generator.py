@@ -2,6 +2,9 @@
 
 The simulation runs month by month over a customer base. One hidden trait,
 health risk, drives hospital admissions and outpatient visits for everybody.
+Each month's hospital bills, and each month's outpatient bills, are a Tweedie
+variable: a Poisson number of visits, each a gamma bill, with a fixed power and
+dispersion, so the visit rate and the bill size both rise with the expected cost.
 What a visit leaves behind depends on cover: a policyholder files a claim, an
 uninsured customer pays the hospital by card (visible in transactions), and a
 customer with employer group cover leaves no trace.
@@ -26,7 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ptb.data.products import LIMITS, REFERENCE_PACKAGE, Package, tariff
+from ptb.data.products import COPAYS, LIMITS, REFERENCE_PACKAGE, Package, plan_factor, tariff
 
 REGIONS = np.array(["Bangkok", "Central", "North", "Northeast", "South"])
 REGION_P = np.array([0.35, 0.20, 0.15, 0.20, 0.10])
@@ -72,11 +75,12 @@ class GeneratorConfig:
     base_logit_buy: float = -5.6
     adverse_selection: float = 0.6   # buy log-odds per unit of log health risk
     price_effect: float = 1.5        # buy log-odds per log of premium-to-income against 3%
-    ipd_frequency: float = 0.11      # admissions per year at age 40, average health
-    ipd_severity: float = 32_000.0   # typical (non-major) bill at age 40, region factor 1
-    major_share: float = 0.05        # share of admissions that are major (surgery, cancer)
+    ipd_frequency: float = 0.11      # admissions per year at age 40, average health, 1M plan
+    ipd_mean_bill: float = 46_000.0  # mean hospital bill at age 40, average health, 1M plan
+    ipd_power: float = 1.6           # Tweedie power of a month's hospital bills
     opd_frequency: float = 3.0       # outpatient visits per year at age 40, average health
-    opd_severity: float = 1_300.0
+    opd_mean_visit: float = 1_300.0
+    opd_power: float = 1.3
     lapse_rate: float = 0.004        # monthly, for an average price sensitivity
 
 
@@ -139,28 +143,38 @@ def _round_to(x: np.ndarray, step: float) -> np.ndarray:
     return np.round(np.asarray(x) / step) * step
 
 
-def ipd_rate(cfg: GeneratorConfig, age, health, retired) -> np.ndarray:
-    """Expected hospital admissions per year."""
-    return cfg.ipd_frequency * np.exp(0.035 * (np.asarray(age) - 40)) * health * np.where(retired, 1.15, 1.0)
+def ipd_mean(cfg: GeneratorConfig, age, health, retired, region_sev) -> np.ndarray:
+    """Expected hospital bills per year on the 1M plan."""
+    return (cfg.ipd_frequency * cfg.ipd_mean_bill * np.asarray(health) ** 1.3
+            * np.exp(0.047 * (np.asarray(age) - 40)) * region_sev * np.where(retired, 1.15, 1.0))
 
 
-def ipd_typical_bill(cfg: GeneratorConfig, age, region_sev, health) -> np.ndarray:
-    return cfg.ipd_severity * np.exp(0.012 * (np.asarray(age) - 40)) * region_sev * health ** 0.3
+def opd_mean(cfg: GeneratorConfig, age, health, region_sev) -> np.ndarray:
+    """Expected outpatient bills per year."""
+    return (cfg.opd_frequency * cfg.opd_mean_visit * np.asarray(health) ** 0.7
+            * np.exp(0.01 * (np.asarray(age) - 40)) * np.sqrt(region_sev))
 
 
-def opd_rate(cfg: GeneratorConfig, age, health) -> np.ndarray:
-    return cfg.opd_frequency * health ** 0.7 * np.exp(0.01 * (np.asarray(age) - 40))
+def tweedie_parts(mu, mu0: float, rate0: float, power: float):
+    """Poisson rate, gamma shape and gamma scale of a Tweedie variable with mean mu.
+
+    Power and dispersion are fixed, so the rate grows as mu ** (2 - power) and the mean
+    bill as mu ** (power - 1). mu0 and rate0 pin the dispersion: at mean mu0 the rate is
+    rate0 and the mean bill mu0 / rate0."""
+    shape = (2 - power) / (power - 1)
+    rate = rate0 * (np.asarray(mu) / mu0) ** (2 - power)
+    return rate, shape, np.asarray(mu) / (rate * shape)
 
 
 def choose_package(rng, income, price_sens, health, dependents) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Package a buyer picks: limit by income, deductible by price sensitivity, OPD rider
+    """Package a buyer picks: limit by income, copay by price sensitivity, OPD rider
     more often with children and, through adverse selection, with poor health."""
     k = len(income)
     tier = np.searchsorted([25_000, 50_000, 100_000], income) + rng.choice([-1, 0, 1], k, p=[0.2, 0.6, 0.2])
     limit = np.array(LIMITS)[np.clip(tier, 0, len(LIMITS) - 1)]
-    deductible = np.where(rng.random(k) < np.clip(0.25 * price_sens, 0.05, 0.7), 20_000, 0)
+    copay = np.where(rng.random(k) < np.clip(0.25 * price_sens, 0.05, 0.7), COPAYS[1], 0.0)
     opd = rng.random(k) < _sigmoid(-0.8 + 0.6 * (dependents > 0) + 0.8 * np.log(health))
-    return limit, deductible, opd
+    return limit, copay, opd
 
 
 def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
@@ -241,15 +255,15 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
 
     # ------------------------------------------------------------ initial book
     pol: dict[str, list] = {k: [] for k in (
-        "customer_idx", "limit", "deductible", "opd", "premium", "start_t", "start_day", "end_t", "source")}
+        "customer_idx", "limit", "copay", "opd", "premium", "start_t", "start_day", "end_t", "source")}
 
-    def add_policies(idx, limit, deductible, opd, age, start_t, start_day, source):
+    def add_policies(idx, limit, copay, opd, age, start_t, start_day, source):
         first = len(pol["customer_idx"])
         pol["customer_idx"].extend(idx)
         pol["limit"].extend(limit)
-        pol["deductible"].extend(deductible)
+        pol["copay"].extend(copay)
         pol["opd"].extend(opd)
-        pol["premium"].extend(tariff(age, limit, deductible, opd))
+        pol["premium"].extend(tariff(age, limit, copay, opd))
         pol["start_t"].extend(start_t)
         pol["start_day"].extend(start_day)
         pol["end_t"].extend([10 ** 6] * len(idx))
@@ -271,9 +285,9 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
     cover_from = np.full(n, 10 ** 6)
     cover_from[idx] = -months_back + 1
     cur_limit = np.zeros(n)
-    cur_ded = np.zeros(n)
+    cur_cp = np.zeros(n)
     cur_opd = np.zeros(n, dtype=bool)
-    cur_limit[idx], cur_ded[idx], cur_opd[idx] = lim, ded, opd
+    cur_limit[idx], cur_cp[idx], cur_opd[idx] = lim, ded, opd
     used_limit = np.zeros(n)
     last_end = np.full(n, -99)
 
@@ -292,7 +306,8 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
     boost = np.zeros(n)
     can_bonus = occupation != "retired"
     is_salaried = occupation == "salaried"
-    major_mult = 10.0
+    ipd0 = cfg.ipd_frequency * cfg.ipd_mean_bill / 12     # monthly mean at the reference point
+    opd0 = cfg.opd_frequency * cfg.opd_mean_visit / 12
 
     shape = (n, m)
     rec = {k: np.zeros(shape) for k in (
@@ -309,26 +324,20 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
             used_limit[:] = 0
         covered = (cur_pol >= 0) & (cover_from <= t)
 
-        # hospital admissions, for everyone
-        lam_ipd = ipd_rate(cfg, age_t, health, retired) / 12 * claim_season[t]
-        typical = ipd_typical_bill(cfg, age_t, region_sev, health)
-        n_adm = np.minimum(rng.poisson(lam_ipd), 2)
+        # hospital admissions, for everyone: a Tweedie month of bills
+        plan = np.where(covered, plan_factor(np.where(covered, cur_limit, 1_000_000)), 1.0)
+        mu_ipd = ipd_mean(cfg, age_t, health, retired, region_sev) / 12 * claim_season[t] * plan
+        rate, shape, scale = tweedie_parts(mu_ipd, ipd0, cfg.ipd_frequency / 12, cfg.ipd_power)
+        n_adm = rng.poisson(rate)
         oop = np.zeros(n)      # out of pocket, paid by card at the hospital
         uninsured_bill = np.zeros(n, dtype=bool)
-        for k in range(2):
+        for k in range(int(n_adm.max())):
             who = np.flatnonzero(n_adm > k)
-            if not len(who):
-                continue
-            major = rng.random(len(who)) < cfg.major_share
-            bill = np.where(
-                major,
-                typical[who] * major_mult * rng.lognormal(-0.32, 0.8, len(who)),
-                rng.gamma(1.8, typical[who] / 1.8),
-            ).round(0)
+            bill = rng.gamma(shape, scale[who]).round(0)
             cov = covered[who]
             paid = np.where(
                 cov,
-                np.minimum(np.maximum(bill - cur_ded[who], 0), np.maximum(cur_limit[who] - used_limit[who], 0)),
+                np.minimum((1 - cur_cp[who]) * bill, np.maximum(cur_limit[who] - used_limit[who], 0)),
                 0.0,
             )
             used_limit[who] += paid
@@ -345,15 +354,14 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
         rec["hospital_n"][:, t] = (oop > 0) * np.maximum(n_adm, 1)
 
         # outpatient visits: a claim with the OPD rider, otherwise paid at a clinic or pharmacy
-        n_opd = np.minimum(rng.poisson(opd_rate(cfg, age_t, health) / 12 * claim_season[t]), 4)
+        mu_opd = opd_mean(cfg, age_t, health, region_sev) / 12 * claim_season[t]
+        rate, shape, scale = tweedie_parts(mu_opd, opd0, cfg.opd_frequency / 12, cfg.opd_power)
+        n_opd = rng.poisson(rate)
         opd_cov = covered & cur_opd
-        mean_visit = cfg.opd_severity * np.sqrt(region_sev)
         clinic_amt = np.zeros(n)
-        for k in range(4):
+        for k in range(int(n_opd.max())):
             who = np.flatnonzero(n_opd > k)
-            if not len(who):
-                continue
-            amt = rng.gamma(2.0, mean_visit[who] / 2).round(0)
+            amt = rng.gamma(shape, scale[who]).round(0)
             cov = opd_cov[who]
             if cov.any():
                 claim_rows.append(pd.DataFrame({
@@ -420,7 +428,7 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
                                 rng.integers(0, days_in_month[t], len(buyers)), "purchase")
             cur_pol[buyers] = pids
             cover_from[buyers] = t + 1
-            cur_limit[buyers], cur_ded[buyers], cur_opd[buyers] = lim, ded, opd
+            cur_limit[buyers], cur_cp[buyers], cur_opd[buyers] = lim, ded, opd
             used_limit[buyers] = 0
 
         # Life events act from the next month on: buying cover takes a few weeks.
@@ -438,8 +446,7 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
         last_end[lapse] = t
 
         # expected claim cost per year on the reference package (answer key)
-        typical_mean = typical * ((1 - cfg.major_share) + cfg.major_share * major_mult)
-        true_pp = ipd_rate(cfg, age_t, health, retired) * typical_mean
+        true_pp = ipd_mean(cfg, age_t, health, retired, region_sev)
 
         for key, val in (
             ("income", income_cur), ("bonus", bonus), ("p_buy", p_buy), ("boost", boost),
@@ -460,10 +467,10 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
         pd.DatetimeIndex(months[P.loc[ended, "end_t"].to_numpy()]) + pd.offsets.MonthEnd(0)
     ).to_numpy()
     P["end_date"] = pd.to_datetime(P.end_date)
-    P["package"] = [Package(int(a), int(b), bool(c)).code for a, b, c in zip(P.limit, P.deductible, P.opd)]
+    P["package"] = [Package(int(a), float(b), bool(c)).code for a, b, c in zip(P.limit, P.copay, P.opd)]
     P["customer_id"] = customer_id[P.customer_idx.to_numpy()]
     holdings = P.rename(columns={"limit": "coverage_limit", "opd": "opd_rider", "premium": "annual_premium"})[[
-        "policy_id", "customer_id", "package", "coverage_limit", "deductible", "opd_rider",
+        "policy_id", "customer_id", "package", "coverage_limit", "copay", "opd_rider",
         "annual_premium", "start_date", "cover_start", "end_date", "source",
     ]]
     bought = P[P.source == "purchase"].sort_values(["start_date", "customer_idx"], ignore_index=True)
@@ -474,7 +481,7 @@ def generate(config: GeneratorConfig | None = None) -> SyntheticBank:
         "purchase_date": bought.start_date,
         "package": bought.package,
         "coverage_limit": bought.limit,
-        "deductible": bought.deductible,
+        "copay": bought.copay,
         "opd_rider": bought.opd,
         "annual_premium": bought.premium,
     })

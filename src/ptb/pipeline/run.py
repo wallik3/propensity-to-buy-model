@@ -5,18 +5,20 @@ At the end of each month T, using only data known by then:
 1. Score every customer (buy chance, buy tier, temperature, pure premium, risk level).
 2. Assign segments (behaviour bins x risk level). The bins are fitted once, at the
    first month, and kept, so a segment means the same thing all year.
-3. Solve the package LP: one package per segment, or none, each with its risk
-   loading, and the runner-up package.
+3. Solve the package LP: one package and price (a loading on the list price) per
+   segment, or none, and the runner-up package. The price response comes from the
+   price test (ptb.pipeline.pricing), passed in through the economics.
 4. Build the contact list: prospects in segments with a package, in order of the
    3x3 grid (buy tier, then temperature, by measured buy rate), keeping only leads
    whose expected value is positive, up to the monthly capacity.
 
-The package bandit (ptb.bandit) then learns, per segment, whether the optimal
-package or the runner-up does better.
+The channel bandit (ptb.bandit.channel) then learns, per cell of the grid, which
+contact channel sells best.
 
-For comparison each month also gets two simpler contact lists of the same size,
-both offering the reference package (1M, no deductible, no OPD) at list price:
-a mass campaign (random prospects) and the buy model alone (top buy chance).
+For the before/after comparison each month also gets two contact lists of the same
+size that offer the bank's standard plan (1M, no copay, no OPD) at list price:
+the temperature rules alone (hot, then warm, then cold, in random order within
+each), and the ML grid (buy tier, then temperature) without the LP.
 """
 
 from __future__ import annotations
@@ -83,7 +85,7 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
     best = plan.set_index("segment")
     offered = (pros.segment.map(best.package) != "none").to_numpy()
     leads = pros.loc[offered, ["customer_id", "month", "segment", "bin", "temperature", "temperature_trigger",
-                               "buy_tier", "risk_level", "p_buy", "pp_ref"]].copy()
+                               "buy_tier", "risk_level", "p_buy", "pp_ref", "income_est"]].copy()
     ru = second.set_index("segment")
     for pre, table in (("", best), ("ru_", ru)):
         leads[f"{pre}package"] = leads.segment.map(table.package).to_numpy()
@@ -96,9 +98,11 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
     n = min(cfg.capacity, len(pros))
     ref = Package(*REFERENCE_PACKAGE).code
     cols = ["customer_id", "month", "segment", "bin", "temperature", "temperature_trigger",
-            "buy_tier", "risk_level", "p_buy", "pp_ref"]
-    pick = {"mass": np.random.default_rng(T).choice(len(pros), n, replace=False),
-            "buy model only": np.argsort(-pros.p_buy.to_numpy(), kind="stable")[:n]}
+            "buy_tier", "risk_level", "p_buy", "pp_ref", "income_est"]
+    temp_rank = pros.temperature.map({"hot": 0, "warm": 1, "cold": 2}).to_numpy()
+    shuffle = np.random.default_rng(T).random(len(pros))
+    pick = {"rules only": np.lexsort((shuffle, temp_rank))[:n],
+            "ML grid": np.lexsort((-pros.p_buy.to_numpy(), grid_rank(pros.temperature, pros.buy_tier)))[:n]}
     baselines = {}
     for name, idx in pick.items():
         b = pros.iloc[idx][cols].assign(package=ref, loading=1.0)
@@ -118,8 +122,8 @@ def _price_leads(leads: pd.DataFrame, X: pd.DataFrame, claims, appeal: pd.DataFr
     load = leads[f"{prefix}loading"].fillna(1.0).to_numpy(dtype=float)
     for code in set(codes) - {"none"}:
         pk, sel = PACKAGES[code], codes == code
-        prem[sel] = tariff(X.age.to_numpy()[sel], pk.limit, pk.deductible, pk.opd) * load[sel]
-        cost[sel] = 12 * claims.predict(with_package(X[sel], pk.limit, pk.deductible, pk.opd))
+        prem[sel] = tariff(X.age.to_numpy()[sel], pk.limit, pk.copay, pk.opd) * load[sel]
+        cost[sel] = 12 * claims.predict(with_package(X[sel], pk.limit, pk.copay, pk.opd))
         app[sel] = appeal.loc[leads.bin.to_numpy()[sel], code].to_numpy()
     leads[f"{prefix}premium"], leads[f"{prefix}pred_cost"], leads[f"{prefix}appeal"] = prem, cost, app
     take = offer_take_up(leads.p_buy.to_numpy(), np.nan_to_num(app), econ, load)

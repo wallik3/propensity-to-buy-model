@@ -3,13 +3,15 @@
 import warnings
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from ptb.data import GeneratorConfig, generate
 from ptb.data.products import CATALOG
 from ptb.features import build_features_from_bank
 from ptb.packages import package_appeal
-from ptb.pipeline import PipelineConfig, campaign_value, run_pipeline
+from ptb.bandit.channel import ChannelSimConfig
+from ptb.pipeline import TEST_LOADINGS, PipelineConfig, before_after, campaign_value, run_pipeline, run_price_test
 from ptb.scoring import score_month
 from ptb.segment import fit_segments
 
@@ -69,13 +71,30 @@ def test_contact_list_rules(pipe):
         second = r.second.set_index("segment").package
         best = r.plan.set_index("segment").package
         assert ((second != best) | (best == "none")).all()        # the runner-up is a different package
-        assert (r.plan.loading.dropna().isin(PipelineConfig().econ.loadings)).all()
+        econ = PipelineConfig().econ
+        assert (r.plan.loading.dropna().isin(econ.loadings)).all()
+        assert r.plan.loss_ratio.dropna().between(econ.min_loss_ratio, econ.max_loss_ratio).all()
         for b in r.baselines.values():
-            assert len(b) == 400 and set(b.package) == {"1M-D0"}
+            assert len(b) == 400 and set(b.package) == {"1M-C0"}
+        rules = r.baselines["rules only"].temperature.map({"hot": 0, "warm": 1, "cold": 2})
+        assert rules.is_monotonic_increasing                       # hot first, then warm, then cold
 
 
 def test_campaign_value_grades_every_strategy(bank, pipe):
     table, episodes = campaign_value(bank, pipe[2], PipelineConfig().econ)
-    assert set(table.strategy) == {"mass", "buy model only", "pipeline"}
+    assert set(table.strategy) == {"rules only", "ML grid", "pipeline"}
     assert (table.offers > 0).all()
     assert (table.loss_ratio_true > 0).all()
+    steps, history = before_after(episodes, PipelineConfig().econ, ChannelSimConfig(n_batches=6, batch_size=400), n_runs=2)
+    assert steps.main.sum() == 4
+    assert steps.bought_rate_change.iloc[0] == 0
+    assert set(history) == {"rules only", "ML grid", "pipeline"}
+
+
+def test_price_test_draws_every_price_and_fits_a_response(bank, pipe):
+    leads = pd.concat([r.baselines["ML grid"] for r in pipe[2]], ignore_index=True)
+    test = run_price_test(bank, leads, PipelineConfig().econ)
+    assert test.offers == len(leads) and test.by_loading.offers.sum() == len(leads)
+    assert set(test.by_loading.loading) == set(TEST_LOADINGS)
+    assert np.isfinite(test.elasticity) and test.se > 0
+    assert test.apply(PipelineConfig().econ).price_response == test.elasticity

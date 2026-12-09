@@ -3,7 +3,7 @@
 buy tier     high / medium / low by buy propensity: top 10%, next 20%, the rest
              of the customers without a policy that month
 risk level   preferred / standard / substandard by pure premium on the reference
-             plan (1M limit, no deductible, no OPD): bottom 40%, next 40%, top 20%
+             plan (1M limit, no copay, no OPD): bottom 40%, next 40%, top 20%
              of all customers that month. Underwriting terms, so the two labels
              never share words.
 """

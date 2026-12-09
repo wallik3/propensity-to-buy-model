@@ -41,7 +41,7 @@ TARGET_COLUMNS = [
 ]
 
 MEDICAL_FEATURES = ["med_ipd_n_12m", "med_ipd_amt_12m", "med_opd_n_3m", "med_opd_n_12m", "med_opd_amt_12m"]
-PACKAGE_FEATURES = ["coverage_limit", "deductible", "opd_rider"]
+PACKAGE_FEATURES = ["coverage_limit", "copay", "opd_rider"]
 
 BUY_FEATURES = [
     "age", "tenure_months", "digital_active", "married", "n_dependents", "has_mortgage",
@@ -64,7 +64,7 @@ CLAIM_FEATURES = [
 class FeatureSet:
     panel: pd.DataFrame
     triggers: pd.DataFrame
-    ipd_bills: pd.DataFrame  # inpatient claims: month, billed amount, policy deductible and limit
+    ipd_bills: pd.DataFrame  # inpatient claims: month, billed amount, policy copay and limit
 
     buy_features = BUY_FEATURES
     claim_features = CLAIM_FEATURES
@@ -135,12 +135,12 @@ def _policy_matrices(holdings: pd.DataFrame, cal: Calendar) -> dict[str, np.ndar
     cidx = cal.customer_index(h.customer_id)
     s = cal.month_index(h.start_date)
     e = np.where(h.end_date.notna(), cal.month_index(h.end_date.fillna(cal.months[0])), 10 ** 6)
-    keys = ["holder", "coverage_limit", "deductible", "opd_rider", "annual_premium", "end_month",
+    keys = ["holder", "coverage_limit", "copay", "opd_rider", "annual_premium", "end_month",
             "ever_held", "months_since_lapse"]
     out = {k: np.zeros((n, m)) for k in keys}
     out["months_since_lapse"][:] = NO_EVENT
     lim = h.coverage_limit.to_numpy(dtype=float)
-    ded = h.deductible.to_numpy(dtype=float)
+    ded = h.copay.to_numpy(dtype=float)
     opd = h.opd_rider.to_numpy(dtype=float)
     prem = h.annual_premium.to_numpy(dtype=float)
     for t in range(m):
@@ -148,7 +148,7 @@ def _policy_matrices(holdings: pd.DataFrame, cal: Calendar) -> dict[str, np.ndar
         c = cidx[act]
         out["holder"][c, t] = 1
         out["coverage_limit"][c, t] = lim[act]
-        out["deductible"][c, t] = ded[act]
+        out["copay"][c, t] = ded[act]
         out["opd_rider"][c, t] = opd[act]
         out["annual_premium"][c, t] = prem[act]
         out["end_month"][c, t] = e[act]
@@ -221,7 +221,7 @@ def build_features(
     f["ext_cover_flag"] = (f["ext_premium_annual_est"] > 0).astype(float)
 
     # medical activity, whoever paid: claims for policyholders, card payments otherwise.
-    # A policyholder's deductible shows as both a claim and a card payment, so take the max.
+    # A policyholder's copay shows as both a claim and a card payment, so take the max.
     adm_n = np.maximum(ipd_n, tx["hospital_n"])
     adm_amt = np.maximum(ipd_billed, tx["hospital_amt"])
     visits = opd_n + tx["clinic_n"]
@@ -291,12 +291,12 @@ def build_features(
     for name, arr in targets.items():
         panel[name] = arr.ravel()
     panel["target_complete"] = complete.ravel()
-    pol_terms = holdings.set_index("policy_id")[["deductible", "coverage_limit"]]
+    pol_terms = holdings.set_index("policy_id")[["copay", "coverage_limit"]]
     bills = claims.loc[ipd, ["policy_id", "claim_date", "billed_amount"]].join(pol_terms, on="policy_id")
     bills = pd.DataFrame({
         "month": cal.months[np.clip(cmidx[ipd], 0, m - 1)],
         "billed": bills.billed_amount.to_numpy(dtype=float),
-        "deductible": bills.deductible.to_numpy(dtype=float),
+        "copay": bills.copay.to_numpy(dtype=float),
         "coverage_limit": bills.coverage_limit.to_numpy(dtype=float),
     })
     return FeatureSet(panel=panel, triggers=trig["events"], ipd_bills=bills)

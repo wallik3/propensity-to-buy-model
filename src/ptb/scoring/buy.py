@@ -6,10 +6,13 @@ import numpy as np
 import pandas as pd
 from lightgbm import LGBMClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import log_loss
 
 from ptb.scoring.design import GLMDesign, gbm_frame
 
 BUY_KINDS = ("logit", "gbm")
+C_GRID = (0.001, 0.003, 0.01, 0.03, 0.1, 0.5)   # inverse ridge strength for the logit
+VALIDATION_MONTHS = 3
 
 
 class BuyModel:
@@ -21,13 +24,26 @@ class BuyModel:
             raise ValueError(f"kind must be one of {BUY_KINDS}")
         self.kind, self.params = kind, params
 
-    def fit(self, X: pd.DataFrame, y: np.ndarray) -> "BuyModel":
+    def fit(self, X: pd.DataFrame, y: np.ndarray, month=None) -> "BuyModel":
+        """With the rows' months (logit only), the ridge strength is chosen first: fit on all
+        but the last VALIDATION_MONTHS months, keep the C with the lowest log loss on those,
+        refit on everything (with too few months to hold any out, the default C is kept).
+        Strong shrinkage matters here: a lightly penalised logit ranks
+        as well but is overconfident out of time (its top scores come true less often)."""
         self.columns_ = list(X.columns)
         y = np.asarray(y, dtype=int)
         if self.kind == "logit":
             self.design_ = GLMDesign().fit(X)
-            params = {"C": 0.5, "max_iter": 2000} | self.params
-            self.model_ = LogisticRegression(**params).fit(self.design_.transform(X), y)
+            D = self.design_.transform(X)
+            params = {"C": 0.003, "max_iter": 2000} | self.params
+            if month is not None and "C" not in self.params and len(np.unique(month)) > VALIDATION_MONTHS:
+                month = np.asarray(month)
+                val = month >= np.sort(np.unique(month))[-VALIDATION_MONTHS]
+                losses = {c: log_loss(y[val], LogisticRegression(**(params | {"C": c})).fit(D[~val], y[~val])
+                                      .predict_proba(D[val])[:, 1], labels=[0, 1]) for c in C_GRID}
+                params["C"] = min(losses, key=losses.get)
+            self.C_ = params["C"]
+            self.model_ = LogisticRegression(**params).fit(D, y)
         else:
             Xg, self.categories_ = gbm_frame(X)
             params = {

@@ -1,27 +1,24 @@
-"""Run steps 2-4 every month and grade the result with the answer key.
+"""Run the price test, the monthly pipeline and the channel bandit, and grade before
+against after.
 
 python -m ptb.pipeline --data data/synthetic --out data/pipeline
 """
 
 import argparse
-import math
 import time
 import warnings
+from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
 
-from ptb.bandit import (
-    SimConfig, arm_table, break_even_elasticity, final_choices, run_many, summarize, with_price_sensitivity,
-)
+from ptb.bandit import CHANNEL_LIFT, channel_choices, channel_learning_curve, channel_table
 from ptb.data import SyntheticBank, generate
 from ptb.features import build_features_from_bank
 from ptb.pipeline import (
-    PipelineConfig, break_even_lift, campaign_value, lift_sensitivity, run_pipeline, with_bandit,
+    TEST_CHANNEL, TEST_SIZE, PipelineConfig, before_after, campaign_value, price_test_leads, run_pipeline,
+    run_price_test,
 )
-
-
-BEST = "oracle (knows the best package)"
 
 
 def main() -> None:
@@ -42,9 +39,18 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     cfg = PipelineConfig()
-    econ = cfg.econ
 
     with pd.option_context("display.width", 160, "display.precision", 3, "display.max_columns", 20):
+        test = run_price_test(bank, price_test_leads(fs, bank.purchases, cfg=cfg), cfg.econ)
+        test.by_loading.to_csv(out / "price_test.csv", index=False)
+        print(f"Price test (simulated): {test.offers:,} {TEST_CHANNEL} offers ({TEST_SIZE:,} a month) at random prices, "
+              f"{test.sales} sales, cost {test.cost:,.0f} THB")
+        print(test.by_loading.round(4).to_string(index=False))
+        print(f"Price response: {test.elasticity:.2f} (s.e. {test.se:.2f}) take-up log-odds per log of price; "
+              f"answer key mean over tested leads {test.true_elasticity:.2f}\n")
+        cfg = replace(cfg, econ=test.apply(cfg.econ))
+        econ = cfg.econ
+
         t0 = time.perf_counter()
         segmenter, ranking, results = run_pipeline(fs, bank.purchases, cfg)
         print(f"Pipeline, {len(results)} months ({time.perf_counter() - t0:.0f}s)\n")
@@ -60,41 +66,27 @@ def main() -> None:
         leads.to_csv(out / "contact_lists.csv.gz", index=False)
         print("Offers by segment\n", leads.segment.value_counts().to_string(), "\n")
 
-        seconds = pd.concat([r.second.assign(month=r.month) for r in results], ignore_index=True)
-        seconds.to_csv(out / "runner_up_plans.csv", index=False)
-        print(f"Runner-up packages, {results[-1].month:%b %Y}\n", results[-1].second.to_string(index=False), "\n")
-
         table, episodes = campaign_value(bank, results, econ)
-        ep = episodes["pipeline"]
-        policies = {"pipeline, bandit": "Thompson sampling", "pipeline, best package (oracle)": BEST}
-        for label, e in (("base", ep), ("price-sensitive mock-up", with_price_sensitivity(ep))):
-            arms = arm_table(e, econ)
-            arms.to_csv(out / f"package_arms_{label.split()[0]}.csv", index=False)
-            print(f"[{label}] Optimal vs runner-up per segment (answer key)\n",
-                  arms[["segment", "arm", "package", "loading", "conv", "true", "best_true"]].round(3)
-                  .to_string(index=False), "\n")
-            t0 = time.perf_counter()
-            history = run_many(e, econ, SimConfig(), n_runs=args.runs)
-            summary = summarize(history)
-            summary.to_csv(out / f"bandit_summary_{label.split()[0]}.csv", index=False)
-            print(f"[{label}] Package bandit, {args.runs} simulated 36-month runs "
-                  f"({time.perf_counter() - t0:.0f}s)\n", summary.round(3).to_string(index=False), "\n")
-            print(f"[{label}] Thompson, share of offers per arm in the last 6 months\n",
-                  final_choices(history).loc["Thompson sampling"].round(2).to_string(), "\n")
-            if label == "base":
-                money = with_bandit(table, summary, policies)
-        print("Price elasticity at which the runner-up would win\n",
-              break_even_elasticity(ep, econ).to_string(), "\n")
+        table.to_csv(out / "strategies_by_call.csv", index=False)
+        print("Contact lists, every lead called (answer key)\n", table.round(3).to_string(index=False), "\n")
 
-        money.to_csv(out / "money.csv", index=False)
-        print("Money, graded with the answer key (THB)\n", money.round(3).to_string(index=False), "\n")
-        lifts = lift_sensitivity(episodes, econ)
-        lifts.to_csv(out / "lift_sensitivity.csv", index=False)
-        print("Incremental value per offer by true offer lift\n",
-              lifts.pivot(index="odds_multiplier", columns="strategy", values="incremental_per_offer").round(1)
-              .to_string(), "\n")
-        for name, e in episodes.items():
-            print(f"break-even odds multiplier, {name}: {math.exp(break_even_lift(e, econ)):.2f}")
+        print("Channel effects (mock-up, log-odds):", CHANNEL_LIFT, "\n")
+        cells = channel_table(episodes["pipeline"], econ)
+        cells.to_csv(out / "channel_cells.csv", index=False)
+        print("Bought rate by cell and channel, after (answer key)\n", cells.round(4).to_string(index=False), "\n")
+        t0 = time.perf_counter()
+        steps, history = before_after(episodes, econ, n_runs=args.runs)
+        steps.to_csv(out / "before_after.csv", index=False)
+        print(f"Before and after, {args.runs} simulated 36-month runs ({time.perf_counter() - t0:.0f}s)\n",
+              steps.round(4).to_string(index=False), "\n")
+        h = history["pipeline"]
+        print("Thompson, share of offers per channel in the last 6 months\n",
+              channel_choices(h).round(2).to_string(), "\n")
+        curve = channel_learning_curve(h)
+        curve.to_csv(out / "channel_learning_curve.csv", index=False)
+        th = curve[curve.policy == "Thompson sampling"].groupby("batch").share_at_best.mean()
+        print("Thompson, share of offers on the best channel by month:",
+              {m: round(th.iloc[m], 2) for m in (0, 5, 11, 23, 35)})
 
 
 if __name__ == "__main__":

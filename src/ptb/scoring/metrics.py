@@ -58,4 +58,16 @@ def claim_metrics(paid: np.ndarray, exposure: np.ndarray, pp: np.ndarray, power:
         "ae_ratio": ae_ratio(paid, pred),
         "deviance": float(mean_tweedie_deviance(paid / exposure, np.maximum(pp, 1e-9),
                                                 sample_weight=exposure, power=power)),
+        "decile_error": decile_error(paid, pred),
     }
+
+
+def decile_error(paid: np.ndarray, pred: np.ndarray, k: int = 10) -> float:
+    """Average |actual / expected - 1| over k bands of equal predicted claims, ordered by
+    prediction: 0 when the model is right at every level of risk, not just on average."""
+    order = np.argsort(pred, kind="stable")
+    cum = np.cumsum(pred[order])
+    band = np.minimum((cum / cum[-1] * k).astype(int), k - 1)
+    a = np.bincount(band, paid[order], minlength=k)
+    e = np.bincount(band, pred[order], minlength=k)
+    return float(np.mean(np.abs(a / np.maximum(e, 1e-9) - 1)))

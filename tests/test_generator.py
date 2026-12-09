@@ -42,7 +42,7 @@ def test_dates_inside_window(bank):
 def test_tariff_rises_with_age_and_cover():
     assert tariff(50, 1_000_000, 0, False) > tariff(30, 1_000_000, 0, False)
     assert tariff(40, 3_000_000, 0, False) > tariff(40, 1_000_000, 0, False)
-    assert tariff(40, 1_000_000, 20_000, False) < tariff(40, 1_000_000, 0, False)
+    assert tariff(40, 1_000_000, 0.3, False) < tariff(40, 1_000_000, 0, False)
     assert tariff(40, 1_000_000, 0, True) > tariff(40, 1_000_000, 0, False)
     assert len(CATALOG) == 16
 
@@ -54,7 +54,7 @@ def test_every_purchase_becomes_a_policy(bank):
 
 
 def test_claims_only_while_covered(bank):
-    c = bank.claims.merge(bank.holdings[["policy_id", "cover_start", "end_date", "deductible",
+    c = bank.claims.merge(bank.holdings[["policy_id", "cover_start", "end_date", "copay",
                                          "coverage_limit", "opd_rider"]], on="policy_id")
     assert (c.claim_date >= c.cover_start.clip(lower=pd.Timestamp(bank.config.start))).all()
     assert (c.end_date.isna() | (c.claim_date <= c.end_date)).all()
@@ -62,7 +62,7 @@ def test_claims_only_while_covered(bank):
     assert c.loc[c.claim_type == "OPD", "opd_rider"].all()
     ipd = c[c.claim_type == "IPD"]
     assert (ipd.paid_amount <= ipd.coverage_limit).all()
-    assert (ipd.paid_amount <= ipd.billed_amount - ipd.deductible + 0.5).all()
+    assert (ipd.paid_amount <= (1 - ipd.copay) * ipd.billed_amount + 0.5).all()
 
 
 def test_purchase_rate_plausible(bank):

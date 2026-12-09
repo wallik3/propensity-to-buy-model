@@ -1,12 +1,16 @@
-"""Grade the contact lists with the simulator's answer key.
+"""Grade the contact lists with the simulator's answer key, and measure before against after.
 
-Every strategy makes the same number of offers. For each offer the answer key
-gives the chance the customer buys (true buy chance, offer lift, appeal of the
-offered package, price), the true expected claims on that package, and the
-margin the customer would have brought anyway by buying on their own. Value is
-expected margin over the policy's years minus the cost of the offers;
-incremental value subtracts the purchases that would have happened anyway
-(an offer replaces them).
+For each offer the answer key gives the chance the customer buys (true buy chance,
+the contact channel's effect, appeal of the offered package, price), the true
+expected claims on that package, and the margin the customer would have brought
+anyway by buying on their own. Margin is expected premium net of expenses minus
+true expected claims over the policy's years, minus the cost of the contact.
+
+Before: the temperature rules pick the leads, an agent calls every one of them and
+offers the standard plan at list price. After: the ML grid orders the leads (topic
+1), the channel bandit picks the channel per grid cell (topic 1), and the LP gives
+each segment its package and risk loading (topic 2). The bandit rows come from the
+channel simulation, learning included.
 """
 
 from __future__ import annotations
@@ -16,8 +20,11 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from ptb.bandit import BASELINE, Episodes, build_episodes, expected_outcome
+from ptb.bandit import CHANNEL_COST, CHANNELS, Episodes, build_episodes, channel_lifts, expected_outcome
+from ptb.bandit.channel import ChannelSimConfig, run_channels_many, summarize_channels
 from ptb.packages import Economics
+
+CALL = CHANNELS.index("agent call")
 
 
 def strategy_leads(results) -> dict[str, pd.DataFrame]:
@@ -28,9 +35,15 @@ def strategy_leads(results) -> dict[str, pd.DataFrame]:
     return out
 
 
+def by_call(ep: Episodes) -> Episodes:
+    """The episodes with every lead reached by agent call (the channel's simulated effect)."""
+    return replace(ep, lift=channel_lifts(ep.lead)[:, CALL])
+
+
 def grade(ep: Episodes, econ: Economics, arm: int = 0) -> dict:
-    """Expected sales, loss ratios and value when every lead gets `arm` (0 = the LP optimal)."""
-    o = expected_outcome(ep, arm, econ)
+    """Expected sales, loss ratios and margin when every lead gets `arm` (0 = its own
+    package) through the channel effect set on the episodes."""
+    o = expected_outcome(ep, arm, replace(econ, contact_cost=CHANNEL_COST["agent call"]))
     a = ep.resolve(arm)
     rows = np.arange(len(a))
     prem, true_cost, pred_cost = ep.premium[rows, a], ep.true_cost[rows, a], ep.pred_cost[rows, a]
@@ -49,58 +62,40 @@ def grade(ep: Episodes, econ: Economics, arm: int = 0) -> dict:
 
 
 def campaign_value(bank, results, econ: Economics) -> tuple[pd.DataFrame, dict[str, Episodes]]:
-    """One row per strategy, the pipeline with each segment's LP-optimal package.
-    Returns (table, episodes per strategy)."""
-    episodes = {name: build_episodes(bank, leads, econ) for name, leads in strategy_leads(results).items()}
+    """One row per strategy's contact lists, every lead called and offered its own package.
+    Returns (table, episodes per strategy, with the call's effect set)."""
+    episodes = {name: by_call(build_episodes(bank, leads, econ)) for name, leads in strategy_leads(results).items()}
     table = pd.DataFrame([{"strategy": name, **grade(ep, econ)} for name, ep in episodes.items()])
     table["incremental_per_offer"] = table.incremental_value / table.offers
     return table, episodes
 
 
-def with_bandit(table: pd.DataFrame, bandit_summary: pd.DataFrame, policies: dict[str, str]) -> pd.DataFrame:
-    """Append pipeline rows run by bandit policies, from their simulated value per offer
-    (learning included), shifted from the LP-optimal grade and scaled to the pipeline's
-    number of offers. policies: {row label: policy name in bandit_summary}."""
-    base = table[table.strategy == "pipeline"].iloc[0]
-    s = bandit_summary.set_index("policy")
-    ref = s.loc[BASELINE]
+STEPS = [
+    ("Before: temperature rules, agent call, standard plan", "rules only", "always agent call"),
+    ("+ ML score: leads in 3x3 grid order", "ML grid", "always agent call"),
+    ("+ channel bandit", "ML grid", "Thompson sampling"),
+    ("+ LP risk-based pricing (after)", "pipeline", "Thompson sampling"),
+]
+EXTRA = [
+    ("LP pricing, agent call only", "pipeline", "always agent call"),
+    ("After, best channel known up front", "pipeline", "oracle (knows the best channel)"),
+]
+
+
+def before_after(episodes: dict[str, Episodes], econ: Economics, cfg: ChannelSimConfig | None = None,
+                 n_runs: int = 20) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
+    """Bought rate and margin per offer at each step, from the channel simulation (36 months
+    of the strategy's monthly contact lists, averaged over runs). Returns (table, channel
+    history per strategy)."""
+    history = {name: run_channels_many(episodes[name], econ, cfg, n_runs) for name in ("rules only", "ML grid", "pipeline")}
+    summary = {name: summarize_channels(h).set_index("policy") for name, h in history.items()}
     rows = []
-    for label, pol in policies.items():
-        r = s.loc[pol]
-        rows.append({"strategy": label, "offers": base.offers,
-                     "expected_sales": base.expected_sales * r.bought_rate / ref.bought_rate,
-                     "bought_rate": base.bought_rate * r.bought_rate / ref.bought_rate,
-                     "booked_value": base.booked_value + (r.booked_per_offer - ref.booked_per_offer) * base.offers,
-                     "true_value": base.true_value + (r.true_per_offer - ref.true_per_offer) * base.offers,
-                     "incremental_value": base.incremental_value
-                     + (r.incremental_per_offer - ref.incremental_per_offer) * base.offers})
-    out = pd.concat([table, pd.DataFrame(rows)], ignore_index=True)
-    out["incremental_per_offer"] = out.incremental_value / out.offers
-    return out
-
-
-def lift_sensitivity(episodes: dict[str, Episodes], econ: Economics,
-                     lifts=(0.0, 0.4, 0.7, 1.0, 1.4)) -> pd.DataFrame:
-    """Incremental value per offer when an offer really moves the odds of buying by
-    exp(lift). The contact lists stay as the bank built them (with its own assumed
-    lift); only the answer key changes. No campaign in the synthetic data measures
-    this, so treat it as the main unknown."""
-    rows = []
-    for lift in lifts:
-        e = replace(econ, contact_lift=lift)
-        for name, ep in episodes.items():
-            g = grade(ep, e)
-            rows.append({"contact_lift": lift, "odds_multiplier": float(np.exp(lift)), "strategy": name,
-                         "bought_rate": g["bought_rate"], "incremental_per_offer": g["incremental_value"] / g["offers"]})
-    return pd.DataFrame(rows)
-
-
-def break_even_lift(ep: Episodes, econ: Economics, lo: float = 0.0, hi: float = 3.0) -> float:
-    """The contact lift at which a strategy's incremental value is zero (bisection)."""
-    f = lambda lift: grade(ep, replace(econ, contact_lift=lift))["incremental_value"]
-    if f(hi) < 0:
-        return float("inf")
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if f(mid) < 0 else (lo, mid)
-    return (lo + hi) / 2
+    for label, strategy, policy in STEPS + EXTRA:
+        r = summary[strategy].loc[policy]
+        rows.append({"step": label, "strategy": strategy, "channel_policy": policy, "main": (label, strategy, policy) in STEPS,
+                     "bought_rate": r.bought_rate, "margin_per_offer": r.margin_per_offer})
+    t = pd.DataFrame(rows)
+    base = t.iloc[0]
+    t["bought_rate_change"] = t.bought_rate / base.bought_rate - 1
+    t["margin_change_per_offer"] = t.margin_per_offer - base.margin_per_offer
+    return t, history

@@ -9,7 +9,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from ptb.features import CATEGORICAL_COLUMNS
 
 # Rating factors with a handful of levels, coded as categories rather than numbers.
-AS_CATEGORY = ["coverage_limit", "deductible"]
+AS_CATEGORY = ["coverage_limit", "copay"]
 
 
 class GLMDesign:

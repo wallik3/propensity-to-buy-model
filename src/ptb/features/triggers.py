@@ -194,7 +194,7 @@ def evaluate_triggers(events: pd.DataFrame, life_events: pd.DataFrame) -> pd.Dat
     """Compare detected triggers with the true life events, matched by customer, type and month.
 
     Uses the answer key, so call it only for grading. A medical bill in the answer key is
-    a hospital stay paid by an uninsured customer; policyholders paying a deductible also
+    a hospital stay paid by an uninsured customer; policyholders paying a copay also
     leave hospital payments, which count against precision here.
     """
     truth = life_events.assign(event_month=life_events.event_date.dt.to_period("M").dt.to_timestamp())
