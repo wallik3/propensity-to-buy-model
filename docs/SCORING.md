@@ -18,10 +18,12 @@ are too few months to hold out).
 
 | Model | AUC | Top 10% capture | Top 30% capture | Brier |
 |---|---|---|---|---|
-| Logistic regression | GBM_LOGIT_ROW |
-| LightGBM | GBM_ROW |
+| Logistic regression | 0.760 | 0.322 | 0.687 | 0.012 |
+| LightGBM | 0.756 | 0.324 | 0.679 | 0.012 |
 
-The logistic regression is kept.
+(means over the 10 months). The two are about level; the logistic regression is kept
+for its slightly higher AUC and top-30% capture, and because its drivers are easy to
+read.
 
 ### Calibration
 
