@@ -86,4 +86,32 @@ the chosen offer taken out). A second bandit can test the two per segment, on ex
 margin: Thompson sampling learns each package's take-up per segment and multiplies it by
 the margin the bank books per sale.
 
-PACKAGE_BANDIT_RESULTS
+On the pipeline's leads (every lead called, 10 months), true margin per offer:
+
+| Segment | LP offer | Runner-up | True margin per offer (THB) |
+|---|---|---|---|
+| B1-preferred | 3M | 1M | 379 vs 299 |
+| B1-standard | 3M | 1M | 407 vs 379 |
+| B1-substandard | 3M | 1M | 509 vs 237 |
+| B2-preferred | 1M | 3M | 353 vs 394 |
+| B2-standard | 3M | 1M | 222 vs 192 |
+| B2-substandard | 1M | 3M | 132 vs 115 |
+| B3-preferred | 1M | 500k | 332 vs 115 |
+| B3-standard | 1M | 500k | 245 vs 155 |
+| B4-preferred | 1M | 500k | 425 vs 105 |
+
+B4-standard has no runner-up that makes money. 36 months, 20 runs:
+
+| Policy | True margin per offer | vs always LP | Bought rate | Offers on the best package |
+|---|---|---|---|---|
+| Oracle | 329 | +1.5 | 2.4% | 100% |
+| Always LP offer | 327 | 0 | 2.4% | 97% |
+| Thompson sampling | 311 | -16 | 2.3% | 70% |
+| A/B test | 292 | -36 | 2.2% | 51% |
+| Always runner-up | 257 | -71 | 2.0% | 6% |
+
+The LP's offer is the better one in every segment but B2-preferred, where the 3M
+runner-up brings more. That segment has few leads, so always offering the LP's choice
+comes within 2 THB per offer of the oracle, and Thompson sampling's testing costs 16 THB
+per offer. The package bandit is kept as an extra: worth running when the bank doubts its
+take-up estimates, not here.
