@@ -28,11 +28,11 @@ not counted as cover. Rows whose 3-month window runs past the data are marked
 | Price | reference premium for the customer's age, premium to income | buy |
 | History | ever held a policy, months since lapse | buy |
 | Triggers | months since each trigger, flags for the last 3 months, bonus size, bill size | buy |
-| Package | limit, deductible, OPD rider | claims |
+| Package | limit, copay, OPD rider | claims |
 
 Medical features combine what the bank sees from both sides: claims for holders and
 hospital or clinic card payments for everyone else. Their Spearman correlation with
-hidden health risk is 0.55 for outpatient visits and 0.18 for inpatient stays.
+hidden health risk is 0.46 for outpatient amounts and 0.10 for inpatient amounts.
 
 ## Triggers
 
@@ -41,12 +41,14 @@ month it reports in.
 
 | Trigger | Rule | Precision | Recall |
 |---|---|---|---|
-| bonus | payroll or business credit above 1.5x the usual monthly income from that source | 0.90 | 0.88 |
-| salary_raise | base payroll above 105% of its 6-month median, two months running (reported a month late) | 0.62 | 0.82 |
+| bonus | payroll or business credit above 1.5x the usual monthly income from that source | 0.89 | 0.88 |
+| salary_raise | base payroll above 105% of its 6-month median, two months running (reported a month late) | 0.62 | 0.81 |
 | job_change | payroll from a new employer | 1.00 | 0.96 |
-| medical_bill | hospital card payment of at least 5,000 THB | 0.83 | 0.96 |
+| medical_bill | hospital card payment of at least 5,000 THB while uninsured | 0.87 | 0.82 |
 
-Marriage and a new child leave no clear trace and stay hidden.
+Marriage and a new child leave no clear trace and stay hidden. Hospital bills are
+gamma-sized, so about a fifth of uninsured stays cost less than 5,000 THB and the
+medical-bill rule misses them.
 
 ## Hot, warm, cold
 
@@ -55,10 +57,10 @@ the average:
 
 | Trigger | same month | 1 | 2 | 3 |
 |---|---|---|---|---|
-| medical_bill | 4.7 | 2.3 | 1.4 | 0.9 |
-| job_change | 2.7 | 1.6 | 1.7 | 1.1 |
-| bonus | 1.5 | 1.1 | 1.0 | 1.1 |
-| salary_raise | 1.4 | 1.2 | 1.2 | 1.0 |
+| medical_bill | 4.6 | 2.6 | 2.3 | 1.4 |
+| job_change | 3.2 | 1.9 | 1.6 | 1.2 |
+| bonus | 1.7 | 1.1 | 1.2 | 1.0 |
+| salary_raise | 1.6 | 1.2 | 0.9 | 0.9 |
 
 The rule follows the lift instead of a fixed window:
 
@@ -69,12 +71,12 @@ The rule follows the lift instead of a fixed window:
 | salary_raise | 0 | 1 |
 | bonus | 0 | 1 |
 
-Hot customers buy at 4.6% (3.4x the average), warm at 2.0% (1.4x), cold at 1.3%.
+Hot customers buy at 4.9% (3.5x the average), warm at 2.4% (1.7x), cold at 1.3%.
 
 ## Grading
 
 `ptb.features.evaluate` compares features with the answer key: trigger detection
 against true life events, medical features against hidden health, and the AUC of each
-buy feature on its own. Premium to income (0.73) and income (0.70) are the strongest
+buy feature on its own. Premium to income (0.74) and income (0.71) are the strongest
 single features. The module reads ground truth, so it is only ever used to check
 features, never to build them.

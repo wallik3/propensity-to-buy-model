@@ -9,8 +9,12 @@ true expected claims over the policy's years, minus the cost of the contact.
 Before: the temperature rules pick the leads, an agent calls every one of them and
 offers the standard plan at list price. After: the ML grid orders the leads (topic
 1), the channel bandit picks the channel per grid cell (topic 1), and the LP gives
-each segment its package and risk loading (topic 2). The bandit rows come from the
+each segment its package and price (topic 2). The bandit rows come from the
 channel simulation, learning included.
+
+Margin per offer counts every sale, including customers who would have bought on
+their own. The incremental margin subtracts what those customers would have brought
+anyway: an offer replaces that purchase.
 """
 
 from __future__ import annotations
@@ -82,18 +86,35 @@ EXTRA = [
 ]
 
 
+def organic_per_offer(ep: Episodes, cfg: ChannelSimConfig) -> float:
+    """True margin per offer the simulated leads would have brought by buying on their own,
+    weighted as the channel simulation draws them: each month's list once per batch that
+    cycles through it, up to the batch size."""
+    month = ep.lead.month.to_numpy()
+    months = np.sort(np.unique(month))
+    per_month = np.array([ep.organic[month == m].mean() for m in months])
+    size = np.array([min(cfg.batch_size, int((month == m).sum())) for m in months])
+    times = np.bincount(np.arange(cfg.n_batches) % len(months), minlength=len(months))
+    w = size * times
+    return float((per_month * w).sum() / w.sum())
+
+
 def before_after(episodes: dict[str, Episodes], econ: Economics, cfg: ChannelSimConfig | None = None,
                  n_runs: int = 20) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
-    """Bought rate and margin per offer at each step, from the channel simulation (36 months
-    of the strategy's monthly contact lists, averaged over runs). Returns (table, channel
-    history per strategy)."""
-    history = {name: run_channels_many(episodes[name], econ, cfg, n_runs) for name in ("rules only", "ML grid", "pipeline")}
+    """Bought rate, margin per offer and incremental margin per offer at each step, from the
+    channel simulation (36 months of the strategy's monthly contact lists, averaged over
+    runs). Returns (table, channel history per strategy)."""
+    cfg = cfg or ChannelSimConfig()
+    names = ("rules only", "ML grid", "pipeline")
+    history = {name: run_channels_many(episodes[name], econ, cfg, n_runs) for name in names}
     summary = {name: summarize_channels(h).set_index("policy") for name, h in history.items()}
+    organic = {name: organic_per_offer(episodes[name], cfg) for name in names}
     rows = []
     for label, strategy, policy in STEPS + EXTRA:
         r = summary[strategy].loc[policy]
         rows.append({"step": label, "strategy": strategy, "channel_policy": policy, "main": (label, strategy, policy) in STEPS,
-                     "bought_rate": r.bought_rate, "margin_per_offer": r.margin_per_offer})
+                     "bought_rate": r.bought_rate, "margin_per_offer": r.margin_per_offer,
+                     "incremental_per_offer": r.margin_per_offer - organic[strategy]})
     t = pd.DataFrame(rows)
     base = t.iloc[0]
     t["bought_rate_change"] = t.bought_rate / base.bought_rate - 1

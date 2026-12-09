@@ -88,6 +88,7 @@ def test_campaign_value_grades_every_strategy(bank, pipe):
     steps, history = before_after(episodes, PipelineConfig().econ, ChannelSimConfig(n_batches=6, batch_size=400), n_runs=2)
     assert steps.main.sum() == 4
     assert steps.bought_rate_change.iloc[0] == 0
+    assert (steps.incremental_per_offer < steps.margin_per_offer).all()   # some leads would buy anyway
     assert set(history) == {"rules only", "ML grid", "pipeline"}
 
 

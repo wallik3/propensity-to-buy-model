@@ -124,7 +124,7 @@ LP. Each month, for every segment, the bank estimates take-up, premium, expected
 What it does:
 
 - The list tariff prices by age alone. On the 1M plan at list, the expected loss ratio runs from 27% in B6-preferred to 110% in B3-substandard, so healthy segments pay too much and risky ones too little. The LP corrects both. In September 2025, B1 pays 0.8 times list if preferred, 1.1 if standard and 1.5 if substandard; B2 pays 0.7, 0.9 and 1.0.
-- In all 23 bin-months with more than one risk level on offer, the price rose with risk. Over the offers made, preferred paid 1.12 times list on average, standard 1.19 and substandard 1.21.
+- In 22 of the 23 bin-months with more than one risk level on offer, the price rose with risk, and in the other it stayed level. Over the offers made, preferred paid 1.12 times list on average, standard 1.19 and substandard 1.21.
 - The test found buyers not very price sensitive, so where the band allows, the LP prices above list.
 - 11 of 18 segments get an offer in September 2025, all on 1M or 3M plans without a copay. The other 7 either can't afford a package priced for their risk or lose money on every one. The outpatient rider was chosen in 2 of 75 segment-months.
 
