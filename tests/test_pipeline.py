@@ -74,8 +74,9 @@ def test_contact_list_rules(pipe):
         econ = PipelineConfig().econ
         assert (r.plan.loading.dropna().isin(econ.loadings)).all()
         assert r.plan.loss_ratio.dropna().between(econ.min_loss_ratio, econ.max_loss_ratio).all()
+        assert r.leads.digital_active.notna().all()                 # app use, for the channel simulation
         for b in r.baselines.values():
-            assert len(b) == 400 and set(b.package) == {"1M-C0"}
+            assert len(b) == 400 and set(b.package) == {"1M-C0"} and "digital_active" in b
         rules = r.baselines["rules only"].temperature.map({"hot": 0, "warm": 1, "cold": 2})
         assert rules.is_monotonic_increasing                       # hot first, then warm, then cold
 
@@ -85,7 +86,7 @@ def test_campaign_value_grades_every_strategy(bank, pipe):
     assert set(table.strategy) == {"rules only", "ML grid", "pipeline"}
     assert (table.offers > 0).all()
     assert (table.loss_ratio_true > 0).all()
-    steps, history = before_after(episodes, PipelineConfig().econ, ChannelSimConfig(n_batches=6, batch_size=400), n_runs=2)
+    steps, history = before_after(episodes, PipelineConfig().econ, ChannelSimConfig(n_batches=6, batch_size=400, n_test=1), n_runs=2)
     assert steps.main.sum() == 4
     assert steps.bought_rate_change.iloc[0] == 0
     assert (steps.incremental_per_offer < steps.margin_per_offer).all()   # some leads would buy anyway

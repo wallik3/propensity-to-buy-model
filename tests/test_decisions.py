@@ -12,7 +12,8 @@ from ptb.bandit import (
     with_price_sensitivity,
 )
 from ptb.bandit.channel import (
-    CELLS, CHANNELS, ChannelSimConfig, best_channels, channel_lifts, channel_table, run_channels, summarize_channels,
+    CELLS, CHANNELS, ChannelSimConfig, best_channels, campaign_schedule, channel_lifts, channel_outcomes, channel_table,
+    run_channels, summarize_channels,
 )
 from ptb.bandit.env import conversion, sample_outcome
 from ptb.packages import Economics, offer_take_up, runner_up, solve
@@ -212,8 +213,36 @@ def test_best_channel_per_cell_matches_the_highest_bought_rate():
 
 def test_channel_bandit_beats_calling_everyone():
     ep = toy_channel_episodes()
-    h = run_channels(ep, ECON, ChannelSimConfig(n_batches=24, batch_size=9000))
-    s = summarize_channels(h).set_index("policy")
+    h = run_channels(ep, ECON, ChannelSimConfig(n_batches=24, batch_size=9000, n_test=0))
+    s = summarize_channels(h, window="all").set_index("policy")
     assert s.loc["oracle (knows the best channel)", "share_at_best"] == pytest.approx(1.0)
     assert s.loc["Thompson sampling", "bought_rate"] > s.loc["always agent call", "bought_rate"]
     assert s.loc["Thompson sampling", "share_at_best"] > s.loc["A/B test (equal split)", "share_at_best"]
+
+
+def test_app_push_sells_nothing_to_leads_without_the_app():
+    ep = toy_channel_episodes()
+    ep.lead["digital_active"] = np.arange(len(ep.lead)) % 2 == 0
+    o = channel_outcomes(ep, ECON)
+    app = CHANNELS.index("app push")
+    off = ~ep.lead.digital_active.to_numpy()
+    assert (o["conv"][off, app] == 0).all() and (o["conv"][~off, app] > 0).all()
+    assert (o["conv"][off, :app] > 0).all()                          # calls and SMS still reach them
+    assert np.allclose(o["true"][off, app], -1.0)                    # the push still costs 1 THB
+
+
+def test_campaign_holds_the_last_lists_out_of_learning():
+    months = pd.date_range("2025-01-01", periods=10, freq="MS")
+    sched = campaign_schedule(months, ChannelSimConfig(n_batches=36, n_test=3))
+    assert len(sched) == 36 and sched[-3:] == list(months[-3:])
+    assert set(sched[:-3]) == set(months[:-3])                       # learning never sees the test lists
+    assert campaign_schedule(months, ChannelSimConfig(n_batches=12, n_test=0)) == list(months) + list(months[:2])
+    with pytest.raises(ValueError):
+        campaign_schedule(months[:3], ChannelSimConfig(n_test=3))
+
+    ep = toy_channel_episodes(n=9000)
+    ep.lead["month"] = months[np.arange(len(ep.lead)) % 10]
+    h = run_channels(ep, ECON, ChannelSimConfig(n_batches=12, batch_size=500, n_test=3))
+    assert set(h[h.test].batch) == {9, 10, 11}
+    s = summarize_channels(h).set_index("policy")                    # graded on the test months only
+    assert s.loc["oracle (knows the best channel)", "share_at_best"] == pytest.approx(1.0)

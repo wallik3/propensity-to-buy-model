@@ -75,7 +75,7 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
     scores["segment"] = segmenter.assign(scores, pT)
     scores["bin"] = scores.segment.str.split("-").str[0]
 
-    pros = scores[scores.eligible_buy].merge(pT[["customer_id", *fs.claim_features]], on="customer_id")
+    pros = scores[scores.eligible_buy].merge(pT[["customer_id", "digital_active", *fs.claim_features]], on="customer_id")
     X = pros[fs.claim_features]
     appeal = package_appeal(purchases, p, segmenter, months[T])
     matrix = package_matrix(pros, X, claims, appeal, econ)
@@ -85,7 +85,7 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
     best = plan.set_index("segment")
     offered = (pros.segment.map(best.package) != "none").to_numpy()
     leads = pros.loc[offered, ["customer_id", "month", "segment", "bin", "temperature", "temperature_trigger",
-                               "buy_tier", "risk_level", "p_buy", "pp_ref", "income_est"]].copy()
+                               "buy_tier", "risk_level", "p_buy", "pp_ref", "income_est", "digital_active"]].copy()
     ru = second.set_index("segment")
     for pre, table in (("", best), ("ru_", ru)):
         leads[f"{pre}package"] = leads.segment.map(table.package).to_numpy()
@@ -98,7 +98,7 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
     n = min(cfg.capacity, len(pros))
     ref = Package(*REFERENCE_PACKAGE).code
     cols = ["customer_id", "month", "segment", "bin", "temperature", "temperature_trigger",
-            "buy_tier", "risk_level", "p_buy", "pp_ref", "income_est"]
+            "buy_tier", "risk_level", "p_buy", "pp_ref", "income_est", "digital_active"]
     temp_rank = pros.temperature.map({"hot": 0, "warm": 1, "cold": 2}).to_numpy()
     shuffle = np.random.default_rng(T).random(len(pros))
     pick = {"rules only": np.lexsort((shuffle, temp_rank))[:n],

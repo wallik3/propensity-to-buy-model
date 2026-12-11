@@ -10,7 +10,9 @@ Before: the temperature rules pick the leads, an agent calls every one of them a
 offers the standard plan at list price. After: the ML grid orders the leads (topic
 1), the channel bandit picks the channel per grid cell (topic 1), and the LP gives
 each segment its package and price (topic 2). The bandit rows come from the
-channel simulation, learning included.
+channel simulation: the policies learn on the earlier contact lists and are graded
+on the last three campaign months, which use lists held out from learning. An app
+push sells nothing to a lead who does not use the app.
 
 Margin per offer counts every sale, including customers who would have bought on
 their own. The incremental margin subtracts what those customers would have brought
@@ -25,7 +27,7 @@ import numpy as np
 import pandas as pd
 
 from ptb.bandit import CHANNEL_COST, CHANNELS, Episodes, build_episodes, channel_lifts, expected_outcome
-from ptb.bandit.channel import ChannelSimConfig, run_channels_many, summarize_channels
+from ptb.bandit.channel import ChannelSimConfig, campaign_schedule, run_channels_many, summarize_channels
 from ptb.packages import Economics
 
 CALL = CHANNELS.index("agent call")
@@ -86,15 +88,20 @@ EXTRA = [
 ]
 
 
-def organic_per_offer(ep: Episodes, cfg: ChannelSimConfig) -> float:
+def organic_per_offer(ep: Episodes, cfg: ChannelSimConfig, window: str = "test") -> float:
     """True margin per offer the simulated leads would have brought by buying on their own,
-    weighted as the channel simulation draws them: each month's list once per batch that
-    cycles through it, up to the batch size."""
+    weighted as the channel simulation draws them in the window ('test': the held-out last
+    months; 'all': every campaign month): each month's list once per campaign month that
+    uses it, up to the batch size."""
     month = ep.lead.month.to_numpy()
-    months = np.sort(np.unique(month))
+    schedule = campaign_schedule(np.unique(month), cfg)
+    if window == "test" and cfg.n_test:
+        schedule = schedule[-cfg.n_test:]
+    elif window != "all":
+        raise ValueError("window must be 'test' (with n_test > 0) or 'all'")
+    months, times = np.unique(np.asarray(schedule), return_counts=True)
     per_month = np.array([ep.organic[month == m].mean() for m in months])
     size = np.array([min(cfg.batch_size, int((month == m).sum())) for m in months])
-    times = np.bincount(np.arange(cfg.n_batches) % len(months), minlength=len(months))
     w = size * times
     return float((per_month * w).sum() / w.sum())
 
@@ -102,13 +109,15 @@ def organic_per_offer(ep: Episodes, cfg: ChannelSimConfig) -> float:
 def before_after(episodes: dict[str, Episodes], econ: Economics, cfg: ChannelSimConfig | None = None,
                  n_runs: int = 20) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
     """Bought rate, margin per offer and incremental margin per offer at each step, from the
-    channel simulation (36 months of the strategy's monthly contact lists, averaged over
-    runs). Returns (table, channel history per strategy)."""
+    channel simulation on the strategy's monthly contact lists, graded on the test months
+    (the last cfg.n_test, on lists held out from learning) and averaged over runs. Returns
+    (table, channel history per strategy)."""
     cfg = cfg or ChannelSimConfig()
     names = ("rules only", "ML grid", "pipeline")
     history = {name: run_channels_many(episodes[name], econ, cfg, n_runs) for name in names}
-    summary = {name: summarize_channels(h).set_index("policy") for name, h in history.items()}
-    organic = {name: organic_per_offer(episodes[name], cfg) for name in names}
+    window = "test" if cfg.n_test else "all"
+    summary = {name: summarize_channels(h, window).set_index("policy") for name, h in history.items()}
+    organic = {name: organic_per_offer(episodes[name], cfg, window) for name in names}
     rows = []
     for label, strategy, policy in STEPS + EXTRA:
         r = summary[strategy].loc[policy]

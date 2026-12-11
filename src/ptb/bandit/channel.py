@@ -15,6 +15,16 @@ response as the rest of the simulator:
 
     P(buy within 3 months) = appeal x sigmoid(logit(p3) + lift[channel, cell] - price term)
 
+An app push only reaches customers who use the app (digitally active): to anyone
+else it sells nothing. The policies are not told who uses the app; they learn it
+from sales like everything else.
+
+The campaign runs month by month on the pipeline's contact lists. It learns on the
+earlier lists, replayed in a loop, and is graded on the last months (n_test), which
+use lists no policy has seen. Results arrive three months after an offer, so nothing
+from the test months reaches a policy before the test ends: it chooses from what it
+learned before.
+
 Policies see only the cell and, later, bought or not. They are graded on the
 expected bought rate and on true margin (true expected claims, minus the cost of
 the contact).
@@ -59,11 +69,21 @@ def channel_lifts(lead: pd.DataFrame, lift: dict | None = None, app_high: float 
     return out
 
 
+def app_reach(lead: pd.DataFrame) -> np.ndarray:
+    """Whether an app push reaches each lead: only customers who use the app. Leads without
+    the digital_active column count as reachable."""
+    if "digital_active" not in lead:
+        return np.ones(len(lead), dtype=bool)
+    return lead.digital_active.fillna(False).to_numpy(dtype=bool)
+
+
 def channel_outcomes(ep: Episodes, econ: Economics, lift: dict | None = None) -> dict[str, np.ndarray]:
     """Per lead and channel: expected chance of buying, and true and booked margin net of
-    the contact cost. Every lead is offered its own package (arm 0)."""
+    the contact cost. Every lead is offered its own package (arm 0). An app push to a lead
+    who does not use the app sells nothing (and still costs the push)."""
     lifts = channel_lifts(ep.lead, lift)
     conv = np.column_stack([conversion(replace(ep, lift=lifts[:, k]), 0, econ) for k in range(len(CHANNELS))])
+    conv[~app_reach(ep.lead), CHANNELS.index("app push")] = 0.0
     booked, true = margins(ep, 0, econ)
     cost = np.array([CHANNEL_COST[c] for c in CHANNELS])
     return {"conv": conv, "true": conv * true[:, None] - cost, "booked": conv * booked[:, None] - cost,
@@ -88,10 +108,24 @@ def channel_table(ep: Episodes, econ: Economics, lift: dict | None = None) -> pd
 
 @dataclass
 class ChannelSimConfig:
-    n_batches: int = 36
+    n_batches: int = 36            # campaign months
     batch_size: int = 1500
     delay: int = TARGET_HORIZON
+    n_test: int = 3                # last months, on contact lists held out from learning (0: none)
     seed: int = 0
+
+
+def campaign_schedule(months, cfg: ChannelSimConfig) -> list:
+    """The contact list (by month) used in each campaign month. The last n_test lists are
+    held out: the first n_batches - n_test campaign months replay the others in a loop,
+    and the last n_test months use the held-out lists in order."""
+    months = list(np.sort(np.asarray(months)))
+    if cfg.n_test == 0:
+        return [months[b % len(months)] for b in range(cfg.n_batches)]
+    if len(months) <= cfg.n_test or cfg.n_batches <= cfg.n_test:
+        raise ValueError(f"need more than n_test={cfg.n_test} contact lists and campaign months")
+    learn, test = months[:-cfg.n_test], months[-cfg.n_test:]
+    return [learn[b % len(learn)] for b in range(cfg.n_batches - cfg.n_test)] + test
 
 
 def best_channels(ep: Episodes, econ: Economics, lift: dict | None = None) -> np.ndarray:
@@ -113,22 +147,22 @@ def channel_policies(best: np.ndarray, seed: int = 0) -> list[Policy]:
 def run_channels(ep: Episodes, econ: Economics, cfg: ChannelSimConfig | None = None,
                  lift: dict | None = None) -> pd.DataFrame:
     """One row per (policy, batch, cell, channel): offers, sales, expected sales and the
-    expected true and booked margin of those offers. Monthly batches come from the
-    contact lists in month order, cycled; results arrive `delay` months later. One
-    random draw per lead, shared across channels and policies."""
+    expected true and booked margin of those offers, and whether the batch is in the
+    test window. Monthly batches follow campaign_schedule; results arrive `delay` months
+    later. One random draw per lead, shared across channels and policies."""
     cfg = cfg or ChannelSimConfig()
     rng = np.random.default_rng(cfg.seed)
     o = channel_outcomes(ep, econ, lift)
     cell_all = pd.Categorical(cell_of(ep.lead), CELLS).codes
     best = best_channels(ep, econ, lift)
     policies = channel_policies(best, cfg.seed)
-    months = np.sort(ep.lead.month.unique())
-    by_month = {m: np.flatnonzero(ep.lead.month.to_numpy() == m) for m in months}
+    schedule = campaign_schedule(ep.lead.month.unique(), cfg)
+    by_month = {m: np.flatnonzero(ep.lead.month.to_numpy() == m) for m in set(schedule)}
     shape = (len(policies), cfg.n_batches, len(CELLS), len(CHANNELS))
     acc = {k: np.zeros(shape) for k in ("offers", "sales", "exp_sales", "true", "booked")}
     pending: list[tuple] = []
     for b in range(cfg.n_batches):
-        pool = by_month[months[b % len(months)]]
+        pool = by_month[schedule[b]]
         idx = rng.choice(pool, size=min(cfg.batch_size, len(pool)), replace=False)
         cell = cell_all[idx]
         u = rng.random(len(idx))
@@ -154,6 +188,7 @@ def run_channels(ep: Episodes, econ: Economics, cfg: ChannelSimConfig | None = N
     df.insert(2, "cell", np.array(CELLS)[grid[2]])
     df.insert(3, "channel", np.array(CHANNELS)[grid[3]])
     df.insert(4, "best", grid[3] == best[grid[2]])
+    df["test"] = grid[1] >= cfg.n_batches - cfg.n_test
     df["seed"] = cfg.seed
     return df[df.offers > 0].reset_index(drop=True)
 
@@ -165,9 +200,23 @@ def run_channels_many(ep: Episodes, econ: Economics, cfg: ChannelSimConfig | Non
                      ignore_index=True)
 
 
-def summarize_channels(history: pd.DataFrame) -> pd.DataFrame:
-    """Per policy, averaged over runs: expected bought rate, true margin per offer, the
-    share of offers on the best channel, and the change against always calling."""
+def in_window(history: pd.DataFrame, window: str) -> pd.DataFrame:
+    """'test': the held-out last months; 'learn': the months before; 'all': every month."""
+    if window == "all":
+        return history
+    if window not in ("test", "learn"):
+        raise ValueError("window must be 'test', 'learn' or 'all'")
+    h = history[history.test == (window == "test")]
+    if h.empty:
+        raise ValueError(f"no {window} months in this history (n_test=0?)")
+    return h
+
+
+def summarize_channels(history: pd.DataFrame, window: str = "test") -> pd.DataFrame:
+    """Per policy, averaged over runs, in the window (default: the test months): expected
+    bought rate, true margin per offer, the share of offers on the best channel, and the
+    change against always calling."""
+    history = in_window(history, window)
     g = history.groupby("policy", sort=False).agg(offers=("offers", "sum"), exp_sales=("exp_sales", "sum"),
                                                   true=("true", "sum"), booked=("booked", "sum"))
     g["at_best"] = history[history.best].groupby("policy", sort=False).offers.sum().reindex(g.index).fillna(0)
@@ -179,9 +228,10 @@ def summarize_channels(history: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
-def channel_choices(history: pd.DataFrame, policy: str = "Thompson sampling", last: int = 6) -> pd.DataFrame:
-    """Share of offers per channel in each cell over the last `last` months."""
-    h = history[(history.policy == policy) & (history.batch >= history.batch.max() - last + 1)]
+def channel_choices(history: pd.DataFrame, policy: str = "Thompson sampling", window: str = "test") -> pd.DataFrame:
+    """Share of offers per channel in each cell, in the window (default: the test months)."""
+    h = in_window(history, window)
+    h = h[h.policy == policy]
     t = h.groupby(["cell", "channel"]).offers.sum().unstack("channel", fill_value=0)
     t = t.div(t.sum(axis=1), axis=0).reindex(columns=list(CHANNELS), fill_value=0)
     return t.reindex([c for c in CELLS if c in t.index])
@@ -192,3 +242,12 @@ def channel_learning_curve(history: pd.DataFrame) -> pd.DataFrame:
     g = history.groupby(["policy", "batch"], sort=False)
     best = history[history.best].groupby(["policy", "batch"], sort=False).offers.sum()
     return (best.reindex(g.offers.sum().index).fillna(0) / g.offers.sum()).rename("share_at_best").reset_index()
+
+
+def channel_monthly(history: pd.DataFrame) -> pd.DataFrame:
+    """Per policy and campaign month, averaged over runs: expected bought rate and true
+    margin per offer, and whether the month is in the test window."""
+    g = history.groupby(["policy", "batch"], sort=False).agg(offers=("offers", "sum"), exp_sales=("exp_sales", "sum"),
+                                                             true=("true", "sum"), test=("test", "first"))
+    return pd.DataFrame({"bought_rate": g.exp_sales / g.offers, "margin_per_offer": g.true / g.offers,
+                         "test": g.test}).reset_index()

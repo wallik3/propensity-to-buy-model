@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ptb.bandit import CHANNEL_LIFT, channel_choices, channel_learning_curve, channel_table
+from ptb.bandit import CHANNEL_LIFT, channel_choices, channel_learning_curve, channel_monthly, channel_table
 from ptb.data import SyntheticBank, generate
 from ptb.features import build_features_from_bank
 from ptb.pipeline import (
@@ -77,11 +77,13 @@ def main() -> None:
         t0 = time.perf_counter()
         steps, history = before_after(episodes, econ, n_runs=args.runs)
         steps.to_csv(out / "before_after.csv", index=False)
-        print(f"Before and after, {args.runs} simulated 36-month runs ({time.perf_counter() - t0:.0f}s)\n",
-              steps.round(4).to_string(index=False), "\n")
+        print(f"Before and after, {args.runs} simulated 36-month runs, graded on the last 3 months, on contact lists "
+              f"held out from learning ({time.perf_counter() - t0:.0f}s)\n", steps.round(4).to_string(index=False), "\n")
         h = history["pipeline"]
-        print("Thompson, share of offers per channel in the last 6 months\n",
+        print("Thompson, share of offers per channel in the test months\n",
               channel_choices(h).round(2).to_string(), "\n")
+        monthly = channel_monthly(h)
+        monthly.to_csv(out / "channel_monthly.csv", index=False)
         curve = channel_learning_curve(h)
         curve.to_csv(out / "channel_learning_curve.csv", index=False)
         th = curve[curve.policy == "Thompson sampling"].groupby("batch").share_at_best.mean()
