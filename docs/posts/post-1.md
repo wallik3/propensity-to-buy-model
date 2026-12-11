@@ -84,7 +84,7 @@ The channel effects are a mock-up, set by hand, since the simulated bank never t
 
 ## 2. Claim risk modelling: pure premium to risk level
 
-Hidden health is what makes a customer over-claim, and the bank can't see it directly. A pure premium model predicts each customer's expected claims per month of cover from what the bank can see: age, region, the package, and past hospital and clinic payments on their card. We fit one Tweedie GLM per benefit, inpatient for every policy and outpatient for the rider. A Tweedie distribution has a spike at zero and a long right tail, which is the shape of claims: most months have none, and a few are very large. Customers are then ranked: the lowest 40% are preferred, the next 40% standard and the top 20% substandard.
+Hidden health is what makes a customer over-claim, and the bank can't see it directly. A pure premium model predicts each customer's expected claims per month of cover from what the bank can see: age, region, the package, and past hospital and clinic payments on their card. We fit one Tweedie GLM per benefit, inpatient for every policy and outpatient for the rider. A Tweedie distribution has a spike at zero and a long right tail, which is the shape of claims: most months have none, and a few are very large. Customers are then ranked: the lowest 40% are preferred, the next 40% standard and the top 20% substandard. We assume every contract runs a quarter and renews, and the price can be reset on claims at each renewal, so the model looks 3 months ahead, one contract term.
 
 - Claims are hard to predict. 75% of policyholder rows have no claim over the next 3 months, and the top 1% of rows hold 66% of all claims paid.
 - Tweedie ranks claims best of the seven models we tried, with a Gini of 0.379 averaged over 10 out-of-time months. Frequency × severity comes close (0.372) but needs two models per benefit, and Tweedie beat it in 8 of the 10 months on both Gini and deviance. A Poisson GLM is next (0.368) and LightGBM last (0.325). Each GLM's penalty is tuned on the last 3 training months, so none gets an unfair edge.
@@ -116,7 +116,7 @@ Segments. Information value (optbinning) ranks 18 candidate attributes by how we
 
 Price test. To set a price, the LP needs to know how buyers react to it, and the bank's history never had a price change. So before pricing we run a test (simulated): from September to November 2024, the top 5,000 leads of the grid each month get an SMS offer of the standard plan at a random price, from 0.5 to 1.5 times list. That is 15,000 offers, 593 sales and 75,000 THB of SMS. The bought rate falls from 7.9% at half price to about 2% at 1.5 times list, an elasticity of 1.36 (standard error 0.13): a 10% higher price loses about 12% of buyers. The simulation's true value is 1.6, so the test comes in about two standard errors low. The LP runs on what the test measured, as it would for real.
 
-LP. Each month, for every segment, the bank estimates take-up, premium, expected claims from the Tweedie model and margin over 3 years for each of 16 packages at each of 10 prices. The LP picks one package and one price per segment, or none, for the most expected margin, under three rules:
+LP. Each month, for every segment, the bank estimates take-up, premium, expected claims from the Tweedie model and margin over 3 years of quarterly renewals for each of 16 packages at each of 10 prices. The LP picks one package and one price per segment, or none, for the most expected margin, under three rules:
 
 - each segment's expected loss ratio stays between 45% and 65%, so the price follows the risk
 - the premium is at most 5% of the segment's income
@@ -135,7 +135,7 @@ What it does:
 
 ## Before vs after
 
-We track the bought rate and the margin per offer over the same 36 simulated months of 1,500 offers, adding one change at a time, and grade the last 3 months, on contact lists held out from learning. Margin is the true margin over 3 policy years (premium after 25% expenses, minus true expected claims) minus the contact cost, graded on the simulation's answer key and averaged over 20 runs.
+We track the bought rate and the margin per offer over the same 36 simulated months of 1,500 offers, adding one change at a time, and grade the last 3 months, on contact lists held out from learning. Margin is the true margin over 3 years of quarterly renewals at the offered price (premium after 25% expenses, minus true expected claims) minus the contact cost, graded on the simulation's answer key and averaged over 20 runs.
 
 - Before: temperature rules, agent calls, and one standard plan (1M, no copay) at list price. 1.82% bought, 32 THB per offer.
 - With the ML score, in grid order: 3.84%, 238 THB.

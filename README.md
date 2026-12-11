@@ -131,6 +131,10 @@ peaks before the year-end tax deadline.
   own value is 1.60, about two standard errors away.
 - The loss ratio band (45% to 65%), the 5% affordability cap and the 60% portfolio cap are
   business choices, set before the price test.
+- Every contract runs a quarter and renews, and the price can be reset on claims at each
+  renewal. That is why the claims target looks 3 months ahead, one contract term. The
+  margin counts 3 years of renewals (12 contracts) at the offered price; repricing at
+  renewal is not simulated. Premiums are quoted per year.
 - In a real market prices go through the insurer's underwriting rules and filed rates.
 
 ## Docs

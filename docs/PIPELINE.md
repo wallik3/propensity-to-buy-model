@@ -30,7 +30,7 @@ The same 36 simulated months of 1,500 offers, adding one change at a time, grade
 the last 3 months: the channel bandit learns on the earlier monthly contact lists, and
 the last 3 use lists held out from learning. Every offer is graded on the answer key: the true chance the customer buys the offered package at the
 offered price through the chosen channel, and their true expected claims. Margin is the
-true margin over 3 policy years (premium after 25% expenses, minus true expected claims)
+true margin over 3 years of quarterly renewals at the offered price (premium after 25% expenses, minus true expected claims)
 minus the contact cost, averaged over 20 runs. Incremental margin subtracts what the same
 customers would have brought by buying on their own, since an offer replaces that
 purchase.

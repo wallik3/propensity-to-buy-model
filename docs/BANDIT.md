@@ -50,7 +50,7 @@ policies learn on them. The last 3 months use the last 3 lists (Jul to Sep 2025)
 no policy has seen, and the policies are graded there. Results arrive 3 months after
 each offer, so nothing from the test months reaches a policy before the test ends.
 Averaged over 20 runs. All policies face the same customers. Thompson sampling optimises the bought rate; the margin per offer is the true
-margin over 3 policy years (premium after 25% expenses minus true expected claims) minus
+margin over 3 years of quarterly renewals at the offered price (premium after 25% expenses minus true expected claims) minus
 the contact cost.
 
 ## Results (ML grid leads, standard plan at list)
