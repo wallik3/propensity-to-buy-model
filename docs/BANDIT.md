@@ -79,7 +79,7 @@ The last 3 months, on the held-out lists:
 Most leads on the list are high-tier and cold, where app push sells best, so always using
 app push is the rule to beat. Thompson sampling is 0.22 points ahead of it (standard error
 0.006), in all 20 runs. Most of that, 0.18 points, comes from calling hot high-tier
-leads: in the test months it calls 83% of them and sends 95% of high-cold leads an app
+leads: in the test months it calls 97% of them and sends 98% of high-cold leads an app
 push. Its margin per offer is level with app push (460 against 462 THB, ahead in 6 of
 20 runs), since app push is the cheapest channel.
 
