@@ -1,6 +1,6 @@
 # LinkedIn Post 1: Propensity-to-Buy POC
 
-Mirror of the Claude Docs draft (https://claude.ai/artifact/EqxajnYMtUvJ1gCrY6URd2), 9 Dec 2026.
+Mirror of the Claude Docs draft (https://claude.ai/artifact/EqxajnYMtUvJ1gCrY6URd2), 11 Dec 2026.
 The doc is the working copy. All data is simulated.
 
 Post 1 draft: two topics a data scientist can build for health insurance sales, a solution on top of each, and how the bought rate and margin change. All data is simulated.
@@ -69,17 +69,18 @@ Final pipeline: it runs every month, and each lead stays open for 3 months, sinc
 
 The grid says who to contact first. How we reach them matters too. An agent call costs about 100 THB, an SMS 5 and an app push 1, and each channel works better on some leads than on others. We don't know by how much until we try.
 
-A multi-armed bandit learns it from sales. For each cell of the grid, Thompson sampling keeps a guess of each channel's bought rate, draws from it, and sends each offer through the channel with the highest draw. As sales come in, the guesses sharpen and offers move to the best channel. The simulation runs 36 months of 1,500 offers a month from the ML grid, with results known 3 months after each offer.
+A multi-armed bandit learns it from sales. For each cell of the grid, Thompson sampling keeps a guess of each channel's bought rate, draws from it, and sends each offer through the channel with the highest draw. As sales come in, the guesses sharpen and offers move to the best channel. The simulation runs 36 months of 1,500 offers a month from the ML grid, with results known 3 months after each offer. The bandit learns on the earlier monthly contact lists, and we grade the last 3 months on lists it never saw, using only what it learned before them.
 
-The channel effects are a mock-up, set by hand, since the simulated bank never tested channels: a call lifts buying most for hot leads, app push for cold ones, and SMS sits in between.
+The channel effects are a mock-up, set by hand, since the simulated bank never tested channels: a call lifts buying most for hot leads, app push for cold ones, and SMS sits in between. An app push only reaches customers who use the app, 88% of the leads, and sells nothing to the rest. The bandit is told neither.
 
-- The bandit lifts the bought rate from 3.31% with agent calls only to 4.73%, close to the 4.95% of an oracle that knows the best channel in every cell. Margin per offer goes from 182 to 407 THB, helped by cheaper channels.
-- It puts 59% of offers on the best channel by month 4 and about 90% from month 14. An equal A/B split stays at a third and reaches 3.88%.
-- Most leads are cold, and in this mock-up app push suits them, so always using app push would do as well (4.75%). The bandit found that by itself, and it still calls hot leads in the high tier, where a call sells at 9.7% against 7.2% for app push.
+- In the last 3 months the bandit sells 5.24% of offers, against 3.84% with agent calls only and 5.30% for an oracle that knows the best channel in every cell. Margin per offer goes from 238 to 460 THB, helped by cheaper channels.
+- Always using app push is the rule to beat, since most leads are high-tier and cold, where app push sells best. It reaches 5.02%. The bandit is 0.22 points ahead, in all 20 runs, mostly because it calls hot high-tier leads, where a call sells 9.7% against 6.4% for an app push.
+- Learning costs something. The bandit trails always app push for the first 8 months and leads from month 9. Its margin per offer ends level with app push (460 against 462 THB), since app push is the cheapest channel. An equal A/B split reaches 4.36%.
+- In a real bank nobody knows these effects up front, so always using app push would be a guess. The bandit finds out from sales.
 
 ![Channel bandit](img/fig-p1-channels.png)
 
-*Figure: bought rate by cell and channel, each policy's bought rate and margin per offer, and how fast the bandit finds the best channel.*
+*Figure: bought rate by cell and channel, each policy's bought rate and margin per offer in the last 3 months, and the bandit against always app push month by month.*
 
 ## 2. Claim risk modelling: pure premium to risk level
 
@@ -134,14 +135,14 @@ What it does:
 
 ## Before vs after
 
-We track the bought rate and the margin per offer over the same 36 simulated months of 1,500 offers, adding one change at a time. Margin is the true margin over 3 policy years (premium after 25% expenses, minus true expected claims) minus the contact cost, graded on the simulation's answer key and averaged over 20 runs.
+We track the bought rate and the margin per offer over the same 36 simulated months of 1,500 offers, adding one change at a time, and grade the last 3 months, on contact lists held out from learning. Margin is the true margin over 3 policy years (premium after 25% expenses, minus true expected claims) minus the contact cost, graded on the simulation's answer key and averaged over 20 runs.
 
-- Before: temperature rules, agent calls, and one standard plan (1M, no copay) at list price. 1.74% bought, 39 THB per offer.
-- With the ML score, in grid order: 3.31%, 182 THB.
-- With the channel bandit: 4.73%, 407 THB.
-- With LP risk-based pricing (after): 3.48%, 602 THB.
+- Before: temperature rules, agent calls, and one standard plan (1M, no copay) at list price. 1.82% bought, 32 THB per offer.
+- With the ML score, in grid order: 3.84%, 238 THB.
+- With the channel bandit: 5.24%, 460 THB.
+- With LP risk-based pricing (after): 4.35%, 647 THB.
 
-From before to after, the bought rate doubles and the margin per offer goes from 39 to 602 THB. Pricing gives back part of what the bandit gained in bought rate: segments that lose money get no offer, so the list reaches further down the grid, and prices go up more often than down. Each sale then earns much more. Knowing the best channel up front would add little (3.65%, 643 THB).
+From before to after, the bought rate goes from 1.82% to 4.35% and the margin per offer from 32 to 647 THB. Pricing gives back part of what the bandit gained in bought rate: segments that lose money get no offer, so the list reaches further down the grid, and prices go up more often than down. Each sale then earns much more. Knowing the best channel up front would add little (4.44%, 665 THB).
 
 ![Before and after](img/fig-p1-result.png)
 

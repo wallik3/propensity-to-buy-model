@@ -26,8 +26,9 @@ The backtest runs this for Dec 2024 to Sep 2025 (10 months).
 
 ## Before against after
 
-The same 36 simulated months of 1,500 offers, adding one change at a time. Every offer is
-graded on the answer key: the true chance the customer buys the offered package at the
+The same 36 simulated months of 1,500 offers, adding one change at a time, graded on
+the last 3 months: the channel bandit learns on the earlier monthly contact lists, and
+the last 3 use lists held out from learning. Every offer is graded on the answer key: the true chance the customer buys the offered package at the
 offered price through the chosen channel, and their true expected claims. Margin is the
 true margin over 3 policy years (premium after 25% expenses, minus true expected claims)
 minus the contact cost, averaged over 20 runs. Incremental margin subtracts what the same
@@ -36,15 +37,15 @@ purchase.
 
 | Step | Bought rate | Margin per offer (THB) | Incremental per offer (THB) |
 |---|---|---|---|
-| Before: temperature rules, agent call, standard plan at list | 1.74% | 39 | -53 |
-| + ML score: leads in 3 x 3 grid order | 3.31% | 182 | -164 |
-| + channel bandit | 4.73% | 407 | 61 |
-| + LP risk-based pricing (after) | 3.48% | 602 | 137 |
-| LP pricing, agent call only | 2.42% | 327 | -138 |
-| After, best channel known up front | 3.65% | 643 | 177 |
+| Before: temperature rules, agent call, standard plan at list | 1.82% | 32 | -52 |
+| + ML score: leads in 3 x 3 grid order | 3.84% | 238 | -204 |
+| + channel bandit | 5.24% | 460 | 18 |
+| + LP risk-based pricing (after) | 4.35% | 647 | 99 |
+| LP pricing, agent call only | 3.27% | 400 | -147 |
+| After, best channel known up front | 4.44% | 665 | 118 |
 
-From before to after, the bought rate doubles and the margin per offer goes from 39 to
-602 THB. Pricing gives back part of the bandit's gain in bought rate: segments that lose
+From before to after, the bought rate goes from 1.82% to 4.35% and the margin per offer
+from 32 to 647 THB. Pricing gives back part of the bandit's gain in bought rate: segments that lose
 money get no offer, so the list reaches further down the grid (26% of the pipeline's
 offers are medium-tier cold leads), and prices go up more often than down. Each sale then
 earns much more: 15,178 THB of premium a year against 11,282 on the ML grid's list, at a
@@ -52,8 +53,8 @@ true loss ratio of 0.37 against 0.50.
 
 Net of the purchases these customers would have made anyway, the ML score alone loses
 more than the temperature rules: it finds people who were going to buy and calls each one
-at 100 THB. The cheaper channels and the LP's prices turn the campaign positive, at 137
-THB per offer. Knowing the best channel up front would add 40 THB more.
+at 100 THB. The cheaper channels and the LP's prices turn the campaign positive, at 99
+THB per offer. Knowing the best channel up front would add 18 THB more.
 
 ## Every lead called
 

@@ -18,17 +18,19 @@ Two topics, each with a solution on top, and a before-and-after comparison.
 | Solution | How do we reach them? | Thompson sampling per grid cell over agent call, SMS and app push | The channel for each lead |
 | 2. Claim risk | What will they cost? | Tweedie GLM per benefit | Pure premium and risk level (preferred / standard / substandard) |
 | Solution | What package and price per segment? | optbinning segments, a simulated price test, then an LP over 18 segments x 16 packages x 10 prices | Package and price per segment, or none |
-| Result | Did it help? | 36 simulated months, graded on true buying and claims | Bought rate and margin per offer, before and after |
+| Result | Did it help? | 36 simulated months, graded on the last 3 with true buying and claims | Bought rate and margin per offer, before and after |
 
 ## What came out
 
 - The buy model's out-of-time AUC is 0.76, and its top 10% holds 32% of next quarter's
   buyers. Calibrated, it predicts 1.37% against 1.24% bought; the bottom nine deciles
   land within 0.2 points. Hot and high-tier leads buy at 7.3%, 5.9 times the average.
-- The channel bandit lifts the bought rate on the ML grid's leads from 3.31% (agent
-  calls only) to 4.73%, close to the 4.95% of an oracle, and puts about 91% of offers on
-  the best channel from month 14. In this hand-set mock-up, always using app push does
-  as well (4.75%), since most leads are cold.
+- The channel bandit learns on the earlier contact lists and is graded on the last 3
+  months, on lists it never saw. There it lifts the bought rate on the ML grid's leads
+  from 3.84% (agent calls only) to 5.24%, close to the 5.30% of an oracle. Always using
+  app push, which reaches only the 88% of leads who use the app, gets 5.02%; the bandit
+  is ahead in all 20 runs, mostly by calling hot high-tier leads. Margin per offer is
+  level with app push (460 against 462 THB).
 - A Tweedie GLM per benefit ranks claims best of seven candidates (Gini 0.379, against
   0.372 for frequency x severity and 0.325 for LightGBM), and a profile likelihood
   recovers the simulated Tweedie powers (1.6 inpatient, 1.3 outpatient). The claims are
@@ -40,10 +42,10 @@ Two topics, each with a solution on top, and a before-and-after comparison.
   expected loss ratio runs from 27% to 110% across segments. The LP keeps every offered
   segment between 45% and 65%: in September 2025 the top bin pays 0.8, 1.1 and 1.5 times list by
   risk level, and 11 of 18 segments get an offer.
-- Before (temperature rules, agent calls, one plan at list): 1.74% bought, 39 THB margin
-  per offer. After (ML grid, channel bandit, LP pricing): 3.48% bought, 602 THB per offer.
-  Net of purchases these customers would have made anyway, before loses 53 THB per offer
-  and after gains 137.
+- Before (temperature rules, agent calls, one plan at list): 1.82% bought, 32 THB margin
+  per offer. After (ML grid, channel bandit, LP pricing): 4.35% bought, 647 THB per offer.
+  Net of purchases these customers would have made anyway, before loses 52 THB per offer
+  and after gains 99.
 
 ## Quickstart
 

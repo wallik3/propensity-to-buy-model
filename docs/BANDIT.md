@@ -25,10 +25,14 @@ themselves. The answer key then decides who buys:
 
     P(buy within 3 months) = appeal x sigmoid(logit(p3) + channel effect - price term)
 
+An app push only reaches customers who use the app (`digital_active`, 88% of the ML
+grid's leads). To anyone else it sells nothing and still costs the push.
+
 p3 is the customer's true chance of buying in the next 3 months without an offer, appeal
 how much they want the offered package compared with their favourite, and the price
 term the customer's own price sensitivity in the simulator times log(price multiple).
-The bank never sees any of these. Policies see only the cell and, later, bought or not.
+The bank never sees any of these. Policies see only the cell and, later, bought or not:
+they are not told who uses the app.
 
 ## Policies
 
@@ -40,9 +44,12 @@ The bank never sees any of these. Policies see only the cell and, later, bought 
 | Always SMS, always app push | For comparison |
 | Oracle | The true best channel per cell; an upper bound |
 
-36 months of 1,500 offers a month (the contact lists of the ML grid, cycled), results
-known 3 months after each offer, averaged over 20 runs. All policies face the same
-customers. Thompson sampling optimises the bought rate; the margin per offer is the true
+36 campaign months of 1,500 offers a month from the ML grid's monthly contact lists
+(Dec 2024 to Sep 2025). The first 33 months replay the first 7 lists in a loop, so the
+policies learn on them. The last 3 months use the last 3 lists (Jul to Sep 2025), which
+no policy has seen, and the policies are graded there. Results arrive 3 months after
+each offer, so nothing from the test months reaches a policy before the test ends.
+Averaged over 20 runs. All policies face the same customers. Thompson sampling optimises the bought rate; the margin per offer is the true
 margin over 3 policy years (premium after 25% expenses minus true expected claims) minus
 the contact cost.
 
@@ -52,30 +59,42 @@ Bought rate by cell and channel, %:
 
 | Cell | Leads | Agent call | SMS | App push |
 |---|---|---|---|---|
-| high-hot | 852 | 9.73 | 6.69 | 7.23 |
-| high-warm | 1,384 | 4.49 | 4.90 | 5.34 |
-| high-cold | 11,790 | 2.82 | 3.38 | 4.82 |
-| medium-hot | 452 | 2.42 | 1.54 | 1.28 |
-| medium-warm | 522 | 2.53 | 2.77 | 2.31 |
+| high-hot | 852 | 9.73 | 6.69 | 6.41 |
+| high-warm | 1,384 | 4.49 | 4.90 | 4.74 |
+| high-cold | 11,790 | 2.82 | 3.38 | 4.29 |
+| medium-hot | 452 | 2.42 | 1.54 | 0.98 |
+| medium-warm | 522 | 2.53 | 2.77 | 1.98 |
+
+The last 3 months, on the held-out lists:
 
 | Policy | Bought rate | Margin per offer (THB) | Offers on the best channel |
 |---|---|---|---|
-| Oracle | 4.95% | 429 | 100% |
-| Always app push | 4.75% | 425 | 88% |
-| Thompson sampling | 4.73% | 407 | 83% |
-| A/B test | 3.88% | 305 | 33% |
-| Always SMS | 3.59% | 310 | 3% |
-| Always agent call | 3.31% | 182 | 9% |
+| Oracle | 5.30% | 467 | 100% |
+| Thompson sampling | 5.24% | 460 | 91% |
+| Always app push | 5.02% | 462 | 81% |
+| A/B test | 4.36% | 361 | 33% |
+| Always SMS | 4.20% | 382 | 10% |
+| Always agent call | 3.84% | 238 | 9% |
 
-Thompson sampling puts 33% of offers on the best channel in the first month, 59% by
-month 4 and about 91% from month 14. In the last 6 months it calls 89% of high-hot leads
-and sends all high-cold leads an app push.
+Most leads on the list are high-tier and cold, where app push sells best, so always using
+app push is the rule to beat. Thompson sampling is 0.22 points ahead of it (standard error
+0.006), in all 20 runs. Most of that, 0.18 points, comes from calling hot high-tier
+leads: in the test months it calls 83% of them and sends 95% of high-cold leads an app
+push. Its margin per offer is level with app push (460 against 462 THB, ahead in 6 of
+20 runs), since app push is the cheapest channel.
 
-Most leads on the list are high-tier and cold, and in this mock-up app push suits them,
-so always using app push does as well as the bandit. The bandit found that by itself, and
-it still calls hot leads in the high tier, where a call sells best. With real channel
-effects, which nobody knows up front, the bandit is the safe choice: it learns whichever
-channel wins in each cell, at the cost of the early months.
+Learning costs the early months. Thompson sampling puts 33% of offers on the best channel
+in the first month, 48% by month 4, 82% by month 12 and 91% in the test months. It trails
+always app push for the first 8 months (by 0.57 points in month 1) and leads from month
+9. Over all 36 months, learning included, it sells 4.13% against 4.05% for app push, at
+a lower margin per offer (342 against 355 THB).
+
+On the pipeline's own lists (LP packages and prices), the bandit sells 4.35% against
+4.25% for app push in the test months, at 647 against 638 THB per offer.
+
+With real channel effects, which nobody knows up front, always using one channel is a
+guess. The bandit learns whichever channel wins in each cell, at the cost of the early
+months.
 
 # Extra: the LP's package against its runner-up
 
