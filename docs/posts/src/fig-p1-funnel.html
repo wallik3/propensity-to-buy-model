@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Customer Funnel</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#f4f6f8;font-family:"IBM Plex Sans",sans-serif;color:#17202b}
+.card{margin:24px;background:#fff;border:1px solid #e1e6eb;border-radius:14px;padding:28px 30px;display:inline-block}
+h1{font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.01em} .lede{margin:0 0 18px;color:#5a6573;font-size:15.5px;max-width:900px}
+.row{display:flex;gap:40px;align-items:flex-start} h3{margin:0 0 6px;font-size:15.5px;font-weight:600}
+.sub{margin:0 0 8px;color:#5a6573;font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:13.5px;color:#3b4652}
+.k{display:inline-flex;align-items:center;gap:7px} .k i{width:14px;height:12px;border-radius:3px;display:inline-block}
+.foot{margin:14px 0 0;color:#5a6573;font-size:13px;max-width:900px}
+svg text{font-family:"IBM Plex Sans",sans-serif} .ax{font-size:12px;fill:#5a6573} .lab{font-size:13px;fill:#17202b}
+.labb{font-size:13px;fill:#17202b;font-weight:600} .big{font-size:15px;fill:#17202b;font-weight:600} .wh{fill:#fff;font-weight:600;font-size:13px}
+.flow{display:flex;align-items:stretch;gap:0} .topic{width:300px;border:1px solid #e1e6eb;border-radius:12px;padding:18px 18px 16px;background:#fff}
+.topic .n{font-size:13px;font-weight:600;color:#257de0;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.topic h2{font-size:19px;margin:0 0 4px;font-weight:600} .topic .m{font-size:13.5px;color:#5a6573;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px} .chip{font-size:12.5px;padding:3px 9px;border-radius:999px;font-weight:500}
+.topic .q{font-size:14px;margin:10px 0 0;padding-top:10px;border-top:1px solid #e1e6eb}
+.arrow{display:flex;align-items:center;padding:0 6px}.notes{width:300px;border-left:1px solid #e1e6eb;padding-left:26px}.notes h3{margin:0 0 4px} .notes p{margin:0 0 16px;font-size:13.5px;color:#17202b;line-height:1.45}</style></head><body><div class="card" id="fig"><h1>From all customers to claimants, over 24 simulated months</h1><p class="lede">Jan 2024 to Dec 2025. Each step is part of the one above. The right-hand column is the hidden health trait, which only the simulator knows (1.00 is the average customer). It rises at every step.</p><div class="row"><svg width="744" height="336"><text x="740.0" y="14.0" class="labb" text-anchor="end" >average hidden</text><text x="740.0" y="29.0" class="labb" text-anchor="end" >health risk</text><text x="0.0" y="44.0" class="big" text-anchor="start" >All customers</text><text x="0.0" y="62.0" class="ax" text-anchor="start" >the simulated bank</text><rect x="0" y="71" width="470.0" height="22" rx="4" fill="#257de0"/><text x="480.0" y="87" class="labb">20,000</text><text x="740.0" y="87.0" class="big" text-anchor="end" >1.00</text><text x="0.0" y="120.0" class="big" text-anchor="start" >Held a policy at some point</text><text x="0.0" y="138.0" class="ax" text-anchor="start" >5,273 from before 2024, 1,439 bought during the 24 months, 36 both</text><rect x="0" y="147" width="156.9" height="22" rx="4" fill="#257de0"/><text x="166.9" y="163" class="labb">6,676<tspan class="ax" dx="8" font-weight="400">33% of all customers</tspan></text><text x="740.0" y="163.0" class="big" text-anchor="end" >1.15</text><line x1="0" x2="740" y1="102" y2="102" stroke="#e1e6eb"/><text x="0.0" y="196.0" class="big" text-anchor="start" >Claimed at least once</text><text x="0.0" y="214.0" class="ax" text-anchor="start" >inpatient or outpatient</text><rect x="0" y="223" width="76.3" height="22" rx="4" fill="#257de0"/><text x="86.3" y="239" class="labb">3,248<tspan class="ax" dx="8" font-weight="400">49% of policyholders, 16% of all</tspan></text><text x="740.0" y="239.0" class="big" text-anchor="end" >1.37</text><line x1="0" x2="740" y1="178" y2="178" stroke="#e1e6eb"/><text x="0.0" y="272.0" class="big" text-anchor="start" >Claimed inpatient at least once</text><text x="0.0" y="290.0" class="ax" text-anchor="start" >a hospital stay; every policy covers it</text><rect x="0" y="299" width="31.9" height="22" rx="4" fill="#257de0"/><text x="41.9" y="315" class="labb">1,359<tspan class="ax" dx="8" font-weight="400">42% of claimants, 7% of all</tspan></text><text x="740.0" y="315.0" class="big" text-anchor="end" >1.53</text><line x1="0" x2="740" y1="254" y2="254" stroke="#e1e6eb"/></svg><div class="notes">
+<h3>More than one policy</h3>
+<p>45 customers (44 with two policies, 1 with three). None held two at once:
+each policy lapsed, and the next one started 3 to 16 months later (median 6.5).
+36 of them had a policy from before 2024; 28 of the 45 claimed.</p>
+<h3>Cover with another insurer</h3>
+<p>2,126 customers (10.6%): 282 of the policyholders here
+(4.2%) and 1,844 of the others (13.8%).</p>
+<h3>Outpatient</h3>
+<p>Needs the rider. 2,494 of the 2,618 customers who had it (95%) claimed outpatient at least once.</p>
+</div></div><p class="foot">Policyholders average 1.15 on the hidden trait and customers without a policy 0.92, so a claims model trained on policyholders runs high for prospects. Policyholders who never claimed average 0.94.</p></div></body></html>
