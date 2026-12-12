@@ -18,6 +18,8 @@ By the end, you'll see how we took the bought rate from 1.82% to 4.35% and the m
 
 This comes from my own experience plus a lot that the data community has shared. All data here is simulated.
 
+The code is on GitHub at [github.com/wallik3/propensity-to-buy-model](https://github.com/wallik3/propensity-to-buy-model/tree/claude/propensity-buy-model-reverse-eng-ir4zkg), and each section below links to its part.
+
 ## Data
 
 Suppose we work for a bancassurance business, a bank that sells insurance as an agent (ธนาคารที่เป็นตัวแทนขายประกัน). We sell only health insurance on quarterly contracts that renew. The simulated bank has 20,000 customers over 24 months, January 2024 to December 2025:
@@ -38,6 +40,8 @@ The performance period is 3 months, one contract term. A lead counts as bought i
 
 *Figure: which months each part of the article uses.*
 
+Code: [data/generator.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/data/generator.py) simulates the bank, and [features/panel.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/features/panel.py) builds one row per customer and month.
+
 ## Solution
 
 We built one solution for each KPI:
@@ -49,7 +53,9 @@ We built one solution for each KPI:
 
 *Figure: the two KPIs, the model and solution behind each, and the result.*
 
-Together, they sell to more customers who buy, and price the risky ones to cover their claims.
+Together, they reach more customers who buy, and price the risky ones to cover their claims.
+
+Code: [pipeline/run.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/run.py) runs each month's flow, from the scores to the contact list.
 
 ## 1. Bought rate
 
@@ -71,6 +77,8 @@ Each month, every customer without a policy gets a temperature from the rules an
 - Temperature adds on top. In the high tier, hot leads bought at 10.4% and cold ones at 3.4%. Part of that gap is the call itself, which this simulation makes stronger for hot leads.
 - The rules put 60% of the calls on low-tier leads. So the new contact list goes tier first, then temperature.
 
+Code: [scoring/tiers.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/tiers.py) sets the ML tier, and [pipeline/run.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/run.py) orders the contact list by tier, then temperature.
+
 ### Rule-based temperature scorecard
 
 We set the rules from how buying changes in the months after a life event shows up in transactions. Every event lifts buying most in the month it shows up, then fades, so each one keeps a lead hot or warm for a while:
@@ -84,6 +92,8 @@ On the same called leads, hot ones bought at 5.2%, warm ones at 2.1% and cold on
 ![Bought rate of called leads by temperature and the event behind it](img/fig-a1-temperature.png)
 
 *Figure: bought rate of called leads by temperature and the event behind it, July to September 2025.*
+
+Code: [features/triggers.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/features/triggers.py) finds the life events in transactions, and [features/temperature.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/features/temperature.py) turns them into hot, warm or cold.
 
 ### Propensity ML scorecard
 
@@ -131,6 +141,8 @@ Each cell learns at its own pace. The cold high-tier cell gets about 1,170 offer
 
 *Figure: what the bandit learns in each cell. Left, the share of offers by channel each month; right, its estimate of each channel's bought rate going into the test months.*
 
+Code: [bandit/channel.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/bandit/channel.py) has the bandit and the 36-month simulation.
+
 ## 2. Margin per offer
 
 Two modules: a claim model estimates each customer's risk, then LP picks the package and price for each segment.
@@ -151,13 +163,15 @@ Claims need a policy, so we test the claim model on policyholders over 10 out-of
 
 *Figure: Gini by model, the Tweedie power the data pick, and actual claims by risk level.*
 
+Code: [scoring/claims.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/claims.py) fits the Tweedie GLMs and the six other models, and [scoring/tiers.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/tiers.py) sets the risk levels.
+
 ### Package and price for each segment
 
 A hot, high lead who is also substandard is still someone to sell to, at a higher price. Three steps set that price:
 
 1. Segments. Income and age separate buyers best (information value 0.71 and 0.59). Optimal 2D bins on the two give six behaviour bins, which make 18 segments with the 3 risk levels.
 2. Price test. The bank never changed its prices, so we run a simulated test from September to November 2024, before the LP starts: 15,000 SMS offers of the standard plan at random prices from 0.5 to 1.5 times list. Take-up falls about 1.4% for each 1% higher price.
-3. LP. Each month, for every segment, the LP picks one of 16 packages at one of 10 prices, or no offer, for the most expected margin. Each segment's expected loss ratio must stay between 45% and 65%, the premium at most 5% of income, and the whole book's loss ratio under 60%.
+3. LP. Each month, for every segment, the LP picks one of 16 packages at one of 10 prices, or no offer, for the most expected margin. Expected margin adds up, over the segment's leads, the chance each one buys at that price times what a sale earns over 3 years (premium after 25% expenses, minus expected claims), minus the cost of contact. Each segment's expected loss ratio must stay between 45% and 65%, the premium at most 5% of income, and the whole book's loss ratio under 60%.
 
 Price follows risk. In September 2025, customers earning 33k THB a month or more and under 46 (bin B1) pay 0.8 times list if preferred, 1.1 if standard and 1.5 if substandard. 11 of the 18 segments get an offer. The other 7 either can't afford a package priced for their risk or lose money on every package.
 
@@ -170,6 +184,8 @@ In every segment and month with an offer, the LP took the highest price its cons
 ![Why bin B1 pays 0.8, 1.1 and 1.5 times list](img/fig-a1-objective.png)
 
 *Figure: the LP's objective for bin B1 by price, September 2025.*
+
+Code: [segment/segments.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/segment/segments.py) builds the segments, [pipeline/pricing.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/pricing.py) runs the price test, and [packages/optimize.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/packages/optimize.py) is the LP, with its costs and limits in [packages/assumptions.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/packages/assumptions.py).
 
 ## Before vs after
 
@@ -185,6 +201,8 @@ From before to after, the bought rate more than doubles and the margin per offer
 ![Before and after](img/fig-a1-result.png)
 
 *Figure: bought rate and margin per offer, before, after each step, and after.*
+
+Code: [pipeline/evaluate.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/evaluate.py) grades each step, and `python -m ptb.pipeline` runs it all. [make_figs_a1.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/docs/posts/src/make_figs_a1.py) draws the figures.
 
 ## Glossary
 
