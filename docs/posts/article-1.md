@@ -11,7 +11,7 @@ Say we can make 1,500 offers a month, and about 14,000 customers have no policy 
 
 In this article, I'll show how we pick them, measured by two KPIs:
 
-1. Bought rate: the share of offers that turn into a policy within 3 months.
+1. Bought rate: % of offers that turn into a policy within 3 months.
 2. Margin per offer: what an offer earns after claims and the cost of contact. A customer who over-claims costs more in claims (ค่าสินไหมทดแทน) than they pay in premium (เบี้ยประกัน).
 
 By the end, you'll see how we took the bought rate from 1.82% to 4.35% and the margin per offer from 32 to 647 THB.
@@ -101,7 +101,7 @@ For those who are interested, the code is on GitHub: [github.com/wallik3/propens
 
 Our goal is to pick the right channel for each segment: an agent call (about 100 THB), an SMS (5 THB) or an app push (1 THB). We can't just take the best channel from history. The bank has no record of which channel reached a buyer, and a channel that was never tried would be missed. A multi-armed bandit keeps trying every channel while it moves offers to the one that sells best, so it learns each channel's bought rate in each segment as sales come in.
 
-We pick per segment (the 9 cells of the grid) instead of per person, because a customer buys a policy at most once. An e-commerce platform has many purchases per person to learn from; we don't.
+We pick per segment (the 9 cells of the grid) instead of per person, because a customer buys a policy at most once. Unlike an e-commerce platform has many purchases per person to learn from; we don't.
 
 Each month, the bandit picks a channel for each of 1,500 offers from the grid, and sees who bought 3 months later. For each cell, Thompson sampling keeps a guess of each channel's bought rate, draws from those guesses, and sends each offer through the channel with the highest draw.
 
@@ -120,6 +120,12 @@ The first months are close to random, and the bandit gets better as results come
 ![Channel bandit results](img/fig-a1-channels.png)
 
 *Figure: bought rate by cell and channel and by policy, both in the last 3 months, and the bandit against always app push month by month.*
+
+Each cell learns at its own pace. The cold high-tier cell gets about 1,170 offers a month, and by month 12 the bandit sends 90% of them by app push. In the hot high-tier cell it settles on calls, 97% in the test months. Where the channels sell about the same, as for warm high-tier leads (4.3% to 4.7%), it keeps splitting the offers, which costs little. Small cells learn slowly: hot medium-tier leads get about 45 offers a month, and in 4 of the 20 runs the bandit still sends most of them by SMS in the test months, though a call sells best there.
+
+![What the bandit learns in each cell](img/fig-a1-bandit-learn.png)
+
+*Figure: what the bandit learns in each cell. Left, the share of offers by channel each month; right, its estimate of each channel's bought rate going into the test months.*
 
 ## 2. Margin per offer
 

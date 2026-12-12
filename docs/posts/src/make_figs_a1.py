@@ -177,6 +177,24 @@ old_sub = '<p class="sub">expected, answer key, all contact lists; outlined: bes
 assert s.count(old_sub) == 1
 s = s[:b0] + ''.join(sv) + s[b1:]
 s = s.replace(old_sub, '<p class="sub">expected, answer key, the 3 test months (July to September 2025); outlined: best channel in the cell</p>')
+# policy bars in reading order: the bandit right below always app push, the oracle last
+pol = [('always agent call (before)', 0.038396, 238.44, 'base'), ('always SMS', 0.042023, 381.80, 'base'),
+       ('A/B test, equal split', 0.043564, 361.44, 'base'), ('always app push', 0.050200, 462.01, 'base'),
+       ('bandit (Thompson sampling)', 0.052396, 460.40, 'bandit'), ('oracle: knows the best channel', 0.053011, 466.86, 'oracle')]
+W2, rh2, L2 = 520, 34, 210
+bv = [f'<svg width="{W2}" height="{24 + rh2 * len(pol)}">', tx(L2, 12, 'bought rate', 'ax'), tx(W2 - 4, 12, 'margin per offer', 'ax', 'end')]
+for i, (name, v, mg, kind) in enumerate(pol):
+    yy = 22 + i * rh2
+    w = v / 0.055 * (W2 - L2 - 150)
+    col = {'bandit': '#f47230', 'oracle': '#134a8f', 'base': BLUES[3]}[kind]
+    bv.append(tx(L2 - 10, yy + 16, name, 'labb' if kind == 'bandit' else 'lab', 'end'))
+    bv.append(f'<rect x="{L2}" y="{yy+5}" width="{w:.1f}" height="16" rx="3" fill="{col}"/>')
+    bv.append(tx(L2 + w + 8, yy + 18, f'{v:.2%}', 'labb'))
+    bv.append(tx(W2 - 4, yy + 18, f'{mg:,.0f} THB', 'ax', 'end'))
+bv.append('</svg>')
+a = s.index('<h3>Bought rate and margin per offer, by policy</h3>')
+b0 = s.index('<svg', a); b1 = s.index('</svg>', b0) + len('</svg>')
+s = s[:b0] + ''.join(bv) + s[b1:]
 s = s.replace('<title>Channel Bandit</title>', '<title>Channel bandit</title>')
 old_foot = 'where a call sells 9.7% against 6.4% for an app push'
 assert s.count(old_foot) == 1
@@ -206,3 +224,85 @@ body = ('<body><div class="card" id="fig"><h1>The bandit learns each channel\'s 
         + flow + back + '<h3 style="margin-top:18px">36 simulated months, run 20 times</h3>' + tl +
         '<p class="foot">Simulated data. The channel effects are a mock-up set by hand; the bandit is not told them.</p></div></body></html>')
 open(f'{D}/fig-a1-bandit-loop.html', 'w', encoding='utf-8').write(head.replace('{T}', 'Bandit loop') + body)
+
+# ---- what the bandit learns per cell: channel share by month (20 runs), and its beliefs (one run)
+import csv, math
+from scipy.stats import beta as beta_dist
+# from python -m ptb.pipeline (channel_allocation.csv, channel_beliefs.csv); the bandit step runs on the ML grid list
+rows_a = [r for r in csv.DictReader(open(f'{D}/data/channel_allocation.csv')) if r['strategy'] == 'ML grid']
+rows_b = [r for r in csv.DictReader(open(f'{D}/data/channel_beliefs.csv')) if r['strategy'] == 'ML grid' and r['seed'] == '0']
+CELLS5 = ['high-hot', 'high-warm', 'high-cold', 'medium-hot', 'medium-warm']
+CH = ['agent call', 'SMS', 'app push']
+share = {(r['cell'], r['channel'], int(r['batch'])): float(r['share']) for r in rows_a}
+belief = {(r['cell'], r['channel']): (float(r['a']), float(r['b']), float(r['offers'])) for r in rows_b}
+# true bought rate (%) on the contact lists it learned from, Dec 2024 to Jun 2025 (answer key)
+truth = {('high-hot', 'agent call'): 9.450, ('high-hot', 'SMS'): 6.501, ('high-hot', 'app push'): 6.093,
+         ('high-warm', 'agent call'): 4.265, ('high-warm', 'SMS'): 4.653, ('high-warm', 'app push'): 4.528,
+         ('high-cold', 'agent call'): 2.573, ('high-cold', 'SMS'): 3.091, ('high-cold', 'app push'): 3.919,
+         ('medium-hot', 'agent call'): 2.424, ('medium-hot', 'SMS'): 1.538, ('medium-hot', 'app push'): 0.974,
+         ('medium-warm', 'agent call'): 2.530, ('medium-warm', 'SMS'): 2.770, ('medium-warm', 'app push'): 1.993}
+NB, NT = 36, 3
+def ramp(f):
+    """0..1 on the blue ramp, interpolated."""
+    f = min(max(f, 0), 1) * (len(BLUES) - 1); i = min(int(f), len(BLUES) - 2); t = f - i
+    c0, c1 = BLUES[i], BLUES[i + 1]
+    rgb = [round(int(c0[k:k+2], 16) * (1 - t) + int(c1[k:k+2], 16) * t) for k in (1, 3, 5)]
+    return '#%02x%02x%02x' % tuple(rgb)
+cw, rh, gapc, gapg = 14, 20, 8, 12
+LX, HX = 190, 0
+HX = LX
+def colx(b): return HX + b * cw + (gapc if b >= NB - NT else 0)
+heat_w = colx(NB - 1) + cw
+PX = heat_w + 70; PW = 300; XMAX = 12.0
+W = PX + PW + 70
+def rowy(g, k): return 46 + g * (3 * rh + gapg) + k * rh
+H = rowy(len(CELLS5) - 1, 2) + rh + 40
+sv = [f'<svg width="{W}" height="{H}">']
+sv.append(tx(HX, 14, 'share of the cell\'s offers by channel, each month (average of 20 runs)', 'labb'))
+sv.append(tx(PX, 14, 'its estimate of each channel\'s bought rate (one run)', 'labb'))
+sv.append(tx((colx(NB - NT) + heat_w) / 2, 36, 'test', 'ax', 'middle'))
+for g, cell in enumerate(CELLS5):
+    best = max(CH, key=lambda c: truth[(cell, c)])
+    y0 = rowy(g, 0)
+    sv.append(tx(0, y0 + 1.5 * rh + 5, cell.replace('-', ' · '), 'big'))
+    for k, ch in enumerate(CH):
+        y = rowy(g, k)
+        sv.append(tx(LX - 16, y + rh / 2 + 4, ch, 'labb' if ch == best else 'lab', 'end'))
+        if ch == best:
+            sv.append(f'<circle cx="{LX - 7}" cy="{y + rh / 2:.1f}" r="3.5" fill="#f47230"/>')
+        for b in range(NB):
+            v = share.get((cell, ch, b), 0.0)
+            sv.append(f'<rect x="{colx(b)}" y="{y + 1}" width="{cw - 1}" height="{rh - 2}" fill="{ramp(v)}"/>')
+        test = sum(share.get((cell, ch, b), 0.0) for b in range(NB - NT, NB)) / NT
+        sv.append(tx(heat_w + 8, y + rh / 2 + 4, f'{test:.0%}', 'labb' if ch == best else 'ax'))
+        # belief strip: beta density, scaled to its own peak
+        a, bb, n = belief[(cell, ch)]
+        xs = [XMAX * (i + 0.5) / 150 / 100 for i in range(150)]
+        d = [beta_dist.pdf(x, a, bb) for x in xs]
+        mx = max(d) or 1
+        for i, dv in enumerate(d):
+            if dv / mx > 0.02:
+                sv.append(f'<rect x="{PX + i * PW / 150:.1f}" y="{y + 1}" width="{PW / 150 + 0.3:.2f}" height="{rh - 2}" fill="{ramp(dv / mx)}"/>')
+        sv.append(f'<rect x="{PX}" y="{y + 1}" width="{PW}" height="{rh - 2}" fill="none" stroke="#e1e6eb"/>')
+        tvx = PX + truth[(cell, ch)] / XMAX * PW
+        sv.append(f'<line x1="{tvx:.1f}" x2="{tvx:.1f}" y1="{y}" y2="{y + rh}" stroke="#17202b" stroke-width="2"/>')
+        sv.append(tx(PX + PW + 8, y + rh / 2 + 4, f'{a / (a + bb):.1%}', 'labb' if ch == best else 'ax'))
+yb = H - 14
+for b in (0, 8, 17, 26, 32, 35):
+    sv.append(tx(colx(b) + cw / 2, yb, str(b + 1), 'ax', 'middle'))
+for v in (0, 4, 8, 12):
+    sv.append(tx(PX + v / XMAX * PW, yb, f'{v}%', 'ax', 'middle'))
+sv.append(tx(heat_w + 8, 36, 'avg', 'ax'))
+sv.append(tx(PX + PW + 8, 36, 'mean', 'ax'))
+sv.append('</svg>')
+grad = ''.join(f'<i style="background:{ramp(f / 10)};width:9px;height:12px;display:inline-block"></i>' for f in range(11))
+key = (f'<div class="legend"><span class="k">share of offers, or likelihood: 0 {grad} high</span>'
+       '<span class="k"><svg width="10" height="14"><line x1="5" x2="5" y1="0" y2="14" stroke="#17202b" stroke-width="2"/></svg>true bought rate on the lists it learned from</span>'
+       '<span class="k"><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#f47230"/></svg>best channel in the cell</span></div>')
+body = ('<body><div class="card" id="fig"><h1>What the bandit learns in each cell</h1>'
+        '<p class="lede">Thompson sampling on leads from the ML grid, 1,500 offers a month. Left: how each cell\'s offers split across channels, month by month; '
+        'the first months are split evenly because no results have come back yet. Right: the beta distribution it holds for each channel\'s bought rate '
+        'going into the test months (month 34, results up to month 31), in one run. A narrow dark band means it is sure; a wide pale one means it has seen few offers.</p>'
+        f'{key}{"".join(sv)}'
+        '<p class="foot">Simulated data. Columns are campaign months 1 to 36. "avg": share in the test months, 34 to 36. "mean": the mean of its beta distribution.</p></div></body></html>')
+open(f'{D}/fig-a1-bandit-learn.html', 'w', encoding='utf-8').write(head.replace('{T}', 'Bandit learning') + body)

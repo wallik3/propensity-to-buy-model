@@ -14,7 +14,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from ptb.bandit import CHANNEL_LIFT, channel_choices, channel_learning_curve, channel_monthly, channel_table
+from ptb.bandit import (
+    CHANNEL_LIFT, channel_allocation, channel_beliefs, channel_choices, channel_learning_curve, channel_monthly,
+    channel_table,
+)
 from ptb.data import SyntheticBank, generate
 from ptb.features import build_features_from_bank
 from ptb.pipeline import (
@@ -91,6 +94,11 @@ def main() -> None:
         monthly.to_csv(out / "channel_monthly.csv", index=False)
         curve = channel_learning_curve(h)
         curve.to_csv(out / "channel_learning_curve.csv", index=False)
+        first_test = int(h[h.test].batch.min())
+        for name, fn in (("channel_allocation", channel_allocation),
+                         ("channel_beliefs", lambda x: channel_beliefs(x, first_test))):
+            pd.concat([fn(hist).assign(strategy=k) for k, hist in history.items()], ignore_index=True).to_csv(
+                out / f"{name}.csv", index=False)
         th = curve[curve.policy == "Thompson sampling"].groupby("batch").share_at_best.mean()
         print("Thompson, share of offers on the best channel by month:",
               {m: round(th.iloc[m], 2) for m in (0, 5, 11, 23, 35)})

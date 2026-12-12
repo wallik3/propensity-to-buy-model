@@ -1,0 +1,2161 @@
+batch,cell,channel,share,strategy
+0,high-hot,agent call,0.33333333333333337,rules only
+0,high-hot,SMS,0.33548387096774196,rules only
+0,high-hot,app push,0.3311827956989247,rules only
+0,high-warm,agent call,0.3278378378378378,rules only
+0,high-warm,SMS,0.3364864864864865,rules only
+0,high-warm,app push,0.3356756756756757,rules only
+0,high-cold,agent call,0.3175675675675676,rules only
+0,high-cold,SMS,0.34054054054054056,rules only
+0,high-cold,app push,0.34189189189189195,rules only
+0,medium-hot,agent call,0.307843137254902,rules only
+0,medium-hot,SMS,0.33529411764705885,rules only
+0,medium-hot,app push,0.35686274509803917,rules only
+0,medium-warm,agent call,0.3346938775510204,rules only
+0,medium-warm,SMS,0.3377551020408163,rules only
+0,medium-warm,app push,0.32755102040816325,rules only
+0,medium-cold,agent call,0.3535211267605634,rules only
+0,medium-cold,SMS,0.3197183098591549,rules only
+0,medium-cold,app push,0.3267605633802817,rules only
+0,low-hot,agent call,0.3368852459016393,rules only
+0,low-hot,SMS,0.35327868852459016,rules only
+0,low-hot,app push,0.3098360655737705,rules only
+0,low-warm,agent call,0.33635496183206104,rules only
+0,low-warm,SMS,0.3345419847328244,rules only
+0,low-warm,app push,0.3291030534351145,rules only
+0,low-cold,agent call,0.33304721030042916,rules only
+0,low-cold,SMS,0.33583690987124465,rules only
+0,low-cold,app push,0.3311158798283262,rules only
+1,high-hot,agent call,0.32529411764705884,rules only
+1,high-hot,SMS,0.36176470588235293,rules only
+1,high-hot,app push,0.3129411764705882,rules only
+1,high-warm,agent call,0.3406542056074766,rules only
+1,high-warm,SMS,0.33107476635514016,rules only
+1,high-warm,app push,0.3282710280373832,rules only
+1,high-cold,agent call,0.2930555555555555,rules only
+1,high-cold,SMS,0.35555555555555557,rules only
+1,high-cold,app push,0.35138888888888886,rules only
+1,medium-hot,agent call,0.31,rules only
+1,medium-hot,SMS,0.3422222222222222,rules only
+1,medium-hot,app push,0.3477777777777778,rules only
+1,medium-warm,agent call,0.33639705882352944,rules only
+1,medium-warm,SMS,0.3408088235294118,rules only
+1,medium-warm,app push,0.32279411764705884,rules only
+1,medium-cold,agent call,0.35,rules only
+1,medium-cold,SMS,0.33260869565217394,rules only
+1,medium-cold,app push,0.3173913043478261,rules only
+1,low-hot,agent call,0.34508196721311474,rules only
+1,low-hot,SMS,0.3459016393442623,rules only
+1,low-hot,app push,0.30901639344262294,rules only
+1,low-warm,agent call,0.34319654427645785,rules only
+1,low-warm,SMS,0.3285097192224622,rules only
+1,low-warm,app push,0.32829373650107996,rules only
+1,low-cold,agent call,0.326078431372549,rules only
+1,low-cold,SMS,0.34058823529411764,rules only
+1,low-cold,app push,0.33333333333333337,rules only
+2,high-hot,agent call,0.33529411764705885,rules only
+2,high-hot,SMS,0.31588235294117645,rules only
+2,high-hot,app push,0.3488235294117647,rules only
+2,high-warm,agent call,0.32971887550200807,rules only
+2,high-warm,SMS,0.33875502008032127,rules only
+2,high-warm,app push,0.33152610441767066,rules only
+2,high-cold,agent call,0.35909090909090907,rules only
+2,high-cold,SMS,0.30454545454545456,rules only
+2,high-cold,app push,0.33636363636363636,rules only
+2,medium-hot,agent call,0.29891304347826086,rules only
+2,medium-hot,SMS,0.3804347826086957,rules only
+2,medium-hot,app push,0.32065217391304346,rules only
+2,medium-warm,agent call,0.3447674418604651,rules only
+2,medium-warm,SMS,0.3257751937984496,rules only
+2,medium-warm,app push,0.3294573643410853,rules only
+2,medium-cold,agent call,0.34102564102564104,rules only
+2,medium-cold,SMS,0.3384615384615385,rules only
+2,medium-cold,app push,0.32051282051282054,rules only
+2,low-hot,agent call,0.35655737704918034,rules only
+2,low-hot,SMS,0.31557377049180324,rules only
+2,low-hot,app push,0.3278688524590164,rules only
+2,low-warm,agent call,0.328341384863124,rules only
+2,low-warm,SMS,0.33582930756843804,rules only
+2,low-warm,app push,0.335829307568438,rules only
+2,low-cold,agent call,0.33115384615384613,rules only
+2,low-cold,SMS,0.33653846153846156,rules only
+2,low-cold,app push,0.3323076923076923,rules only
+3,high-hot,agent call,0.6177777777777778,rules only
+3,high-hot,SMS,0.18555555555555553,rules only
+3,high-hot,app push,0.19666666666666666,rules only
+3,high-warm,agent call,0.32868852459016396,rules only
+3,high-warm,SMS,0.41270491803278686,rules only
+3,high-warm,app push,0.2586065573770492,rules only
+3,high-cold,agent call,0.3611842105263158,rules only
+3,high-cold,SMS,0.2644736842105263,rules only
+3,high-cold,app push,0.3743421052631579,rules only
+3,medium-hot,agent call,0.502,rules only
+3,medium-hot,SMS,0.209,rules only
+3,medium-hot,app push,0.28900000000000003,rules only
+3,medium-warm,agent call,0.32135416666666666,rules only
+3,medium-warm,SMS,0.4208333333333333,rules only
+3,medium-warm,app push,0.2578125,rules only
+3,medium-cold,agent call,0.24282051282051284,rules only
+3,medium-cold,SMS,0.39794871794871794,rules only
+3,medium-cold,app push,0.35923076923076924,rules only
+3,low-hot,agent call,0.3712962962962963,rules only
+3,low-hot,SMS,0.29166666666666663,rules only
+3,low-hot,app push,0.337037037037037,rules only
+3,low-warm,agent call,0.3449685534591195,rules only
+3,low-warm,SMS,0.41100628930817606,rules only
+3,low-warm,app push,0.2440251572327044,rules only
+3,low-cold,agent call,0.2751519756838906,rules only
+3,low-cold,SMS,0.39095744680851063,rules only
+3,low-cold,app push,0.33389057750759876,rules only
+4,high-hot,agent call,0.6289855072463768,rules only
+4,high-hot,SMS,0.23260869565217393,rules only
+4,high-hot,app push,0.1384057971014493,rules only
+4,high-warm,agent call,0.24695652173913044,rules only
+4,high-warm,SMS,0.5378260869565217,rules only
+4,high-warm,app push,0.2152173913043478,rules only
+4,high-cold,agent call,0.33300970873786406,rules only
+4,high-cold,SMS,0.32281553398058255,rules only
+4,high-cold,app push,0.3441747572815534,rules only
+4,medium-hot,agent call,0.5918604651162791,rules only
+4,medium-hot,SMS,0.20697674418604653,rules only
+4,medium-hot,app push,0.20116279069767443,rules only
+4,medium-warm,agent call,0.24944444444444444,rules only
+4,medium-warm,SMS,0.49333333333333335,rules only
+4,medium-warm,app push,0.25722222222222224,rules only
+4,medium-cold,agent call,0.25865921787709495,rules only
+4,medium-cold,SMS,0.41452513966480453,rules only
+4,medium-cold,app push,0.3268156424581005,rules only
+4,low-hot,agent call,0.4075471698113208,rules only
+4,low-hot,SMS,0.2518867924528302,rules only
+4,low-hot,app push,0.34056603773584904,rules only
+4,low-warm,agent call,0.3497524752475248,rules only
+4,low-warm,SMS,0.451980198019802,rules only
+4,low-warm,app push,0.19826732673267328,rules only
+4,low-cold,agent call,0.2776315789473684,rules only
+4,low-cold,SMS,0.4184210526315789,rules only
+4,low-cold,app push,0.30394736842105263,rules only
+5,high-hot,agent call,0.6987654320987654,rules only
+5,high-hot,SMS,0.16419753086419753,rules only
+5,high-hot,app push,0.137037037037037,rules only
+5,high-warm,agent call,0.2579166666666667,rules only
+5,high-warm,SMS,0.4716666666666667,rules only
+5,high-warm,app push,0.27041666666666664,rules only
+5,high-cold,agent call,0.3222222222222222,rules only
+5,high-cold,SMS,0.33015873015873015,rules only
+5,high-cold,app push,0.3476190476190476,rules only
+5,medium-hot,agent call,0.5953125,rules only
+5,medium-hot,SMS,0.2484375,rules only
+5,medium-hot,app push,0.15625,rules only
+5,medium-warm,agent call,0.2228476821192053,rules only
+5,medium-warm,SMS,0.5486754966887417,rules only
+5,medium-warm,app push,0.22847682119205298,rules only
+5,medium-cold,agent call,0.2670807453416149,rules only
+5,medium-cold,SMS,0.45807453416149063,rules only
+5,medium-cold,app push,0.2748447204968944,rules only
+5,low-hot,agent call,0.390983606557377,rules only
+5,low-hot,SMS,0.2827868852459016,rules only
+5,low-hot,app push,0.3262295081967213,rules only
+5,low-warm,agent call,0.3210610932475884,rules only
+5,low-warm,SMS,0.4797427652733119,rules only
+5,low-warm,app push,0.19919614147909967,rules only
+5,low-cold,agent call,0.2851923076923077,rules only
+5,low-cold,SMS,0.4411538461538462,rules only
+5,low-cold,app push,0.27365384615384614,rules only
+6,high-hot,agent call,0.6808988764044944,rules only
+6,high-hot,SMS,0.13370786516853933,rules only
+6,high-hot,app push,0.1853932584269663,rules only
+6,high-warm,agent call,0.2552941176470588,rules only
+6,high-warm,SMS,0.43352941176470583,rules only
+6,high-warm,app push,0.3111764705882353,rules only
+6,high-cold,agent call,0.2988636363636364,rules only
+6,high-cold,SMS,0.24659090909090908,rules only
+6,high-cold,app push,0.4545454545454545,rules only
+6,medium-hot,agent call,0.6202380952380953,rules only
+6,medium-hot,SMS,0.24404761904761907,rules only
+6,medium-hot,app push,0.1357142857142857,rules only
+6,medium-warm,agent call,0.2376237623762376,rules only
+6,medium-warm,SMS,0.5301980198019802,rules only
+6,medium-warm,app push,0.23217821782178216,rules only
+6,medium-cold,agent call,0.24720496894409938,rules only
+6,medium-cold,SMS,0.43757763975155284,rules only
+6,medium-cold,app push,0.31521739130434784,rules only
+6,low-hot,agent call,0.41206896551724137,rules only
+6,low-hot,SMS,0.27327586206896554,rules only
+6,low-hot,app push,0.3146551724137931,rules only
+6,low-warm,agent call,0.3319512195121951,rules only
+6,low-warm,SMS,0.4890243902439025,rules only
+6,low-warm,app push,0.17902439024390243,rules only
+6,low-cold,agent call,0.3133383010432191,rules only
+6,low-cold,SMS,0.42570789865871833,rules only
+6,low-cold,app push,0.2609538002980626,rules only
+7,high-hot,agent call,0.6510752688172043,rules only
+7,high-hot,SMS,0.15,rules only
+7,high-hot,app push,0.1989247311827957,rules only
+7,high-warm,agent call,0.29945945945945945,rules only
+7,high-warm,SMS,0.37864864864864867,rules only
+7,high-warm,app push,0.32189189189189193,rules only
+7,high-cold,agent call,0.30945945945945946,rules only
+7,high-cold,SMS,0.1581081081081081,rules only
+7,high-cold,app push,0.5324324324324324,rules only
+7,medium-hot,agent call,0.5980392156862745,rules only
+7,medium-hot,SMS,0.2686274509803922,rules only
+7,medium-hot,app push,0.13333333333333333,rules only
+7,medium-warm,agent call,0.20714285714285716,rules only
+7,medium-warm,SMS,0.5114285714285713,rules only
+7,medium-warm,app push,0.2814285714285714,rules only
+7,medium-cold,agent call,0.26830985915492955,rules only
+7,medium-cold,SMS,0.4542253521126761,rules only
+7,medium-cold,app push,0.27746478873239433,rules only
+7,low-hot,agent call,0.4065573770491803,rules only
+7,low-hot,SMS,0.3073770491803279,rules only
+7,low-hot,app push,0.2860655737704918,rules only
+7,low-warm,agent call,0.3449427480916031,rules only
+7,low-warm,SMS,0.4786259541984733,rules only
+7,low-warm,app push,0.17643129770992366,rules only
+7,low-cold,agent call,0.2716738197424893,rules only
+7,low-cold,SMS,0.4695278969957082,rules only
+7,low-cold,app push,0.2587982832618026,rules only
+8,high-hot,agent call,0.6911764705882353,rules only
+8,high-hot,SMS,0.13588235294117648,rules only
+8,high-hot,app push,0.17294117647058824,rules only
+8,high-warm,agent call,0.2710280373831776,rules only
+8,high-warm,SMS,0.36261682242990656,rules only
+8,high-warm,app push,0.3663551401869159,rules only
+8,high-cold,agent call,0.29583333333333334,rules only
+8,high-cold,SMS,0.15277777777777776,rules only
+8,high-cold,app push,0.5513888888888889,rules only
+8,medium-hot,agent call,0.5944444444444444,rules only
+8,medium-hot,SMS,0.29888888888888887,rules only
+8,medium-hot,app push,0.10666666666666666,rules only
+8,medium-warm,agent call,0.20863970588235295,rules only
+8,medium-warm,SMS,0.4727941176470588,rules only
+8,medium-warm,app push,0.3185661764705882,rules only
+8,medium-cold,agent call,0.24637681159420288,rules only
+8,medium-cold,SMS,0.49565217391304345,rules only
+8,medium-cold,app push,0.2579710144927536,rules only
+8,low-hot,agent call,0.4475409836065574,rules only
+8,low-hot,SMS,0.2827868852459016,rules only
+8,low-hot,app push,0.26967213114754096,rules only
+8,low-warm,agent call,0.31447084233261335,rules only
+8,low-warm,SMS,0.5091792656587473,rules only
+8,low-warm,app push,0.17634989200863932,rules only
+8,low-cold,agent call,0.30254901960784314,rules only
+8,low-cold,SMS,0.43843137254901965,rules only
+8,low-cold,app push,0.25901960784313727,rules only
+9,high-hot,agent call,0.77,rules only
+9,high-hot,SMS,0.11352941176470588,rules only
+9,high-hot,app push,0.11647058823529413,rules only
+9,high-warm,agent call,0.27269076305220885,rules only
+9,high-warm,SMS,0.36626506024096384,rules only
+9,high-warm,app push,0.3610441767068273,rules only
+9,high-cold,agent call,0.30454545454545456,rules only
+9,high-cold,SMS,0.10909090909090909,rules only
+9,high-cold,app push,0.5863636363636363,rules only
+9,medium-hot,agent call,0.5989130434782608,rules only
+9,medium-hot,SMS,0.2673913043478261,rules only
+9,medium-hot,app push,0.13369565217391305,rules only
+9,medium-warm,agent call,0.21279069767441858,rules only
+9,medium-warm,SMS,0.4242248062015504,rules only
+9,medium-warm,app push,0.362984496124031,rules only
+9,medium-cold,agent call,0.191025641025641,rules only
+9,medium-cold,SMS,0.4948717948717949,rules only
+9,medium-cold,app push,0.3141025641025641,rules only
+9,low-hot,agent call,0.47049180327868856,rules only
+9,low-hot,SMS,0.26967213114754096,rules only
+9,low-hot,app push,0.2598360655737705,rules only
+9,low-warm,agent call,0.3187600644122383,rules only
+9,low-warm,SMS,0.5010466988727859,rules only
+9,low-warm,app push,0.18019323671497584,rules only
+9,low-cold,agent call,0.2938461538461538,rules only
+9,low-cold,SMS,0.41076923076923083,rules only
+9,low-cold,app push,0.2953846153846154,rules only
+10,high-hot,agent call,0.783888888888889,rules only
+10,high-hot,SMS,0.10333333333333332,rules only
+10,high-hot,app push,0.11277777777777778,rules only
+10,high-warm,agent call,0.2721311475409836,rules only
+10,high-warm,SMS,0.3602459016393443,rules only
+10,high-warm,app push,0.3676229508196721,rules only
+10,high-cold,agent call,0.28157894736842104,rules only
+10,high-cold,SMS,0.12105263157894737,rules only
+10,high-cold,app push,0.5973684210526315,rules only
+10,medium-hot,agent call,0.651,rules only
+10,medium-hot,SMS,0.23200000000000004,rules only
+10,medium-hot,app push,0.11699999999999999,rules only
+10,medium-warm,agent call,0.20729166666666665,rules only
+10,medium-warm,SMS,0.4619791666666667,rules only
+10,medium-warm,app push,0.33072916666666663,rules only
+10,medium-cold,agent call,0.19948717948717948,rules only
+10,medium-cold,SMS,0.4476923076923077,rules only
+10,medium-cold,app push,0.3528205128205128,rules only
+10,low-hot,agent call,0.4611111111111111,rules only
+10,low-hot,SMS,0.2490740740740741,rules only
+10,low-hot,app push,0.2898148148148148,rules only
+10,low-warm,agent call,0.29245283018867924,rules only
+10,low-warm,SMS,0.519182389937107,rules only
+10,low-warm,app push,0.18836477987421385,rules only
+10,low-cold,agent call,0.284726443768997,rules only
+10,low-cold,SMS,0.4007598784194529,rules only
+10,low-cold,app push,0.31451367781155015,rules only
+11,high-hot,agent call,0.822463768115942,rules only
+11,high-hot,SMS,0.09927536231884057,rules only
+11,high-hot,app push,0.0782608695652174,rules only
+11,high-warm,agent call,0.25043478260869567,rules only
+11,high-warm,SMS,0.33043478260869563,rules only
+11,high-warm,app push,0.4191304347826087,rules only
+11,high-cold,agent call,0.27475728155339807,rules only
+11,high-cold,SMS,0.12912621359223303,rules only
+11,high-cold,app push,0.596116504854369,rules only
+11,medium-hot,agent call,0.6453488372093024,rules only
+11,medium-hot,SMS,0.2197674418604651,rules only
+11,medium-hot,app push,0.13488372093023254,rules only
+11,medium-warm,agent call,0.24611111111111109,rules only
+11,medium-warm,SMS,0.49722222222222223,rules only
+11,medium-warm,app push,0.25666666666666665,rules only
+11,medium-cold,agent call,0.173463687150838,rules only
+11,medium-cold,SMS,0.46592178770949716,rules only
+11,medium-cold,app push,0.3606145251396648,rules only
+11,low-hot,agent call,0.439622641509434,rules only
+11,low-hot,SMS,0.2622641509433962,rules only
+11,low-hot,app push,0.2981132075471698,rules only
+11,low-warm,agent call,0.29158415841584157,rules only
+11,low-warm,SMS,0.5074257425742574,rules only
+11,low-warm,app push,0.200990099009901,rules only
+11,low-cold,agent call,0.2706656346749226,rules only
+11,low-cold,SMS,0.40595975232198145,rules only
+11,low-cold,app push,0.323374613003096,rules only
+12,high-hot,agent call,0.8358024691358026,rules only
+12,high-hot,SMS,0.07530864197530865,rules only
+12,high-hot,app push,0.08888888888888888,rules only
+12,high-warm,agent call,0.25833333333333336,rules only
+12,high-warm,SMS,0.33666666666666667,rules only
+12,high-warm,app push,0.40499999999999997,rules only
+12,high-cold,agent call,0.2650793650793651,rules only
+12,high-cold,SMS,0.12063492063492062,rules only
+12,high-cold,app push,0.6142857142857142,rules only
+12,medium-hot,agent call,0.68125,rules only
+12,medium-hot,SMS,0.2015625,rules only
+12,medium-hot,app push,0.1171875,rules only
+12,medium-warm,agent call,0.22086092715231787,rules only
+12,medium-warm,SMS,0.5341059602649006,rules only
+12,medium-warm,app push,0.24503311258278146,rules only
+12,medium-cold,agent call,0.17919254658385092,rules only
+12,medium-cold,SMS,0.44720496894409933,rules only
+12,medium-cold,app push,0.3736024844720497,rules only
+12,low-hot,agent call,0.4418032786885246,rules only
+12,low-hot,SMS,0.260655737704918,rules only
+12,low-hot,app push,0.29754098360655734,rules only
+12,low-warm,agent call,0.307556270096463,rules only
+12,low-warm,SMS,0.512540192926045,rules only
+12,low-warm,app push,0.17990353697749195,rules only
+12,low-cold,agent call,0.2789423076923077,rules only
+12,low-cold,SMS,0.4017307692307693,rules only
+12,low-cold,app push,0.31932692307692306,rules only
+13,high-hot,agent call,0.842134831460674,rules only
+13,high-hot,SMS,0.07247191011235955,rules only
+13,high-hot,app push,0.0853932584269663,rules only
+13,high-warm,agent call,0.2811764705882353,rules only
+13,high-warm,SMS,0.32176470588235295,rules only
+13,high-warm,app push,0.3970588235294118,rules only
+13,high-cold,agent call,0.2511363636363636,rules only
+13,high-cold,SMS,0.14659090909090908,rules only
+13,high-cold,app push,0.6022727272727273,rules only
+13,medium-hot,agent call,0.6869047619047619,rules only
+13,medium-hot,SMS,0.22380952380952382,rules only
+13,medium-hot,app push,0.08928571428571427,rules only
+13,medium-warm,agent call,0.23712871287128712,rules only
+13,medium-warm,SMS,0.5277227722772277,rules only
+13,medium-warm,app push,0.23514851485148514,rules only
+13,medium-cold,agent call,0.16055900621118013,rules only
+13,medium-cold,SMS,0.41024844720496895,rules only
+13,medium-cold,app push,0.4291925465838509,rules only
+13,low-hot,agent call,0.4612068965517242,rules only
+13,low-hot,SMS,0.25086206896551727,rules only
+13,low-hot,app push,0.28793103448275864,rules only
+13,low-warm,agent call,0.2941463414634146,rules only
+13,low-warm,SMS,0.521219512195122,rules only
+13,low-warm,app push,0.1846341463414634,rules only
+13,low-cold,agent call,0.319150521609538,rules only
+13,low-cold,SMS,0.41989567809239936,rules only
+13,low-cold,app push,0.2609538002980626,rules only
+14,high-hot,agent call,0.8225806451612904,rules only
+14,high-hot,SMS,0.09193548387096774,rules only
+14,high-hot,app push,0.08548387096774193,rules only
+14,high-warm,agent call,0.3145945945945946,rules only
+14,high-warm,SMS,0.31270270270270273,rules only
+14,high-warm,app push,0.3727027027027027,rules only
+14,high-cold,agent call,0.2418918918918919,rules only
+14,high-cold,SMS,0.13648648648648648,rules only
+14,high-cold,app push,0.6216216216216217,rules only
+14,medium-hot,agent call,0.6450980392156863,rules only
+14,medium-hot,SMS,0.25,rules only
+14,medium-hot,app push,0.10490196078431373,rules only
+14,medium-warm,agent call,0.23938775510204083,rules only
+14,medium-warm,SMS,0.5306122448979591,rules only
+14,medium-warm,app push,0.22999999999999998,rules only
+14,medium-cold,agent call,0.1528169014084507,rules only
+14,medium-cold,SMS,0.473943661971831,rules only
+14,medium-cold,app push,0.3732394366197183,rules only
+14,low-hot,agent call,0.47704918032786886,rules only
+14,low-hot,SMS,0.23688524590163934,rules only
+14,low-hot,app push,0.2860655737704918,rules only
+14,low-warm,agent call,0.30438931297709926,rules only
+14,low-warm,SMS,0.5173664122137405,rules only
+14,low-warm,app push,0.1782442748091603,rules only
+14,low-cold,agent call,0.31201716738197427,rules only
+14,low-cold,SMS,0.45236051502145924,rules only
+14,low-cold,app push,0.23562231759656652,rules only
+15,high-hot,agent call,0.8364705882352942,rules only
+15,high-hot,SMS,0.08588235294117648,rules only
+15,high-hot,app push,0.07764705882352942,rules only
+15,high-warm,agent call,0.30911214953271027,rules only
+15,high-warm,SMS,0.32032710280373833,rules only
+15,high-warm,app push,0.3705607476635514,rules only
+15,high-cold,agent call,0.22916666666666666,rules only
+15,high-cold,SMS,0.11388888888888889,rules only
+15,high-cold,app push,0.6569444444444444,rules only
+15,medium-hot,agent call,0.6777777777777778,rules only
+15,medium-hot,SMS,0.23888888888888887,rules only
+15,medium-hot,app push,0.08333333333333334,rules only
+15,medium-warm,agent call,0.25073529411764706,rules only
+15,medium-warm,SMS,0.5551470588235294,rules only
+15,medium-warm,app push,0.19411764705882356,rules only
+15,medium-cold,agent call,0.1318840579710145,rules only
+15,medium-cold,SMS,0.5028985507246377,rules only
+15,medium-cold,app push,0.3652173913043478,rules only
+15,low-hot,agent call,0.5122950819672132,rules only
+15,low-hot,SMS,0.22295081967213112,rules only
+15,low-hot,app push,0.2647540983606557,rules only
+15,low-warm,agent call,0.28002159827213824,rules only
+15,low-warm,SMS,0.5166306695464363,rules only
+15,low-warm,app push,0.2033477321814255,rules only
+15,low-cold,agent call,0.3037254901960784,rules only
+15,low-cold,SMS,0.462156862745098,rules only
+15,low-cold,app push,0.23411764705882354,rules only
+16,high-hot,agent call,0.85,rules only
+16,high-hot,SMS,0.08235294117647059,rules only
+16,high-hot,app push,0.06764705882352942,rules only
+16,high-warm,agent call,0.30843373493975906,rules only
+16,high-warm,SMS,0.35261044176706824,rules only
+16,high-warm,app push,0.3389558232931727,rules only
+16,high-cold,agent call,0.22272727272727272,rules only
+16,high-cold,SMS,0.14090909090909093,rules only
+16,high-cold,app push,0.6363636363636364,rules only
+16,medium-hot,agent call,0.6967391304347826,rules only
+16,medium-hot,SMS,0.22391304347826088,rules only
+16,medium-hot,app push,0.07934782608695652,rules only
+16,medium-warm,agent call,0.24825581395348836,rules only
+16,medium-warm,SMS,0.5474806201550388,rules only
+16,medium-warm,app push,0.20426356589147288,rules only
+16,medium-cold,agent call,0.15,rules only
+16,medium-cold,SMS,0.5166666666666667,rules only
+16,medium-cold,app push,0.33333333333333337,rules only
+16,low-hot,agent call,0.5163934426229508,rules only
+16,low-hot,SMS,0.219672131147541,rules only
+16,low-hot,app push,0.2639344262295082,rules only
+16,low-warm,agent call,0.2785829307568438,rules only
+16,low-warm,SMS,0.5210950080515298,rules only
+16,low-warm,app push,0.2003220611916264,rules only
+16,low-cold,agent call,0.30115384615384616,rules only
+16,low-cold,SMS,0.47923076923076924,rules only
+16,low-cold,app push,0.21961538461538463,rules only
+17,high-hot,agent call,0.845,rules only
+17,high-hot,SMS,0.09388888888888888,rules only
+17,high-hot,app push,0.0611111111111111,rules only
+17,high-warm,agent call,0.3315573770491803,rules only
+17,high-warm,SMS,0.34057377049180326,rules only
+17,high-warm,app push,0.3278688524590164,rules only
+17,high-cold,agent call,0.21315789473684213,rules only
+17,high-cold,SMS,0.15855263157894736,rules only
+17,high-cold,app push,0.6282894736842105,rules only
+17,medium-hot,agent call,0.6849999999999999,rules only
+17,medium-hot,SMS,0.22400000000000003,rules only
+17,medium-hot,app push,0.091,rules only
+17,medium-warm,agent call,0.2640625,rules only
+17,medium-warm,SMS,0.5578125,rules only
+17,medium-warm,app push,0.178125,rules only
+17,medium-cold,agent call,0.16102564102564104,rules only
+17,medium-cold,SMS,0.5051282051282051,rules only
+17,medium-cold,app push,0.33384615384615385,rules only
+17,low-hot,agent call,0.4796296296296297,rules only
+17,low-hot,SMS,0.24166666666666664,rules only
+17,low-hot,app push,0.27870370370370373,rules only
+17,low-warm,agent call,0.2732704402515723,rules only
+17,low-warm,SMS,0.5047169811320755,rules only
+17,low-warm,app push,0.2220125786163522,rules only
+17,low-cold,agent call,0.2791793313069909,rules only
+17,low-cold,SMS,0.5062310030395137,rules only
+17,low-cold,app push,0.21458966565349544,rules only
+18,high-hot,agent call,0.8536231884057971,rules only
+18,high-hot,SMS,0.08985507246376812,rules only
+18,high-hot,app push,0.05652173913043479,rules only
+18,high-warm,agent call,0.3130434782608696,rules only
+18,high-warm,SMS,0.35304347826086957,rules only
+18,high-warm,app push,0.3339130434782609,rules only
+18,high-cold,agent call,0.21601941747572817,rules only
+18,high-cold,SMS,0.14902912621359224,rules only
+18,high-cold,app push,0.6349514563106796,rules only
+18,medium-hot,agent call,0.6837209302325581,rules only
+18,medium-hot,SMS,0.2372093023255814,rules only
+18,medium-hot,app push,0.07906976744186046,rules only
+18,medium-warm,agent call,0.2411111111111111,rules only
+18,medium-warm,SMS,0.5894444444444444,rules only
+18,medium-warm,app push,0.16944444444444445,rules only
+18,medium-cold,agent call,0.1594972067039106,rules only
+18,medium-cold,SMS,0.5128491620111733,rules only
+18,medium-cold,app push,0.3276536312849162,rules only
+18,low-hot,agent call,0.5245283018867924,rules only
+18,low-hot,SMS,0.2009433962264151,rules only
+18,low-hot,app push,0.27452830188679245,rules only
+18,low-warm,agent call,0.296039603960396,rules only
+18,low-warm,SMS,0.5056930693069307,rules only
+18,low-warm,app push,0.19826732673267328,rules only
+18,low-cold,agent call,0.2903250773993808,rules only
+18,low-cold,SMS,0.5041021671826625,rules only
+18,low-cold,app push,0.20557275541795667,rules only
+19,high-hot,agent call,0.8592592592592592,rules only
+19,high-hot,SMS,0.08950617283950617,rules only
+19,high-hot,app push,0.05123456790123456,rules only
+19,high-warm,agent call,0.32208333333333333,rules only
+19,high-warm,SMS,0.35,rules only
+19,high-warm,app push,0.3279166666666667,rules only
+19,high-cold,agent call,0.20555555555555555,rules only
+19,high-cold,SMS,0.16428571428571428,rules only
+19,high-cold,app push,0.6301587301587301,rules only
+19,medium-hot,agent call,0.7171875,rules only
+19,medium-hot,SMS,0.2046875,rules only
+19,medium-hot,app push,0.078125,rules only
+19,medium-warm,agent call,0.23543046357615896,rules only
+19,medium-warm,SMS,0.6003311258278146,rules only
+19,medium-warm,app push,0.16423841059602648,rules only
+19,medium-cold,agent call,0.1720496894409938,rules only
+19,medium-cold,SMS,0.5093167701863355,rules only
+19,medium-cold,app push,0.31863354037267083,rules only
+19,low-hot,agent call,0.5114754098360657,rules only
+19,low-hot,SMS,0.23688524590163934,rules only
+19,low-hot,app push,0.25163934426229506,rules only
+19,low-warm,agent call,0.29983922829581994,rules only
+19,low-warm,SMS,0.4868167202572347,rules only
+19,low-warm,app push,0.21334405144694535,rules only
+19,low-cold,agent call,0.27990384615384617,rules only
+19,low-cold,SMS,0.5077884615384616,rules only
+19,low-cold,app push,0.2123076923076923,rules only
+20,high-hot,agent call,0.85,rules only
+20,high-hot,SMS,0.09606741573033709,rules only
+20,high-hot,app push,0.05393258426966292,rules only
+20,high-warm,agent call,0.3129411764705882,rules only
+20,high-warm,SMS,0.36176470588235293,rules only
+20,high-warm,app push,0.32529411764705884,rules only
+20,high-cold,agent call,0.21704545454545454,rules only
+20,high-cold,SMS,0.14659090909090908,rules only
+20,high-cold,app push,0.6363636363636364,rules only
+20,medium-hot,agent call,0.7238095238095238,rules only
+20,medium-hot,SMS,0.20595238095238097,rules only
+20,medium-hot,app push,0.07023809523809524,rules only
+20,medium-warm,agent call,0.2603960396039604,rules only
+20,medium-warm,SMS,0.5816831683168318,rules only
+20,medium-warm,app push,0.15792079207920792,rules only
+20,medium-cold,agent call,0.19627329192546583,rules only
+20,medium-cold,SMS,0.48695652173913045,rules only
+20,medium-cold,app push,0.3167701863354037,rules only
+20,low-hot,agent call,0.5387931034482759,rules only
+20,low-hot,SMS,0.21293103448275863,rules only
+20,low-hot,app push,0.2482758620689655,rules only
+20,low-warm,agent call,0.2839024390243902,rules only
+20,low-warm,SMS,0.49853658536585366,rules only
+20,low-warm,app push,0.21756097560975612,rules only
+20,low-cold,agent call,0.25536512667660205,rules only
+20,low-cold,SMS,0.54150521609538,rules only
+20,low-cold,app push,0.2031296572280179,rules only
+21,high-hot,agent call,0.8559139784946236,rules only
+21,high-hot,SMS,0.0935483870967742,rules only
+21,high-hot,app push,0.05053763440860215,rules only
+21,high-warm,agent call,0.2989189189189189,rules only
+21,high-warm,SMS,0.38891891891891894,rules only
+21,high-warm,app push,0.3121621621621622,rules only
+21,high-cold,agent call,0.20270270270270271,rules only
+21,high-cold,SMS,0.1783783783783784,rules only
+21,high-cold,app push,0.6189189189189189,rules only
+21,medium-hot,agent call,0.7480392156862745,rules only
+21,medium-hot,SMS,0.1784313725490196,rules only
+21,medium-hot,app push,0.07352941176470588,rules only
+21,medium-warm,agent call,0.23836734693877554,rules only
+21,medium-warm,SMS,0.5981632653061224,rules only
+21,medium-warm,app push,0.16346938775510203,rules only
+21,medium-cold,agent call,0.2119718309859155,rules only
+21,medium-cold,SMS,0.4746478873239437,rules only
+21,medium-cold,app push,0.31338028169014087,rules only
+21,low-hot,agent call,0.5155737704918033,rules only
+21,low-hot,SMS,0.22295081967213112,rules only
+21,low-hot,app push,0.26147540983606554,rules only
+21,low-warm,agent call,0.2958015267175572,rules only
+21,low-warm,SMS,0.5009541984732825,rules only
+21,low-warm,app push,0.2032442748091603,rules only
+21,low-cold,agent call,0.22532188841201717,rules only
+21,low-cold,SMS,0.551931330472103,rules only
+21,low-cold,app push,0.2227467811158798,rules only
+22,high-hot,agent call,0.868235294117647,rules only
+22,high-hot,SMS,0.07470588235294118,rules only
+22,high-hot,app push,0.05705882352941176,rules only
+22,high-warm,agent call,0.3231308411214953,rules only
+22,high-warm,SMS,0.3764018691588785,rules only
+22,high-warm,app push,0.30046728971962616,rules only
+22,high-cold,agent call,0.15694444444444444,rules only
+22,high-cold,SMS,0.1736111111111111,rules only
+22,high-cold,app push,0.6694444444444445,rules only
+22,medium-hot,agent call,0.7055555555555555,rules only
+22,medium-hot,SMS,0.21222222222222223,rules only
+22,medium-hot,app push,0.08222222222222222,rules only
+22,medium-warm,agent call,0.22757352941176473,rules only
+22,medium-warm,SMS,0.6121323529411764,rules only
+22,medium-warm,app push,0.16029411764705884,rules only
+22,medium-cold,agent call,0.18115942028985507,rules only
+22,medium-cold,SMS,0.5043478260869565,rules only
+22,medium-cold,app push,0.3144927536231884,rules only
+22,low-hot,agent call,0.5491803278688525,rules only
+22,low-hot,SMS,0.19344262295081965,rules only
+22,low-hot,app push,0.2573770491803279,rules only
+22,low-warm,agent call,0.3052915766738661,rules only
+22,low-warm,SMS,0.5241900647948163,rules only
+22,low-warm,app push,0.1705183585313175,rules only
+22,low-cold,agent call,0.2325490196078431,rules only
+22,low-cold,SMS,0.5145098039215686,rules only
+22,low-cold,app push,0.2529411764705882,rules only
+23,high-hot,agent call,0.8670588235294117,rules only
+23,high-hot,SMS,0.09,rules only
+23,high-hot,app push,0.04294117647058823,rules only
+23,high-warm,agent call,0.2961847389558233,rules only
+23,high-warm,SMS,0.3859437751004016,rules only
+23,high-warm,app push,0.3178714859437751,rules only
+23,high-cold,agent call,0.16818181818181818,rules only
+23,high-cold,SMS,0.14090909090909093,rules only
+23,high-cold,app push,0.6909090909090909,rules only
+23,medium-hot,agent call,0.7086956521739131,rules only
+23,medium-hot,SMS,0.21956521739130436,rules only
+23,medium-hot,app push,0.07173913043478261,rules only
+23,medium-warm,agent call,0.22151162790697673,rules only
+23,medium-warm,SMS,0.6364341085271318,rules only
+23,medium-warm,app push,0.1420542635658915,rules only
+23,medium-cold,agent call,0.14615384615384613,rules only
+23,medium-cold,SMS,0.5628205128205128,rules only
+23,medium-cold,app push,0.291025641025641,rules only
+23,low-hot,agent call,0.5663934426229508,rules only
+23,low-hot,SMS,0.19672131147540983,rules only
+23,low-hot,app push,0.23688524590163934,rules only
+23,low-warm,agent call,0.29130434782608694,rules only
+23,low-warm,SMS,0.5452495974235105,rules only
+23,low-warm,app push,0.16344605475040258,rules only
+23,low-cold,agent call,0.2569230769230769,rules only
+23,low-cold,SMS,0.5065384615384615,rules only
+23,low-cold,app push,0.23653846153846153,rules only
+24,high-hot,agent call,0.8811111111111112,rules only
+24,high-hot,SMS,0.07444444444444445,rules only
+24,high-hot,app push,0.04444444444444444,rules only
+24,high-warm,agent call,0.2737704918032787,rules only
+24,high-warm,SMS,0.405327868852459,rules only
+24,high-warm,app push,0.3209016393442623,rules only
+24,high-cold,agent call,0.19210526315789472,rules only
+24,high-cold,SMS,0.1513157894736842,rules only
+24,high-cold,app push,0.656578947368421,rules only
+24,medium-hot,agent call,0.6980000000000001,rules only
+24,medium-hot,SMS,0.225,rules only
+24,medium-hot,app push,0.077,rules only
+24,medium-warm,agent call,0.23489583333333336,rules only
+24,medium-warm,SMS,0.6229166666666667,rules only
+24,medium-warm,app push,0.1421875,rules only
+24,medium-cold,agent call,0.15666666666666668,rules only
+24,medium-cold,SMS,0.5335897435897435,rules only
+24,medium-cold,app push,0.30974358974358973,rules only
+24,low-hot,agent call,0.5453703703703703,rules only
+24,low-hot,SMS,0.2064814814814815,rules only
+24,low-hot,app push,0.24814814814814815,rules only
+24,low-warm,agent call,0.27641509433962264,rules only
+24,low-warm,SMS,0.5666666666666667,rules only
+24,low-warm,app push,0.15691823899371068,rules only
+24,low-cold,agent call,0.26094224924012155,rules only
+24,low-cold,SMS,0.4952127659574468,rules only
+24,low-cold,app push,0.2438449848024316,rules only
+25,high-hot,agent call,0.903623188405797,rules only
+25,high-hot,SMS,0.06811594202898551,rules only
+25,high-hot,app push,0.028260869565217388,rules only
+25,high-warm,agent call,0.2639130434782609,rules only
+25,high-warm,SMS,0.4147826086956522,rules only
+25,high-warm,app push,0.32130434782608697,rules only
+25,high-cold,agent call,0.16650485436893203,rules only
+25,high-cold,SMS,0.14320388349514562,rules only
+25,high-cold,app push,0.6902912621359223,rules only
+25,medium-hot,agent call,0.7220930232558139,rules only
+25,medium-hot,SMS,0.21279069767441863,rules only
+25,medium-hot,app push,0.06511627906976744,rules only
+25,medium-warm,agent call,0.22111111111111112,rules only
+25,medium-warm,SMS,0.6322222222222222,rules only
+25,medium-warm,app push,0.14666666666666667,rules only
+25,medium-cold,agent call,0.14748603351955308,rules only
+25,medium-cold,SMS,0.5486033519553073,rules only
+25,medium-cold,app push,0.3039106145251397,rules only
+25,low-hot,agent call,0.5028301886792452,rules only
+25,low-hot,SMS,0.25849056603773585,rules only
+25,low-hot,app push,0.23867924528301887,rules only
+25,low-warm,agent call,0.3042079207920792,rules only
+25,low-warm,SMS,0.5480198019801981,rules only
+25,low-warm,app push,0.14777227722772276,rules only
+25,low-cold,agent call,0.23777089783281732,rules only
+25,low-cold,SMS,0.4756965944272446,rules only
+25,low-cold,app push,0.28653250773993805,rules only
+26,high-hot,agent call,0.9345679012345679,rules only
+26,high-hot,SMS,0.04135802469135802,rules only
+26,high-hot,app push,0.024074074074074074,rules only
+26,high-warm,agent call,0.26458333333333334,rules only
+26,high-warm,SMS,0.40875000000000006,rules only
+26,high-warm,app push,0.32666666666666666,rules only
+26,high-cold,agent call,0.15634920634920635,rules only
+26,high-cold,SMS,0.15317460317460316,rules only
+26,high-cold,app push,0.6904761904761905,rules only
+26,medium-hot,agent call,0.734375,rules only
+26,medium-hot,SMS,0.184375,rules only
+26,medium-hot,app push,0.08125,rules only
+26,medium-warm,agent call,0.2294701986754967,rules only
+26,medium-warm,SMS,0.6387417218543046,rules only
+26,medium-warm,app push,0.1317880794701987,rules only
+26,medium-cold,agent call,0.14130434782608697,rules only
+26,medium-cold,SMS,0.5580745341614907,rules only
+26,medium-cold,app push,0.30062111801242236,rules only
+26,low-hot,agent call,0.5385245901639344,rules only
+26,low-hot,SMS,0.23934426229508196,rules only
+26,low-hot,app push,0.2221311475409836,rules only
+26,low-warm,agent call,0.3122186495176849,rules only
+26,low-warm,SMS,0.5435691318327974,rules only
+26,low-warm,app push,0.14421221864951767,rules only
+26,low-cold,agent call,0.2425,rules only
+26,low-cold,SMS,0.47586538461538463,rules only
+26,low-cold,app push,0.28163461538461537,rules only
+27,high-hot,agent call,0.9314606741573034,rules only
+27,high-hot,SMS,0.04662921348314607,rules only
+27,high-hot,app push,0.02191011235955056,rules only
+27,high-warm,agent call,0.25823529411764706,rules only
+27,high-warm,SMS,0.40764705882352936,rules only
+27,high-warm,app push,0.3341176470588235,rules only
+27,high-cold,agent call,0.14090909090909093,rules only
+27,high-cold,SMS,0.16193181818181818,rules only
+27,high-cold,app push,0.6971590909090909,rules only
+27,medium-hot,agent call,0.7297619047619047,rules only
+27,medium-hot,SMS,0.19880952380952382,rules only
+27,medium-hot,app push,0.07142857142857142,rules only
+27,medium-warm,agent call,0.2287128712871287,rules only
+27,medium-warm,SMS,0.6346534653465347,rules only
+27,medium-warm,app push,0.13663366336633664,rules only
+27,medium-cold,agent call,0.1531055900621118,rules only
+27,medium-cold,SMS,0.5419254658385093,rules only
+27,medium-cold,app push,0.3049689440993789,rules only
+27,low-hot,agent call,0.5172413793103449,rules only
+27,low-hot,SMS,0.24396551724137933,rules only
+27,low-hot,app push,0.23879310344827584,rules only
+27,low-warm,agent call,0.3180487804878049,rules only
+27,low-warm,SMS,0.5402439024390244,rules only
+27,low-warm,app push,0.14170731707317072,rules only
+27,low-cold,agent call,0.23792846497764533,rules only
+27,low-cold,SMS,0.48017883755588675,rules only
+27,low-cold,app push,0.28189269746646795,rules only
+28,high-hot,agent call,0.928494623655914,rules only
+28,high-hot,SMS,0.04408602150537635,rules only
+28,high-hot,app push,0.02741935483870968,rules only
+28,high-warm,agent call,0.2608108108108108,rules only
+28,high-warm,SMS,0.39,rules only
+28,high-warm,app push,0.34918918918918923,rules only
+28,high-cold,agent call,0.15675675675675677,rules only
+28,high-cold,SMS,0.1635135135135135,rules only
+28,high-cold,app push,0.6797297297297298,rules only
+28,medium-hot,agent call,0.7421568627450981,rules only
+28,medium-hot,SMS,0.1764705882352941,rules only
+28,medium-hot,app push,0.08137254901960785,rules only
+28,medium-warm,agent call,0.23122448979591836,rules only
+28,medium-warm,SMS,0.6436734693877552,rules only
+28,medium-warm,app push,0.12510204081632653,rules only
+28,medium-cold,agent call,0.1584507042253521,rules only
+28,medium-cold,SMS,0.5401408450704225,rules only
+28,medium-cold,app push,0.30140845070422534,rules only
+28,low-hot,agent call,0.5098360655737705,rules only
+28,low-hot,SMS,0.25081967213114753,rules only
+28,low-hot,app push,0.23934426229508196,rules only
+28,low-warm,agent call,0.31259541984732825,rules only
+28,low-warm,SMS,0.5379770992366412,rules only
+28,low-warm,app push,0.14942748091603053,rules only
+28,low-cold,agent call,0.2366952789699571,rules only
+28,low-cold,SMS,0.49206008583690986,rules only
+28,low-cold,app push,0.271244635193133,rules only
+29,high-hot,agent call,0.9452941176470588,rules only
+29,high-hot,SMS,0.03470588235294118,rules only
+29,high-hot,app push,0.02,rules only
+29,high-warm,agent call,0.2803738317757009,rules only
+29,high-warm,SMS,0.39135514018691586,rules only
+29,high-warm,app push,0.3282710280373832,rules only
+29,high-cold,agent call,0.1736111111111111,rules only
+29,high-cold,SMS,0.18888888888888888,rules only
+29,high-cold,app push,0.6375,rules only
+29,medium-hot,agent call,0.7244444444444444,rules only
+29,medium-hot,SMS,0.18777777777777777,rules only
+29,medium-hot,app push,0.08777777777777777,rules only
+29,medium-warm,agent call,0.22113970588235293,rules only
+29,medium-warm,SMS,0.6613970588235294,rules only
+29,medium-warm,app push,0.11746323529411765,rules only
+29,medium-cold,agent call,0.13840579710144926,rules only
+29,medium-cold,SMS,0.55,rules only
+29,medium-cold,app push,0.3115942028985507,rules only
+29,low-hot,agent call,0.5434426229508197,rules only
+29,low-hot,SMS,0.21065573770491802,rules only
+29,low-hot,app push,0.2459016393442623,rules only
+29,low-warm,agent call,0.31814254859611235,rules only
+29,low-warm,SMS,0.5435205183585313,rules only
+29,low-warm,app push,0.13833693304535638,rules only
+29,low-cold,agent call,0.22941176470588234,rules only
+29,low-cold,SMS,0.5009803921568627,rules only
+29,low-cold,app push,0.26960784313725494,rules only
+30,high-hot,agent call,0.9541176470588235,rules only
+30,high-hot,SMS,0.029411764705882353,rules only
+30,high-hot,app push,0.01647058823529412,rules only
+30,high-warm,agent call,0.25261044176706826,rules only
+30,high-warm,SMS,0.4042168674698795,rules only
+30,high-warm,app push,0.34317269076305223,rules only
+30,high-cold,agent call,0.19090909090909092,rules only
+30,high-cold,SMS,0.20454545454545453,rules only
+30,high-cold,app push,0.6045454545454546,rules only
+30,medium-hot,agent call,0.7217391304347827,rules only
+30,medium-hot,SMS,0.2010869565217391,rules only
+30,medium-hot,app push,0.07717391304347826,rules only
+30,medium-warm,agent call,0.20852713178294574,rules only
+30,medium-warm,SMS,0.6769379844961241,rules only
+30,medium-warm,app push,0.11453488372093024,rules only
+30,medium-cold,agent call,0.1769230769230769,rules only
+30,medium-cold,SMS,0.5628205128205128,rules only
+30,medium-cold,app push,0.2602564102564103,rules only
+30,low-hot,agent call,0.5614754098360656,rules only
+30,low-hot,SMS,0.23770491803278687,rules only
+30,low-hot,app push,0.20081967213114754,rules only
+30,low-warm,agent call,0.322463768115942,rules only
+30,low-warm,SMS,0.5321256038647343,rules only
+30,low-warm,app push,0.14541062801932367,rules only
+30,low-cold,agent call,0.24230769230769234,rules only
+30,low-cold,SMS,0.4753846153846154,rules only
+30,low-cold,app push,0.2823076923076923,rules only
+31,high-hot,agent call,0.9483333333333335,rules only
+31,high-hot,SMS,0.034999999999999996,rules only
+31,high-hot,app push,0.016666666666666666,rules only
+31,high-warm,agent call,0.2610655737704918,rules only
+31,high-warm,SMS,0.3930327868852459,rules only
+31,high-warm,app push,0.3459016393442623,rules only
+31,high-cold,agent call,0.17894736842105263,rules only
+31,high-cold,SMS,0.17697368421052634,rules only
+31,high-cold,app push,0.6440789473684211,rules only
+31,medium-hot,agent call,0.772,rules only
+31,medium-hot,SMS,0.16899999999999998,rules only
+31,medium-hot,app push,0.059,rules only
+31,medium-warm,agent call,0.2078125,rules only
+31,medium-warm,SMS,0.6739583333333333,rules only
+31,medium-warm,app push,0.11822916666666668,rules only
+31,medium-cold,agent call,0.1764102564102564,rules only
+31,medium-cold,SMS,0.5533333333333333,rules only
+31,medium-cold,app push,0.2702564102564103,rules only
+31,low-hot,agent call,0.5416666666666667,rules only
+31,low-hot,SMS,0.2574074074074074,rules only
+31,low-hot,app push,0.2009259259259259,rules only
+31,low-warm,agent call,0.32484276729559747,rules only
+31,low-warm,SMS,0.5339622641509434,rules only
+31,low-warm,app push,0.14119496855345912,rules only
+31,low-cold,agent call,0.2571428571428572,rules only
+31,low-cold,SMS,0.4616261398176292,rules only
+31,low-cold,app push,0.28123100303951365,rules only
+32,high-hot,agent call,0.9471014492753623,rules only
+32,high-hot,SMS,0.02753623188405797,rules only
+32,high-hot,app push,0.025362318840579712,rules only
+32,high-warm,agent call,0.26130434782608697,rules only
+32,high-warm,SMS,0.3865217391304348,rules only
+32,high-warm,app push,0.3521739130434783,rules only
+32,high-cold,agent call,0.1616504854368932,rules only
+32,high-cold,SMS,0.20436893203883497,rules only
+32,high-cold,app push,0.6339805825242719,rules only
+32,medium-hot,agent call,0.7686046511627908,rules only
+32,medium-hot,SMS,0.16627906976744186,rules only
+32,medium-hot,app push,0.06511627906976744,rules only
+32,medium-warm,agent call,0.19055555555555553,rules only
+32,medium-warm,SMS,0.6938888888888889,rules only
+32,medium-warm,app push,0.11555555555555555,rules only
+32,medium-cold,agent call,0.18491620111731844,rules only
+32,medium-cold,SMS,0.5536312849162012,rules only
+32,medium-cold,app push,0.26145251396648045,rules only
+32,low-hot,agent call,0.5679245283018868,rules only
+32,low-hot,SMS,0.2518867924528302,rules only
+32,low-hot,app push,0.180188679245283,rules only
+32,low-warm,agent call,0.30445544554455445,rules only
+32,low-warm,SMS,0.5460396039603961,rules only
+32,low-warm,app push,0.1495049504950495,rules only
+32,low-cold,agent call,0.243343653250774,rules only
+32,low-cold,SMS,0.47825077399380805,rules only
+32,low-cold,app push,0.27840557275541794,rules only
+33,high-hot,agent call,0.9593023255813954,rules only
+33,high-hot,SMS,0.026744186046511624,rules only
+33,high-hot,app push,0.013953488372093023,rules only
+33,high-warm,agent call,0.2590476190476191,rules only
+33,high-warm,SMS,0.3985714285714286,rules only
+33,high-warm,app push,0.34238095238095234,rules only
+33,high-cold,agent call,0.16046511627906976,rules only
+33,high-cold,SMS,0.19360465116279071,rules only
+33,high-cold,app push,0.6459302325581395,rules only
+33,medium-hot,agent call,0.762280701754386,rules only
+33,medium-hot,SMS,0.1675438596491228,rules only
+33,medium-hot,app push,0.07017543859649122,rules only
+33,medium-warm,agent call,0.16785714285714287,rules only
+33,medium-warm,SMS,0.6959183673469388,rules only
+33,medium-warm,app push,0.13622448979591836,rules only
+33,medium-cold,agent call,0.17783505154639173,rules only
+33,medium-cold,SMS,0.5587628865979382,rules only
+33,medium-cold,app push,0.2634020618556701,rules only
+33,low-hot,agent call,0.5464285714285715,rules only
+33,low-hot,SMS,0.2669642857142857,rules only
+33,low-hot,app push,0.18660714285714286,rules only
+33,low-warm,agent call,0.30572916666666666,rules only
+33,low-warm,SMS,0.54453125,rules only
+33,low-warm,app push,0.14973958333333331,rules only
+33,low-cold,agent call,0.2443290734824281,rules only
+33,low-cold,SMS,0.4886581469648562,rules only
+33,low-cold,app push,0.26701277955271563,rules only
+34,high-hot,agent call,0.9558823529411764,rules only
+34,high-hot,SMS,0.025882352941176467,rules only
+34,high-hot,app push,0.018235294117647058,rules only
+34,high-warm,agent call,0.256,rules only
+34,high-warm,SMS,0.4215,rules only
+34,high-warm,app push,0.3225,rules only
+34,high-cold,agent call,0.18974358974358976,rules only
+34,high-cold,SMS,0.16923076923076924,rules only
+34,high-cold,app push,0.6410256410256411,rules only
+34,medium-hot,agent call,0.7702127659574468,rules only
+34,medium-hot,SMS,0.1702127659574468,rules only
+34,medium-hot,app push,0.05957446808510638,rules only
+34,medium-warm,agent call,0.17824074074074076,rules only
+34,medium-warm,SMS,0.688425925925926,rules only
+34,medium-warm,app push,0.13333333333333333,rules only
+34,medium-cold,agent call,0.17564766839378237,rules only
+34,medium-cold,SMS,0.5829015544041452,rules only
+34,medium-cold,app push,0.24145077720207256,rules only
+34,low-hot,agent call,0.5339506172839507,rules only
+34,low-hot,SMS,0.2796296296296296,rules only
+34,low-hot,app push,0.18641975308641975,rules only
+34,low-warm,agent call,0.30976331360946746,rules only
+34,low-warm,SMS,0.5263313609467455,rules only
+34,low-warm,app push,0.16390532544378697,rules only
+34,low-cold,agent call,0.24906103286384976,rules only
+34,low-cold,SMS,0.4869327073552426,rules only
+34,low-cold,app push,0.2640062597809077,rules only
+35,high-hot,agent call,0.9455056179775282,rules only
+35,high-hot,SMS,0.03146067415730337,rules only
+35,high-hot,app push,0.02303370786516854,rules only
+35,high-warm,agent call,0.25898876404494386,rules only
+35,high-warm,SMS,0.399438202247191,rules only
+35,high-warm,app push,0.3415730337078652,rules only
+35,high-cold,agent call,0.16265060240963855,rules only
+35,high-cold,SMS,0.21445783132530122,rules only
+35,high-cold,app push,0.6228915662650603,rules only
+35,medium-hot,agent call,0.7743589743589744,rules only
+35,medium-hot,SMS,0.16666666666666666,rules only
+35,medium-hot,app push,0.058974358974358966,rules only
+35,medium-warm,agent call,0.1691011235955056,rules only
+35,medium-warm,SMS,0.6915730337078652,rules only
+35,medium-warm,app push,0.13932584269662923,rules only
+35,medium-cold,agent call,0.20112359550561795,rules only
+35,medium-cold,SMS,0.550561797752809,rules only
+35,medium-cold,app push,0.24831460674157305,rules only
+35,low-hot,agent call,0.53203125,rules only
+35,low-hot,SMS,0.2828125,rules only
+35,low-hot,app push,0.18515625,rules only
+35,low-warm,agent call,0.3075376884422111,rules only
+35,low-warm,SMS,0.5168341708542713,rules only
+35,low-warm,app push,0.1756281407035176,rules only
+35,low-cold,agent call,0.2694776119402985,rules only
+35,low-cold,SMS,0.4795522388059702,rules only
+35,low-cold,app push,0.25097014925373134,rules only
+0,high-hot,agent call,0.3290322580645161,ML grid
+0,high-hot,SMS,0.32688172043010755,ML grid
+0,high-hot,app push,0.34408602150537637,ML grid
+0,high-warm,agent call,0.3275675675675676,ML grid
+0,high-warm,SMS,0.34216216216216216,ML grid
+0,high-warm,app push,0.3302702702702703,ML grid
+0,high-cold,agent call,0.3361524978089395,ML grid
+0,high-cold,SMS,0.33580192813321647,ML grid
+0,high-cold,app push,0.328045574057844,ML grid
+0,medium-hot,agent call,0.3137254901960784,ML grid
+0,medium-hot,SMS,0.34411764705882353,ML grid
+0,medium-hot,app push,0.34215686274509804,ML grid
+0,medium-warm,agent call,0.3283333333333333,ML grid
+0,medium-warm,SMS,0.31,ML grid
+0,medium-warm,app push,0.3616666666666667,ML grid
+1,high-hot,agent call,0.32529411764705884,ML grid
+1,high-hot,SMS,0.35352941176470587,ML grid
+1,high-hot,app push,0.3211764705882353,ML grid
+1,high-warm,agent call,0.33317757009345794,ML grid
+1,high-warm,SMS,0.3366822429906542,ML grid
+1,high-warm,app push,0.33014018691588787,ML grid
+1,high-cold,agent call,0.33783662477558346,ML grid
+1,high-cold,SMS,0.3355924596050269,ML grid
+1,high-cold,app push,0.32657091561938956,ML grid
+1,medium-hot,agent call,0.29888888888888887,ML grid
+1,medium-hot,SMS,0.3433333333333334,ML grid
+1,medium-hot,app push,0.35777777777777775,ML grid
+1,medium-warm,agent call,0.35833333333333334,ML grid
+1,medium-warm,SMS,0.33571428571428574,ML grid
+1,medium-warm,app push,0.3059523809523809,ML grid
+2,high-hot,agent call,0.32941176470588235,ML grid
+2,high-hot,SMS,0.3276470588235294,ML grid
+2,high-hot,app push,0.34294117647058825,ML grid
+2,high-warm,agent call,0.32469879518072287,ML grid
+2,high-warm,SMS,0.33995983935742974,ML grid
+2,high-warm,app push,0.3353413654618474,ML grid
+2,high-cold,agent call,0.334683426443203,ML grid
+2,high-cold,SMS,0.33268156424581,ML grid
+2,high-cold,app push,0.332635009310987,ML grid
+2,medium-hot,agent call,0.341304347826087,ML grid
+2,medium-hot,SMS,0.3391304347826087,ML grid
+2,medium-hot,app push,0.31956521739130433,ML grid
+2,medium-warm,agent call,0.33152173913043476,ML grid
+2,medium-warm,SMS,0.3358695652173913,ML grid
+2,medium-warm,app push,0.33260869565217394,ML grid
+3,high-hot,agent call,0.515,ML grid
+3,high-hot,SMS,0.14666666666666667,ML grid
+3,high-hot,app push,0.3383333333333333,ML grid
+3,high-warm,agent call,0.30450819672131146,ML grid
+3,high-warm,SMS,0.3463114754098361,ML grid
+3,high-warm,app push,0.34918032786885245,ML grid
+3,high-cold,agent call,0.17472757753562448,ML grid
+3,high-cold,SMS,0.3238474434199497,ML grid
+3,high-cold,app push,0.5014249790444258,ML grid
+3,medium-hot,agent call,0.43,ML grid
+3,medium-hot,SMS,0.26,ML grid
+3,medium-hot,app push,0.31,ML grid
+3,medium-warm,agent call,0.28888888888888886,ML grid
+3,medium-warm,SMS,0.31777777777777777,ML grid
+3,medium-warm,app push,0.3933333333333333,ML grid
+4,high-hot,agent call,0.5949275362318841,ML grid
+4,high-hot,SMS,0.15579710144927536,ML grid
+4,high-hot,app push,0.24927536231884057,ML grid
+4,high-warm,agent call,0.34347826086956523,ML grid
+4,high-warm,SMS,0.34695652173913044,ML grid
+4,high-warm,app push,0.3095652173913043,ML grid
+4,high-cold,agent call,0.10008216926869351,ML grid
+4,high-cold,SMS,0.31717337715694327,ML grid
+4,high-cold,app push,0.5827444535743631,ML grid
+4,medium-hot,agent call,0.44883720930232557,ML grid
+4,medium-hot,SMS,0.27325581395348836,ML grid
+4,medium-hot,app push,0.2779069767441861,ML grid
+4,medium-warm,agent call,0.29642857142857143,ML grid
+4,medium-warm,SMS,0.31160714285714286,ML grid
+4,medium-warm,app push,0.3919642857142857,ML grid
+5,high-hot,agent call,0.6203703703703703,ML grid
+5,high-hot,SMS,0.1728395061728395,ML grid
+5,high-hot,app push,0.2067901234567901,ML grid
+5,high-warm,agent call,0.34791666666666665,ML grid
+5,high-warm,SMS,0.32875,ML grid
+5,high-warm,app push,0.32333333333333336,ML grid
+5,high-cold,agent call,0.04345287739783153,ML grid
+5,high-cold,SMS,0.25975813177648044,ML grid
+5,high-cold,app push,0.6967889908256881,ML grid
+5,medium-hot,agent call,0.5578125,ML grid
+5,medium-hot,SMS,0.2671875,ML grid
+5,medium-hot,app push,0.175,ML grid
+5,medium-warm,agent call,0.3338235294117647,ML grid
+5,medium-warm,SMS,0.3735294117647059,ML grid
+5,medium-warm,app push,0.2926470588235294,ML grid
+6,high-hot,agent call,0.6382022471910113,ML grid
+6,high-hot,SMS,0.21179775280898877,ML grid
+6,high-hot,app push,0.15,ML grid
+6,high-warm,agent call,0.35470588235294115,ML grid
+6,high-warm,SMS,0.32529411764705884,ML grid
+6,high-warm,app push,0.32,ML grid
+6,high-cold,agent call,0.04110204081632653,ML grid
+6,high-cold,SMS,0.21085714285714285,ML grid
+6,high-cold,app push,0.7480408163265306,ML grid
+6,medium-hot,agent call,0.5714285714285714,ML grid
+6,medium-hot,SMS,0.2773809523809524,ML grid
+6,medium-hot,app push,0.15119047619047618,ML grid
+6,medium-warm,agent call,0.3677966101694915,ML grid
+6,medium-warm,SMS,0.4,ML grid
+6,medium-warm,app push,0.23220338983050848,ML grid
+7,high-hot,agent call,0.6516129032258065,ML grid
+7,high-hot,SMS,0.16935483870967744,ML grid
+7,high-hot,app push,0.17903225806451611,ML grid
+7,high-warm,agent call,0.3505405405405405,ML grid
+7,high-warm,SMS,0.3527027027027027,ML grid
+7,high-warm,app push,0.2967567567567567,ML grid
+7,high-cold,agent call,0.04005258545135846,ML grid
+7,high-cold,SMS,0.18632778264680105,ML grid
+7,high-cold,app push,0.7736196319018405,ML grid
+7,medium-hot,agent call,0.4931372549019608,ML grid
+7,medium-hot,SMS,0.3558823529411764,ML grid
+7,medium-hot,app push,0.15098039215686274,ML grid
+7,medium-warm,agent call,0.39166666666666666,ML grid
+7,medium-warm,SMS,0.3716666666666667,ML grid
+7,medium-warm,app push,0.23666666666666666,ML grid
+8,high-hot,agent call,0.628235294117647,ML grid
+8,high-hot,SMS,0.16588235294117648,ML grid
+8,high-hot,app push,0.2058823529411765,ML grid
+8,high-warm,agent call,0.34906542056074763,ML grid
+8,high-warm,SMS,0.32943925233644855,ML grid
+8,high-warm,app push,0.3214953271028037,ML grid
+8,high-cold,agent call,0.032809694793536806,ML grid
+8,high-cold,SMS,0.18285457809694794,ML grid
+8,high-cold,app push,0.7843357271095153,ML grid
+8,medium-hot,agent call,0.5044444444444445,ML grid
+8,medium-hot,SMS,0.37666666666666665,ML grid
+8,medium-hot,app push,0.11888888888888889,ML grid
+8,medium-warm,agent call,0.35357142857142854,ML grid
+8,medium-warm,SMS,0.4035714285714286,ML grid
+8,medium-warm,app push,0.24285714285714283,ML grid
+9,high-hot,agent call,0.6558823529411765,ML grid
+9,high-hot,SMS,0.1288235294117647,ML grid
+9,high-hot,app push,0.2152941176470588,ML grid
+9,high-warm,agent call,0.31566265060240967,ML grid
+9,high-warm,SMS,0.3698795180722892,ML grid
+9,high-warm,app push,0.3144578313253012,ML grid
+9,high-cold,agent call,0.018435754189944135,ML grid
+9,high-cold,SMS,0.16396648044692735,ML grid
+9,high-cold,app push,0.8175977653631286,ML grid
+9,medium-hot,agent call,0.5163043478260869,ML grid
+9,medium-hot,SMS,0.37717391304347825,ML grid
+9,medium-hot,app push,0.10652173913043479,ML grid
+9,medium-warm,agent call,0.3880434782608696,ML grid
+9,medium-warm,SMS,0.40869565217391307,ML grid
+9,medium-warm,app push,0.20326086956521738,ML grid
+10,high-hot,agent call,0.71,ML grid
+10,high-hot,SMS,0.12833333333333335,ML grid
+10,high-hot,app push,0.16166666666666668,ML grid
+10,high-warm,agent call,0.33770491803278685,ML grid
+10,high-warm,SMS,0.3241803278688525,ML grid
+10,high-warm,app push,0.33811475409836067,ML grid
+10,high-cold,agent call,0.010435875943000838,ML grid
+10,high-cold,SMS,0.11399832355406539,ML grid
+10,high-cold,app push,0.8755658005029338,ML grid
+10,medium-hot,agent call,0.553,ML grid
+10,medium-hot,SMS,0.35,ML grid
+10,medium-hot,app push,0.097,ML grid
+10,medium-warm,agent call,0.35777777777777775,ML grid
+10,medium-warm,SMS,0.43,ML grid
+10,medium-warm,app push,0.21222222222222223,ML grid
+11,high-hot,agent call,0.717391304347826,ML grid
+11,high-hot,SMS,0.12971014492753624,ML grid
+11,high-hot,app push,0.15289855072463768,ML grid
+11,high-warm,agent call,0.35478260869565215,ML grid
+11,high-warm,SMS,0.30739130434782613,ML grid
+11,high-warm,app push,0.3378260869565217,ML grid
+11,high-cold,agent call,0.012530813475760067,ML grid
+11,high-cold,SMS,0.09124897288414133,ML grid
+11,high-cold,app push,0.8962202136400986,ML grid
+11,medium-hot,agent call,0.5651162790697675,ML grid
+11,medium-hot,SMS,0.32790697674418606,ML grid
+11,medium-hot,app push,0.1069767441860465,ML grid
+11,medium-warm,agent call,0.3375,ML grid
+11,medium-warm,SMS,0.48571428571428577,ML grid
+11,medium-warm,app push,0.17678571428571427,ML grid
+12,high-hot,agent call,0.7666666666666666,ML grid
+12,high-hot,SMS,0.10308641975308641,ML grid
+12,high-hot,app push,0.13024691358024693,ML grid
+12,high-warm,agent call,0.37625000000000003,ML grid
+12,high-warm,SMS,0.3175,ML grid
+12,high-warm,app push,0.30625,ML grid
+12,high-cold,agent call,0.011509591326105089,ML grid
+12,high-cold,SMS,0.09099249374478732,ML grid
+12,high-cold,app push,0.8974979149291077,ML grid
+12,medium-hot,agent call,0.5484375,ML grid
+12,medium-hot,SMS,0.35625,ML grid
+12,medium-hot,app push,0.0953125,ML grid
+12,medium-warm,agent call,0.3573529411764706,ML grid
+12,medium-warm,SMS,0.4742647058823529,ML grid
+12,medium-warm,app push,0.16838235294117648,ML grid
+13,high-hot,agent call,0.7606741573033708,ML grid
+13,high-hot,SMS,0.1101123595505618,ML grid
+13,high-hot,app push,0.12921348314606743,ML grid
+13,high-warm,agent call,0.37411764705882355,ML grid
+13,high-warm,SMS,0.32294117647058823,ML grid
+13,high-warm,app push,0.3029411764705882,ML grid
+13,high-cold,agent call,0.01330612244897959,ML grid
+13,high-cold,SMS,0.06816326530612245,ML grid
+13,high-cold,app push,0.918530612244898,ML grid
+13,medium-hot,agent call,0.55,ML grid
+13,medium-hot,SMS,0.32261904761904764,ML grid
+13,medium-hot,app push,0.12738095238095237,ML grid
+13,medium-warm,agent call,0.35,ML grid
+13,medium-warm,SMS,0.48389830508474574,ML grid
+13,medium-warm,app push,0.16610169491525423,ML grid
+14,high-hot,agent call,0.7736559139784946,ML grid
+14,high-hot,SMS,0.09946236559139784,ML grid
+14,high-hot,app push,0.12688172043010754,ML grid
+14,high-warm,agent call,0.4018918918918919,ML grid
+14,high-warm,SMS,0.3286486486486487,ML grid
+14,high-warm,app push,0.2694594594594595,ML grid
+14,high-cold,agent call,0.015556529360210342,ML grid
+14,high-cold,SMS,0.07532865907099036,ML grid
+14,high-cold,app push,0.9091148115687993,ML grid
+14,medium-hot,agent call,0.55,ML grid
+14,medium-hot,SMS,0.3235294117647059,ML grid
+14,medium-hot,app push,0.1264705882352941,ML grid
+14,medium-warm,agent call,0.3666666666666667,ML grid
+14,medium-warm,SMS,0.45999999999999996,ML grid
+14,medium-warm,app push,0.17333333333333334,ML grid
+15,high-hot,agent call,0.7835294117647058,ML grid
+15,high-hot,SMS,0.09823529411764706,ML grid
+15,high-hot,app push,0.11823529411764706,ML grid
+15,high-warm,agent call,0.4037383177570094,ML grid
+15,high-warm,SMS,0.33294392523364486,ML grid
+15,high-warm,app push,0.2633177570093458,ML grid
+15,high-cold,agent call,0.014003590664272892,ML grid
+15,high-cold,SMS,0.06638240574506284,ML grid
+15,high-cold,app push,0.9196140035906643,ML grid
+15,medium-hot,agent call,0.5422222222222223,ML grid
+15,medium-hot,SMS,0.3411111111111111,ML grid
+15,medium-hot,app push,0.11666666666666667,ML grid
+15,medium-warm,agent call,0.3476190476190476,ML grid
+15,medium-warm,SMS,0.4428571428571429,ML grid
+15,medium-warm,app push,0.20952380952380953,ML grid
+16,high-hot,agent call,0.8152941176470587,ML grid
+16,high-hot,SMS,0.08411764705882353,ML grid
+16,high-hot,app push,0.10058823529411764,ML grid
+16,high-warm,agent call,0.3953815261044177,ML grid
+16,high-warm,SMS,0.3317269076305221,ML grid
+16,high-warm,app push,0.2728915662650603,ML grid
+16,high-cold,agent call,0.013547486033519554,ML grid
+16,high-cold,SMS,0.07113594040968343,ML grid
+16,high-cold,app push,0.9153165735567971,ML grid
+16,medium-hot,agent call,0.532608695652174,ML grid
+16,medium-hot,SMS,0.3782608695652174,ML grid
+16,medium-hot,app push,0.0891304347826087,ML grid
+16,medium-warm,agent call,0.30434782608695654,ML grid
+16,medium-warm,SMS,0.4706521739130435,ML grid
+16,medium-warm,app push,0.225,ML grid
+17,high-hot,agent call,0.8538888888888889,ML grid
+17,high-hot,SMS,0.06666666666666667,ML grid
+17,high-hot,app push,0.07944444444444444,ML grid
+17,high-warm,agent call,0.385655737704918,ML grid
+17,high-warm,SMS,0.35778688524590163,ML grid
+17,high-warm,app push,0.25655737704918036,ML grid
+17,high-cold,agent call,0.011232187761944677,ML grid
+17,high-cold,SMS,0.03880972338642079,ML grid
+17,high-cold,app push,0.9499580888516345,ML grid
+17,medium-hot,agent call,0.5429999999999999,ML grid
+17,medium-hot,SMS,0.361,ML grid
+17,medium-hot,app push,0.096,ML grid
+17,medium-warm,agent call,0.3211111111111111,ML grid
+17,medium-warm,SMS,0.4622222222222222,ML grid
+17,medium-warm,app push,0.21666666666666665,ML grid
+18,high-hot,agent call,0.872463768115942,ML grid
+18,high-hot,SMS,0.04420289855072464,ML grid
+18,high-hot,app push,0.08333333333333334,ML grid
+18,high-warm,agent call,0.34478260869565214,ML grid
+18,high-warm,SMS,0.32956521739130434,ML grid
+18,high-warm,app push,0.32565217391304346,ML grid
+18,high-cold,agent call,0.012407559572719802,ML grid
+18,high-cold,SMS,0.025513557929334428,ML grid
+18,high-cold,app push,0.9620788824979458,ML grid
+18,medium-hot,agent call,0.5534883720930233,ML grid
+18,medium-hot,SMS,0.35232558139534886,ML grid
+18,medium-hot,app push,0.0941860465116279,ML grid
+18,medium-warm,agent call,0.30446428571428574,ML grid
+18,medium-warm,SMS,0.4625,ML grid
+18,medium-warm,app push,0.2330357142857143,ML grid
+19,high-hot,agent call,0.9104938271604939,ML grid
+19,high-hot,SMS,0.03950617283950617,ML grid
+19,high-hot,app push,0.05,ML grid
+19,high-warm,agent call,0.38583333333333336,ML grid
+19,high-warm,SMS,0.32375,ML grid
+19,high-warm,app push,0.29041666666666666,ML grid
+19,high-cold,agent call,0.00738115095913261,ML grid
+19,high-cold,SMS,0.02297748123436197,ML grid
+19,high-cold,app push,0.9696413678065054,ML grid
+19,medium-hot,agent call,0.5453125,ML grid
+19,medium-hot,SMS,0.365625,ML grid
+19,medium-hot,app push,0.0890625,ML grid
+19,medium-warm,agent call,0.3044117647058823,ML grid
+19,medium-warm,SMS,0.45,ML grid
+19,medium-warm,app push,0.24558823529411766,ML grid
+20,high-hot,agent call,0.9168539325842696,ML grid
+20,high-hot,SMS,0.033707865168539325,ML grid
+20,high-hot,app push,0.04943820224719101,ML grid
+20,high-warm,agent call,0.3652941176470588,ML grid
+20,high-warm,SMS,0.32,ML grid
+20,high-warm,app push,0.31470588235294117,ML grid
+20,high-cold,agent call,0.005224489795918367,ML grid
+20,high-cold,SMS,0.028122448979591836,ML grid
+20,high-cold,app push,0.9666530612244898,ML grid
+20,medium-hot,agent call,0.5333333333333333,ML grid
+20,medium-hot,SMS,0.37023809523809526,ML grid
+20,medium-hot,app push,0.09642857142857142,ML grid
+20,medium-warm,agent call,0.3016949152542373,ML grid
+20,medium-warm,SMS,0.4567796610169491,ML grid
+20,medium-warm,app push,0.24152542372881353,ML grid
+21,high-hot,agent call,0.9118279569892473,ML grid
+21,high-hot,SMS,0.03279569892473118,ML grid
+21,high-hot,app push,0.05537634408602151,ML grid
+21,high-warm,agent call,0.35513513513513517,ML grid
+21,high-warm,SMS,0.3262162162162162,ML grid
+21,high-warm,app push,0.31864864864864867,ML grid
+21,high-cold,agent call,0.005302366345311131,ML grid
+21,high-cold,SMS,0.032690622261174404,ML grid
+21,high-cold,app push,0.9620070113935144,ML grid
+21,medium-hot,agent call,0.5754901960784313,ML grid
+21,medium-hot,SMS,0.3607843137254902,ML grid
+21,medium-hot,app push,0.06372549019607843,ML grid
+21,medium-warm,agent call,0.31833333333333336,ML grid
+21,medium-warm,SMS,0.4416666666666667,ML grid
+21,medium-warm,app push,0.24,ML grid
+22,high-hot,agent call,0.9117647058823529,ML grid
+22,high-hot,SMS,0.03588235294117647,ML grid
+22,high-hot,app push,0.05235294117647059,ML grid
+22,high-warm,agent call,0.35023364485981306,ML grid
+22,high-warm,SMS,0.33901869158878506,ML grid
+22,high-warm,app push,0.3107476635514018,ML grid
+22,high-cold,agent call,0.005296229802513465,ML grid
+22,high-cold,SMS,0.034425493716337525,ML grid
+22,high-cold,app push,0.960278276481149,ML grid
+22,medium-hot,agent call,0.5711111111111111,ML grid
+22,medium-hot,SMS,0.3488888888888889,ML grid
+22,medium-hot,app push,0.08,ML grid
+22,medium-warm,agent call,0.3130952380952381,ML grid
+22,medium-warm,SMS,0.45595238095238094,ML grid
+22,medium-warm,app push,0.23095238095238094,ML grid
+23,high-hot,agent call,0.9217647058823528,ML grid
+23,high-hot,SMS,0.033529411764705884,ML grid
+23,high-hot,app push,0.04470588235294118,ML grid
+23,high-warm,agent call,0.33273092369477913,ML grid
+23,high-warm,SMS,0.35040160642570284,ML grid
+23,high-warm,app push,0.3168674698795181,ML grid
+23,high-cold,agent call,0.003677839851024209,ML grid
+23,high-cold,SMS,0.02579143389199255,ML grid
+23,high-cold,app push,0.9705307262569832,ML grid
+23,medium-hot,agent call,0.5739130434782609,ML grid
+23,medium-hot,SMS,0.33369565217391306,ML grid
+23,medium-hot,app push,0.09239130434782608,ML grid
+23,medium-warm,agent call,0.3347826086956522,ML grid
+23,medium-warm,SMS,0.4315217391304348,ML grid
+23,medium-warm,app push,0.23369565217391303,ML grid
+24,high-hot,agent call,0.9072222222222223,ML grid
+24,high-hot,SMS,0.04055555555555555,ML grid
+24,high-hot,app push,0.052222222222222225,ML grid
+24,high-warm,agent call,0.3209016393442623,ML grid
+24,high-warm,SMS,0.35327868852459016,ML grid
+24,high-warm,app push,0.32581967213114754,ML grid
+24,high-cold,agent call,0.0021793797150041912,ML grid
+24,high-cold,SMS,0.019740150880134116,ML grid
+24,high-cold,app push,0.9780804694048617,ML grid
+24,medium-hot,agent call,0.5820000000000001,ML grid
+24,medium-hot,SMS,0.354,ML grid
+24,medium-hot,app push,0.064,ML grid
+24,medium-warm,agent call,0.33222222222222225,ML grid
+24,medium-warm,SMS,0.44666666666666666,ML grid
+24,medium-warm,app push,0.22111111111111112,ML grid
+25,high-hot,agent call,0.9246376811594204,ML grid
+25,high-hot,SMS,0.04057971014492754,ML grid
+25,high-hot,app push,0.03478260869565218,ML grid
+25,high-warm,agent call,0.3082608695652174,ML grid
+25,high-warm,SMS,0.35695652173913045,ML grid
+25,high-warm,app push,0.3347826086956522,ML grid
+25,high-cold,agent call,0.0030402629416598193,ML grid
+25,high-cold,SMS,0.017460969597370583,ML grid
+25,high-cold,app push,0.9794987674609695,ML grid
+25,medium-hot,agent call,0.5825581395348837,ML grid
+25,medium-hot,SMS,0.36279069767441857,ML grid
+25,medium-hot,app push,0.05465116279069767,ML grid
+25,medium-warm,agent call,0.33303571428571427,ML grid
+25,medium-warm,SMS,0.4482142857142857,ML grid
+25,medium-warm,app push,0.21875,ML grid
+26,high-hot,agent call,0.945679012345679,ML grid
+26,high-hot,SMS,0.02777777777777778,ML grid
+26,high-hot,app push,0.026543209876543204,ML grid
+26,high-warm,agent call,0.32208333333333333,ML grid
+26,high-warm,SMS,0.3,ML grid
+26,high-warm,app push,0.3779166666666667,ML grid
+26,high-cold,agent call,0.0028356964136780653,ML grid
+26,high-cold,SMS,0.017222685571309425,ML grid
+26,high-cold,app push,0.9799416180150125,ML grid
+26,medium-hot,agent call,0.5859375,ML grid
+26,medium-hot,SMS,0.3609375,ML grid
+26,medium-hot,app push,0.053125,ML grid
+26,medium-warm,agent call,0.31838235294117645,ML grid
+26,medium-warm,SMS,0.4882352941176471,ML grid
+26,medium-warm,app push,0.19338235294117648,ML grid
+27,high-hot,agent call,0.9337078651685393,ML grid
+27,high-hot,SMS,0.037640449438202245,ML grid
+27,high-hot,app push,0.028651685393258425,ML grid
+27,high-warm,agent call,0.32176470588235295,ML grid
+27,high-warm,SMS,0.29294117647058826,ML grid
+27,high-warm,app push,0.38529411764705884,ML grid
+27,high-cold,agent call,0.002979591836734694,ML grid
+27,high-cold,SMS,0.021632653061224492,ML grid
+27,high-cold,app push,0.9753877551020409,ML grid
+27,medium-hot,agent call,0.6035714285714285,ML grid
+27,medium-hot,SMS,0.35119047619047616,ML grid
+27,medium-hot,app push,0.04523809523809524,ML grid
+27,medium-warm,agent call,0.31949152542372883,ML grid
+27,medium-warm,SMS,0.4728813559322034,ML grid
+27,medium-warm,app push,0.20762711864406783,ML grid
+28,high-hot,agent call,0.9306451612903226,ML grid
+28,high-hot,SMS,0.04623655913978495,ML grid
+28,high-hot,app push,0.023118279569892475,ML grid
+28,high-warm,agent call,0.3035135135135135,ML grid
+28,high-warm,SMS,0.31405405405405407,ML grid
+28,high-warm,app push,0.38243243243243247,ML grid
+28,high-cold,agent call,0.0033304119193689743,ML grid
+28,high-cold,SMS,0.024057843996494303,ML grid
+28,high-cold,app push,0.9726117440841368,ML grid
+28,medium-hot,agent call,0.6411764705882353,ML grid
+28,medium-hot,SMS,0.32745098039215687,ML grid
+28,medium-hot,app push,0.03137254901960784,ML grid
+28,medium-warm,agent call,0.2966666666666667,ML grid
+28,medium-warm,SMS,0.49000000000000005,ML grid
+28,medium-warm,app push,0.21333333333333332,ML grid
+29,high-hot,agent call,0.943529411764706,ML grid
+29,high-hot,SMS,0.03529411764705882,ML grid
+29,high-hot,app push,0.021176470588235293,ML grid
+29,high-warm,agent call,0.2894859813084112,ML grid
+29,high-warm,SMS,0.32616822429906545,ML grid
+29,high-warm,app push,0.38434579439252337,ML grid
+29,high-cold,agent call,0.003635547576301616,ML grid
+29,high-cold,SMS,0.03007181328545781,ML grid
+29,high-cold,app push,0.9662926391382406,ML grid
+29,medium-hot,agent call,0.6222222222222222,ML grid
+29,medium-hot,SMS,0.3277777777777778,ML grid
+29,medium-hot,app push,0.05,ML grid
+29,medium-warm,agent call,0.33095238095238094,ML grid
+29,medium-warm,SMS,0.46785714285714286,ML grid
+29,medium-warm,app push,0.2011904761904762,ML grid
+30,high-hot,agent call,0.9570588235294117,ML grid
+30,high-hot,SMS,0.027058823529411764,ML grid
+30,high-hot,app push,0.01588235294117647,ML grid
+30,high-warm,agent call,0.2901606425702811,ML grid
+30,high-warm,SMS,0.3216867469879518,ML grid
+30,high-warm,app push,0.3881526104417671,ML grid
+30,high-cold,agent call,0.0033054003724394786,ML grid
+30,high-cold,SMS,0.027607076350093112,ML grid
+30,high-cold,app push,0.9690875232774674,ML grid
+30,medium-hot,agent call,0.6304347826086956,ML grid
+30,medium-hot,SMS,0.3173913043478261,ML grid
+30,medium-hot,app push,0.05217391304347826,ML grid
+30,medium-warm,agent call,0.3010869565217391,ML grid
+30,medium-warm,SMS,0.4902173913043478,ML grid
+30,medium-warm,app push,0.20869565217391303,ML grid
+31,high-hot,agent call,0.9644444444444444,ML grid
+31,high-hot,SMS,0.02222222222222222,ML grid
+31,high-hot,app push,0.013333333333333332,ML grid
+31,high-warm,agent call,0.28688524590163933,ML grid
+31,high-warm,SMS,0.30532786885245905,ML grid
+31,high-warm,app push,0.4077868852459017,ML grid
+31,high-cold,agent call,0.00297569153394803,ML grid
+31,high-cold,SMS,0.019949706621961442,ML grid
+31,high-cold,app push,0.9770746018440905,ML grid
+31,medium-hot,agent call,0.625,ML grid
+31,medium-hot,SMS,0.33399999999999996,ML grid
+31,medium-hot,app push,0.041,ML grid
+31,medium-warm,agent call,0.3011111111111111,ML grid
+31,medium-warm,SMS,0.47333333333333333,ML grid
+31,medium-warm,app push,0.22555555555555556,ML grid
+32,high-hot,agent call,0.955072463768116,ML grid
+32,high-hot,SMS,0.03115942028985507,ML grid
+32,high-hot,app push,0.013768115942028985,ML grid
+32,high-warm,agent call,0.29391304347826086,ML grid
+32,high-warm,SMS,0.31695652173913047,ML grid
+32,high-warm,app push,0.38913043478260867,ML grid
+32,high-cold,agent call,0.0024239934264585045,ML grid
+32,high-cold,SMS,0.01922760887428102,ML grid
+32,high-cold,app push,0.9783483976992604,ML grid
+32,medium-hot,agent call,0.6453488372093024,ML grid
+32,medium-hot,SMS,0.3104651162790698,ML grid
+32,medium-hot,app push,0.044186046511627906,ML grid
+32,medium-warm,agent call,0.30357142857142855,ML grid
+32,medium-warm,SMS,0.47232142857142856,ML grid
+32,medium-warm,app push,0.2241071428571429,ML grid
+33,high-hot,agent call,0.961046511627907,ML grid
+33,high-hot,SMS,0.023255813953488372,ML grid
+33,high-hot,app push,0.015697674418604653,ML grid
+33,high-warm,agent call,0.26476190476190475,ML grid
+33,high-warm,SMS,0.3319047619047619,ML grid
+33,high-warm,app push,0.4033333333333333,ML grid
+33,high-cold,agent call,0.0029436152570480926,ML grid
+33,high-cold,SMS,0.015920398009950248,ML grid
+33,high-cold,app push,0.9811359867330017,ML grid
+33,medium-hot,agent call,0.6815789473684211,ML grid
+33,medium-hot,SMS,0.28421052631578947,ML grid
+33,medium-hot,app push,0.03421052631578947,ML grid
+33,medium-warm,agent call,0.31630434782608696,ML grid
+33,medium-warm,SMS,0.46630434782608693,ML grid
+33,medium-warm,app push,0.21739130434782608,ML grid
+34,high-hot,agent call,0.9647058823529411,ML grid
+34,high-hot,SMS,0.023529411764705882,ML grid
+34,high-hot,app push,0.011764705882352941,ML grid
+34,high-warm,agent call,0.246,ML grid
+34,high-warm,SMS,0.3285,ML grid
+34,high-warm,app push,0.4255,ML grid
+34,high-cold,agent call,0.0026468155500413565,ML grid
+34,high-cold,SMS,0.016790736145574855,ML grid
+34,high-cold,app push,0.9805624483043838,ML grid
+34,medium-hot,agent call,0.698936170212766,ML grid
+34,medium-hot,SMS,0.26914893617021274,ML grid
+34,medium-hot,app push,0.03191489361702128,ML grid
+34,medium-warm,agent call,0.3389830508474576,ML grid
+34,medium-warm,SMS,0.46355932203389827,ML grid
+34,medium-warm,app push,0.19745762711864406,ML grid
+35,high-hot,agent call,0.9719101123595506,ML grid
+35,high-hot,SMS,0.015168539325842695,ML grid
+35,high-hot,app push,0.01292134831460674,ML grid
+35,high-warm,agent call,0.27752808988764044,ML grid
+35,high-warm,SMS,0.3325842696629214,ML grid
+35,high-warm,app push,0.3898876404494382,ML grid
+35,high-cold,agent call,0.003135313531353135,ML grid
+35,high-cold,SMS,0.01802805280528053,ML grid
+35,high-cold,app push,0.9788366336633663,ML grid
+35,medium-hot,agent call,0.7115384615384615,ML grid
+35,medium-hot,SMS,0.2653846153846154,ML grid
+35,medium-hot,app push,0.023076923076923078,ML grid
+35,medium-warm,agent call,0.2971830985915493,ML grid
+35,medium-warm,SMS,0.5077464788732394,ML grid
+35,medium-warm,app push,0.19507042253521126,ML grid
+0,high-hot,agent call,0.3,pipeline
+0,high-hot,SMS,0.33571428571428574,pipeline
+0,high-hot,app push,0.36428571428571427,pipeline
+0,high-warm,agent call,0.33288288288288287,pipeline
+0,high-warm,SMS,0.33378378378378376,pipeline
+0,high-warm,app push,0.33333333333333337,pipeline
+0,high-cold,agent call,0.3354679802955665,pipeline
+0,high-cold,SMS,0.3396551724137931,pipeline
+0,high-cold,app push,0.32487684729064037,pipeline
+0,medium-hot,agent call,0.2642857142857143,pipeline
+0,medium-hot,SMS,0.3714285714285714,pipeline
+0,medium-hot,app push,0.36428571428571427,pipeline
+0,medium-warm,agent call,0.3324742268041237,pipeline
+0,medium-warm,SMS,0.3268041237113402,pipeline
+0,medium-warm,app push,0.3407216494845361,pipeline
+0,medium-cold,agent call,0.3342696629213483,pipeline
+0,medium-cold,SMS,0.3306741573033708,pipeline
+0,medium-cold,app push,0.3350561797752809,pipeline
+1,high-hot,agent call,0.33799999999999997,pipeline
+1,high-hot,SMS,0.366,pipeline
+1,high-hot,app push,0.296,pipeline
+1,high-warm,agent call,0.3289473684210526,pipeline
+1,high-warm,SMS,0.3425438596491228,pipeline
+1,high-warm,app push,0.3285087719298246,pipeline
+1,high-cold,agent call,0.33939597315436243,pipeline
+1,high-cold,SMS,0.33248322147651005,pipeline
+1,high-cold,app push,0.3281208053691275,pipeline
+1,medium-hot,agent call,0.3,pipeline
+1,medium-hot,SMS,0.37,pipeline
+1,medium-hot,app push,0.32999999999999996,pipeline
+1,medium-warm,agent call,0.34415584415584416,pipeline
+1,medium-warm,SMS,0.33571428571428574,pipeline
+1,medium-warm,app push,0.32012987012987015,pipeline
+1,medium-cold,agent call,0.33175803402646503,pipeline
+1,medium-cold,SMS,0.340359168241966,pipeline
+1,medium-cold,app push,0.327882797731569,pipeline
+2,high-hot,agent call,0.3484848484848485,pipeline
+2,high-hot,SMS,0.33484848484848484,pipeline
+2,high-hot,app push,0.31666666666666665,pipeline
+2,high-warm,agent call,0.3296428571428571,pipeline
+2,high-warm,SMS,0.32999999999999996,pipeline
+2,high-warm,app push,0.34035714285714286,pipeline
+2,high-cold,agent call,0.33148907103825137,pipeline
+2,high-cold,SMS,0.3359289617486339,pipeline
+2,high-cold,app push,0.3325819672131147,pipeline
+2,medium-hot,agent call,0.275,pipeline
+2,medium-hot,SMS,0.3583333333333333,pipeline
+2,medium-hot,app push,0.36666666666666664,pipeline
+2,medium-warm,agent call,0.3388888888888889,pipeline
+2,medium-warm,SMS,0.32474747474747473,pipeline
+2,medium-warm,app push,0.33636363636363636,pipeline
+2,medium-cold,agent call,0.33418367346938777,pipeline
+2,medium-cold,SMS,0.33346938775510204,pipeline
+2,medium-cold,app push,0.3323469387755102,pipeline
+3,high-hot,agent call,0.35454545454545455,pipeline
+3,high-hot,SMS,0.2863636363636364,pipeline
+3,high-hot,app push,0.35909090909090907,pipeline
+3,high-warm,agent call,0.3398648648648649,pipeline
+3,high-warm,SMS,0.26554054054054055,pipeline
+3,high-warm,app push,0.3945945945945946,pipeline
+3,high-cold,agent call,0.2869349503858875,pipeline
+3,high-cold,SMS,0.2608048511576626,pipeline
+3,high-cold,app push,0.4522601984564498,pipeline
+3,medium-hot,agent call,0.325,pipeline
+3,medium-hot,SMS,0.325,pipeline
+3,medium-hot,app push,0.35,pipeline
+3,medium-warm,agent call,0.37413793103448273,pipeline
+3,medium-warm,SMS,0.44482758620689655,pipeline
+3,medium-warm,app push,0.1810344827586207,pipeline
+3,medium-cold,agent call,0.17616407982261642,pipeline
+3,medium-cold,SMS,0.48059866962305986,pipeline
+3,medium-cold,app push,0.3432372505543237,pipeline
+4,high-hot,agent call,0.4346153846153847,pipeline
+4,high-hot,SMS,0.24038461538461536,pipeline
+4,high-hot,app push,0.325,pipeline
+4,high-warm,agent call,0.30454545454545456,pipeline
+4,high-warm,SMS,0.29545454545454547,pipeline
+4,high-warm,app push,0.4,pipeline
+4,high-cold,agent call,0.23127615062761508,pipeline
+4,high-cold,SMS,0.3257845188284519,pipeline
+4,high-cold,app push,0.4429393305439331,pipeline
+4,medium-hot,agent call,0.39285714285714285,pipeline
+4,medium-hot,SMS,0.3571428571428571,pipeline
+4,medium-hot,app push,0.25,pipeline
+4,medium-warm,agent call,0.33235294117647063,pipeline
+4,medium-warm,SMS,0.43235294117647055,pipeline
+4,medium-warm,app push,0.23529411764705882,pipeline
+4,medium-cold,agent call,0.22347931873479315,pipeline
+4,medium-cold,SMS,0.5020681265206812,pipeline
+4,medium-cold,app push,0.2744525547445255,pipeline
+5,high-hot,agent call,0.5633333333333332,pipeline
+5,high-hot,SMS,0.18333333333333332,pipeline
+5,high-hot,app push,0.2533333333333333,pipeline
+5,high-warm,agent call,0.274025974025974,pipeline
+5,high-warm,SMS,0.2681818181818182,pipeline
+5,high-warm,app push,0.45779220779220775,pipeline
+5,high-cold,agent call,0.14537037037037037,pipeline
+5,high-cold,SMS,0.3257201646090535,pipeline
+5,high-cold,app push,0.5289094650205761,pipeline
+5,medium-hot,agent call,0.325,pipeline
+5,medium-hot,SMS,0.45,pipeline
+5,medium-hot,app push,0.225,pipeline
+5,medium-warm,agent call,0.2990566037735849,pipeline
+5,medium-warm,SMS,0.5037735849056604,pipeline
+5,medium-warm,app push,0.1971698113207547,pipeline
+5,medium-cold,agent call,0.19615384615384618,pipeline
+5,medium-cold,SMS,0.5434065934065935,pipeline
+5,medium-cold,app push,0.26043956043956046,pipeline
+6,high-hot,agent call,0.5652777777777778,pipeline
+6,high-hot,SMS,0.18333333333333332,pipeline
+6,high-hot,app push,0.2513888888888889,pipeline
+6,high-warm,agent call,0.22653061224489796,pipeline
+6,high-warm,SMS,0.25918367346938775,pipeline
+6,high-warm,app push,0.5142857142857143,pipeline
+6,high-cold,agent call,0.1688235294117647,pipeline
+6,high-cold,SMS,0.37607843137254904,pipeline
+6,high-cold,app push,0.45509803921568626,pipeline
+6,medium-hot,agent call,0.425,pipeline
+6,medium-hot,SMS,0.45,pipeline
+6,medium-hot,app push,0.125,pipeline
+6,medium-warm,agent call,0.28604651162790695,pipeline
+6,medium-warm,SMS,0.46395348837209305,pipeline
+6,medium-warm,app push,0.25,pipeline
+6,medium-cold,agent call,0.21791907514450867,pipeline
+6,medium-cold,SMS,0.488728323699422,pipeline
+6,medium-cold,app push,0.29335260115606937,pipeline
+7,high-hot,agent call,0.5303571428571429,pipeline
+7,high-hot,SMS,0.27142857142857146,pipeline
+7,high-hot,app push,0.19821428571428573,pipeline
+7,high-warm,agent call,0.2972972972972973,pipeline
+7,high-warm,SMS,0.23693693693693696,pipeline
+7,high-warm,app push,0.4657657657657658,pipeline
+7,high-cold,agent call,0.12616995073891626,pipeline
+7,high-cold,SMS,0.31225369458128077,pipeline
+7,high-cold,app push,0.5615763546798029,pipeline
+7,medium-hot,agent call,0.3571428571428571,pipeline
+7,medium-hot,SMS,0.3857142857142857,pipeline
+7,medium-hot,app push,0.2571428571428571,pipeline
+7,medium-warm,agent call,0.3077319587628866,pipeline
+7,medium-warm,SMS,0.43092783505154636,pipeline
+7,medium-warm,app push,0.261340206185567,pipeline
+7,medium-cold,agent call,0.21797752808988763,pipeline
+7,medium-cold,SMS,0.4720224719101124,pipeline
+7,medium-cold,app push,0.31,pipeline
+8,high-hot,agent call,0.528,pipeline
+8,high-hot,SMS,0.26,pipeline
+8,high-hot,app push,0.21200000000000002,pipeline
+8,high-warm,agent call,0.31271929824561406,pipeline
+8,high-warm,SMS,0.2513157894736842,pipeline
+8,high-warm,app push,0.4359649122807017,pipeline
+8,high-cold,agent call,0.10798657718120805,pipeline
+8,high-cold,SMS,0.2697986577181208,pipeline
+8,high-cold,app push,0.6222147651006711,pipeline
+8,medium-hot,agent call,0.395,pipeline
+8,medium-hot,SMS,0.39,pipeline
+8,medium-hot,app push,0.215,pipeline
+8,medium-warm,agent call,0.3207792207792208,pipeline
+8,medium-warm,SMS,0.40844155844155844,pipeline
+8,medium-warm,app push,0.2707792207792208,pipeline
+8,medium-cold,agent call,0.2600189035916824,pipeline
+8,medium-cold,SMS,0.4339319470699433,pipeline
+8,medium-cold,app push,0.3060491493383743,pipeline
+9,high-hot,agent call,0.6,pipeline
+9,high-hot,SMS,0.20303030303030303,pipeline
+9,high-hot,app push,0.19696969696969696,pipeline
+9,high-warm,agent call,0.3003571428571429,pipeline
+9,high-warm,SMS,0.2625,pipeline
+9,high-warm,app push,0.43714285714285717,pipeline
+9,high-cold,agent call,0.09030054644808744,pipeline
+9,high-cold,SMS,0.19364754098360654,pipeline
+9,high-cold,app push,0.716051912568306,pipeline
+9,medium-hot,agent call,0.475,pipeline
+9,medium-hot,SMS,0.3,pipeline
+9,medium-hot,app push,0.225,pipeline
+9,medium-warm,agent call,0.40151515151515155,pipeline
+9,medium-warm,SMS,0.3742424242424242,pipeline
+9,medium-warm,app push,0.22424242424242422,pipeline
+9,medium-cold,agent call,0.2757142857142857,pipeline
+9,medium-cold,SMS,0.4229591836734694,pipeline
+9,medium-cold,app push,0.3013265306122449,pipeline
+10,high-hot,agent call,0.5893939393939394,pipeline
+10,high-hot,SMS,0.23181818181818184,pipeline
+10,high-hot,app push,0.17878787878787877,pipeline
+10,high-warm,agent call,0.3202702702702703,pipeline
+10,high-warm,SMS,0.2648648648648649,pipeline
+10,high-warm,app push,0.4148648648648649,pipeline
+10,high-cold,agent call,0.06968026460859977,pipeline
+10,high-cold,SMS,0.16163175303197355,pipeline
+10,high-cold,app push,0.7686879823594267,pipeline
+10,medium-hot,agent call,0.4166666666666667,pipeline
+10,medium-hot,SMS,0.3333333333333333,pipeline
+10,medium-hot,app push,0.25,pipeline
+10,medium-warm,agent call,0.38275862068965516,pipeline
+10,medium-warm,SMS,0.4206896551724138,pipeline
+10,medium-warm,app push,0.19655172413793104,pipeline
+10,medium-cold,agent call,0.27439024390243905,pipeline
+10,medium-cold,SMS,0.41529933481153,pipeline
+10,medium-cold,app push,0.31031042128603104,pipeline
+11,high-hot,agent call,0.675,pipeline
+11,high-hot,SMS,0.19038461538461537,pipeline
+11,high-hot,app push,0.13461538461538464,pipeline
+11,high-warm,agent call,0.328030303030303,pipeline
+11,high-warm,SMS,0.28863636363636364,pipeline
+11,high-warm,app push,0.3833333333333333,pipeline
+11,high-cold,agent call,0.06093096234309623,pipeline
+11,high-cold,SMS,0.11663179916317992,pipeline
+11,high-cold,app push,0.8224372384937239,pipeline
+11,medium-hot,agent call,0.41428571428571426,pipeline
+11,medium-hot,SMS,0.3142857142857143,pipeline
+11,medium-hot,app push,0.2714285714285714,pipeline
+11,medium-warm,agent call,0.36176470588235293,pipeline
+11,medium-warm,SMS,0.4602941176470588,pipeline
+11,medium-warm,app push,0.17794117647058824,pipeline
+11,medium-cold,agent call,0.2839416058394161,pipeline
+11,medium-cold,SMS,0.3937956204379562,pipeline
+11,medium-cold,app push,0.32226277372262774,pipeline
+12,high-hot,agent call,0.6783333333333333,pipeline
+12,high-hot,SMS,0.1983333333333333,pipeline
+12,high-hot,app push,0.12333333333333334,pipeline
+12,high-warm,agent call,0.35714285714285715,pipeline
+12,high-warm,SMS,0.2701298701298701,pipeline
+12,high-warm,app push,0.3727272727272727,pipeline
+12,high-cold,agent call,0.058024691358024696,pipeline
+12,high-cold,SMS,0.0809670781893004,pipeline
+12,high-cold,app push,0.8610082304526749,pipeline
+12,medium-hot,agent call,0.375,pipeline
+12,medium-hot,SMS,0.45,pipeline
+12,medium-hot,app push,0.175,pipeline
+12,medium-warm,agent call,0.38679245283018865,pipeline
+12,medium-warm,SMS,0.44245283018867926,pipeline
+12,medium-warm,app push,0.17075471698113207,pipeline
+12,medium-cold,agent call,0.31923076923076926,pipeline
+12,medium-cold,SMS,0.3635989010989011,pipeline
+12,medium-cold,app push,0.31717032967032965,pipeline
+13,high-hot,agent call,0.6763888888888889,pipeline
+13,high-hot,SMS,0.21666666666666665,pipeline
+13,high-hot,app push,0.10694444444444444,pipeline
+13,high-warm,agent call,0.3183673469387755,pipeline
+13,high-warm,SMS,0.29795918367346935,pipeline
+13,high-warm,app push,0.3836734693877551,pipeline
+13,high-cold,agent call,0.06098039215686275,pipeline
+13,high-cold,SMS,0.08995098039215686,pipeline
+13,high-cold,app push,0.8490686274509803,pipeline
+13,medium-hot,agent call,0.4666666666666666,pipeline
+13,medium-hot,SMS,0.3333333333333333,pipeline
+13,medium-hot,app push,0.2,pipeline
+13,medium-warm,agent call,0.41395348837209306,pipeline
+13,medium-warm,SMS,0.436046511627907,pipeline
+13,medium-warm,app push,0.15,pipeline
+13,medium-cold,agent call,0.31416184971098265,pipeline
+13,medium-cold,SMS,0.3667630057803468,pipeline
+13,medium-cold,app push,0.3190751445086705,pipeline
+14,high-hot,agent call,0.6696428571428571,pipeline
+14,high-hot,SMS,0.21071428571428572,pipeline
+14,high-hot,app push,0.11964285714285713,pipeline
+14,high-warm,agent call,0.3243243243243243,pipeline
+14,high-warm,SMS,0.29414414414414414,pipeline
+14,high-warm,app push,0.3815315315315315,pipeline
+14,high-cold,agent call,0.06551724137931034,pipeline
+14,high-cold,SMS,0.09476600985221675,pipeline
+14,high-cold,app push,0.8397167487684729,pipeline
+14,medium-hot,agent call,0.42142857142857143,pipeline
+14,medium-hot,SMS,0.2928571428571428,pipeline
+14,medium-hot,app push,0.2857142857142857,pipeline
+14,medium-warm,agent call,0.38762886597938145,pipeline
+14,medium-warm,SMS,0.4443298969072165,pipeline
+14,medium-warm,app push,0.16804123711340208,pipeline
+14,medium-cold,agent call,0.30044943820224723,pipeline
+14,medium-cold,SMS,0.39910112359550565,pipeline
+14,medium-cold,app push,0.30044943820224723,pipeline
+15,high-hot,agent call,0.738,pipeline
+15,high-hot,SMS,0.18,pipeline
+15,high-hot,app push,0.082,pipeline
+15,high-warm,agent call,0.3083333333333333,pipeline
+15,high-warm,SMS,0.2771929824561404,pipeline
+15,high-warm,app push,0.41447368421052627,pipeline
+15,high-cold,agent call,0.033758389261744966,pipeline
+15,high-cold,SMS,0.07959731543624161,pipeline
+15,high-cold,app push,0.8866442953020135,pipeline
+15,medium-hot,agent call,0.465,pipeline
+15,medium-hot,SMS,0.29500000000000004,pipeline
+15,medium-hot,app push,0.24,pipeline
+15,medium-warm,agent call,0.3662337662337662,pipeline
+15,medium-warm,SMS,0.4636363636363637,pipeline
+15,medium-warm,app push,0.17012987012987013,pipeline
+15,medium-cold,agent call,0.2948015122873346,pipeline
+15,medium-cold,SMS,0.41672967863894134,pipeline
+15,medium-cold,app push,0.288468809073724,pipeline
+16,high-hot,agent call,0.7696969696969698,pipeline
+16,high-hot,SMS,0.16818181818181818,pipeline
+16,high-hot,app push,0.06212121212121212,pipeline
+16,high-warm,agent call,0.31,pipeline
+16,high-warm,SMS,0.27785714285714286,pipeline
+16,high-warm,app push,0.4121428571428571,pipeline
+16,high-cold,agent call,0.03183060109289618,pipeline
+16,high-cold,SMS,0.08401639344262295,pipeline
+16,high-cold,app push,0.8841530054644808,pipeline
+16,medium-hot,agent call,0.4583333333333333,pipeline
+16,medium-hot,SMS,0.29166666666666663,pipeline
+16,medium-hot,app push,0.25,pipeline
+16,medium-warm,agent call,0.352020202020202,pipeline
+16,medium-warm,SMS,0.46818181818181814,pipeline
+16,medium-warm,app push,0.1797979797979798,pipeline
+16,medium-cold,agent call,0.2975510204081633,pipeline
+16,medium-cold,SMS,0.4068367346938776,pipeline
+16,medium-cold,app push,0.2956122448979592,pipeline
+17,high-hot,agent call,0.7287878787878788,pipeline
+17,high-hot,SMS,0.16818181818181818,pipeline
+17,high-hot,app push,0.10303030303030303,pipeline
+17,high-warm,agent call,0.2621621621621622,pipeline
+17,high-warm,SMS,0.2885135135135135,pipeline
+17,high-warm,app push,0.4493243243243243,pipeline
+17,high-cold,agent call,0.023042998897464168,pipeline
+17,high-cold,SMS,0.07447629547960308,pipeline
+17,high-cold,app push,0.9024807056229328,pipeline
+17,medium-hot,agent call,0.5083333333333333,pipeline
+17,medium-hot,SMS,0.3416666666666667,pipeline
+17,medium-hot,app push,0.15,pipeline
+17,medium-warm,agent call,0.33793103448275863,pipeline
+17,medium-warm,SMS,0.47413793103448276,pipeline
+17,medium-warm,app push,0.1879310344827586,pipeline
+17,medium-cold,agent call,0.257649667405765,pipeline
+17,medium-cold,SMS,0.44656319290465635,pipeline
+17,medium-cold,app push,0.2957871396895787,pipeline
+18,high-hot,agent call,0.7288461538461538,pipeline
+18,high-hot,SMS,0.18653846153846154,pipeline
+18,high-hot,app push,0.08461538461538462,pipeline
+18,high-warm,agent call,0.2893939393939394,pipeline
+18,high-warm,SMS,0.2909090909090909,pipeline
+18,high-warm,app push,0.41969696969696973,pipeline
+18,high-cold,agent call,0.016004184100418407,pipeline
+18,high-cold,SMS,0.05538702928870293,pipeline
+18,high-cold,app push,0.9286087866108786,pipeline
+18,medium-hot,agent call,0.4928571428571429,pipeline
+18,medium-hot,SMS,0.32857142857142857,pipeline
+18,medium-hot,app push,0.17857142857142855,pipeline
+18,medium-warm,agent call,0.33676470588235297,pipeline
+18,medium-warm,SMS,0.47205882352941175,pipeline
+18,medium-warm,app push,0.1911764705882353,pipeline
+18,medium-cold,agent call,0.25291970802919705,pipeline
+18,medium-cold,SMS,0.42481751824817515,pipeline
+18,medium-cold,app push,0.32226277372262774,pipeline
+19,high-hot,agent call,0.775,pipeline
+19,high-hot,SMS,0.155,pipeline
+19,high-hot,app push,0.06999999999999999,pipeline
+19,high-warm,agent call,0.2571428571428572,pipeline
+19,high-warm,SMS,0.2792207792207792,pipeline
+19,high-warm,app push,0.4636363636363637,pipeline
+19,high-cold,agent call,0.009825102880658436,pipeline
+19,high-cold,SMS,0.04686213991769547,pipeline
+19,high-cold,app push,0.9433127572016462,pipeline
+19,medium-hot,agent call,0.4875,pipeline
+19,medium-hot,SMS,0.3,pipeline
+19,medium-hot,app push,0.2125,pipeline
+19,medium-warm,agent call,0.3509433962264151,pipeline
+19,medium-warm,SMS,0.49905660377358496,pipeline
+19,medium-warm,app push,0.15,pipeline
+19,medium-cold,agent call,0.2037087912087912,pipeline
+19,medium-cold,SMS,0.4281593406593407,pipeline
+19,medium-cold,app push,0.3681318681318681,pipeline
+20,high-hot,agent call,0.773611111111111,pipeline
+20,high-hot,SMS,0.15,pipeline
+20,high-hot,app push,0.07638888888888888,pipeline
+20,high-warm,agent call,0.2306122448979592,pipeline
+20,high-warm,SMS,0.30204081632653057,pipeline
+20,high-warm,app push,0.46734693877551015,pipeline
+20,high-cold,agent call,0.01142156862745098,pipeline
+20,high-cold,SMS,0.045245098039215684,pipeline
+20,high-cold,app push,0.9433333333333334,pipeline
+20,medium-hot,agent call,0.475,pipeline
+20,medium-hot,SMS,0.3166666666666667,pipeline
+20,medium-hot,app push,0.20833333333333334,pipeline
+20,medium-warm,agent call,0.38372093023255816,pipeline
+20,medium-warm,SMS,0.4674418604651163,pipeline
+20,medium-warm,app push,0.14883720930232558,pipeline
+20,medium-cold,agent call,0.19465317919075145,pipeline
+20,medium-cold,SMS,0.42369942196531796,pipeline
+20,medium-cold,app push,0.3816473988439307,pipeline
+21,high-hot,agent call,0.7732142857142856,pipeline
+21,high-hot,SMS,0.15535714285714286,pipeline
+21,high-hot,app push,0.07142857142857142,pipeline
+21,high-warm,agent call,0.24144144144144147,pipeline
+21,high-warm,SMS,0.2734234234234234,pipeline
+21,high-warm,app push,0.4851351351351352,pipeline
+21,high-cold,agent call,0.013854679802955665,pipeline
+21,high-cold,SMS,0.05197044334975369,pipeline
+21,high-cold,app push,0.9341748768472906,pipeline
+21,medium-hot,agent call,0.5285714285714286,pipeline
+21,medium-hot,SMS,0.2928571428571428,pipeline
+21,medium-hot,app push,0.17857142857142855,pipeline
+21,medium-warm,agent call,0.3324742268041237,pipeline
+21,medium-warm,SMS,0.4907216494845361,pipeline
+21,medium-warm,app push,0.1768041237113402,pipeline
+21,medium-cold,agent call,0.1807865168539326,pipeline
+21,medium-cold,SMS,0.45191011235955053,pipeline
+21,medium-cold,app push,0.36730337078651687,pipeline
+22,high-hot,agent call,0.796,pipeline
+22,high-hot,SMS,0.136,pipeline
+22,high-hot,app push,0.068,pipeline
+22,high-warm,agent call,0.26228070175438595,pipeline
+22,high-warm,SMS,0.28421052631578947,pipeline
+22,high-warm,app push,0.4535087719298246,pipeline
+22,high-cold,agent call,0.012147651006711408,pipeline
+22,high-cold,SMS,0.0540268456375839,pipeline
+22,high-cold,app push,0.9338255033557047,pipeline
+22,medium-hot,agent call,0.495,pipeline
+22,medium-hot,SMS,0.31,pipeline
+22,medium-hot,app push,0.195,pipeline
+22,medium-warm,agent call,0.3435064935064935,pipeline
+22,medium-warm,SMS,0.4837662337662338,pipeline
+22,medium-warm,app push,0.17272727272727273,pipeline
+22,medium-cold,agent call,0.17466918714555765,pipeline
+22,medium-cold,SMS,0.4831758034026465,pipeline
+22,medium-cold,app push,0.34215500945179583,pipeline
+23,high-hot,agent call,0.8030303030303031,pipeline
+23,high-hot,SMS,0.11212121212121214,pipeline
+23,high-hot,app push,0.08484848484848484,pipeline
+23,high-warm,agent call,0.2521428571428571,pipeline
+23,high-warm,SMS,0.29964285714285716,pipeline
+23,high-warm,app push,0.4482142857142858,pipeline
+23,high-cold,agent call,0.014959016393442623,pipeline
+23,high-cold,SMS,0.06591530054644809,pipeline
+23,high-cold,app push,0.9191256830601093,pipeline
+23,medium-hot,agent call,0.4583333333333333,pipeline
+23,medium-hot,SMS,0.25833333333333336,pipeline
+23,medium-hot,app push,0.2833333333333333,pipeline
+23,medium-warm,agent call,0.33434343434343433,pipeline
+23,medium-warm,SMS,0.4808080808080808,pipeline
+23,medium-warm,app push,0.18484848484848485,pipeline
+23,medium-cold,agent call,0.16459183673469388,pipeline
+23,medium-cold,SMS,0.5162244897959184,pipeline
+23,medium-cold,app push,0.31918367346938775,pipeline
+24,high-hot,agent call,0.7924242424242425,pipeline
+24,high-hot,SMS,0.14090909090909093,pipeline
+24,high-hot,app push,0.06666666666666668,pipeline
+24,high-warm,agent call,0.23986486486486486,pipeline
+24,high-warm,SMS,0.32837837837837835,pipeline
+24,high-warm,app push,0.43175675675675673,pipeline
+24,high-cold,agent call,0.009095920617420067,pipeline
+24,high-cold,SMS,0.05738699007717751,pipeline
+24,high-cold,app push,0.9335170893054026,pipeline
+24,medium-hot,agent call,0.4583333333333333,pipeline
+24,medium-hot,SMS,0.29166666666666663,pipeline
+24,medium-hot,app push,0.25,pipeline
+24,medium-warm,agent call,0.3706896551724138,pipeline
+24,medium-warm,SMS,0.4672413793103448,pipeline
+24,medium-warm,app push,0.16206896551724137,pipeline
+24,medium-cold,agent call,0.14323725055432374,pipeline
+24,medium-cold,SMS,0.5149667405764966,pipeline
+24,medium-cold,app push,0.3417960088691796,pipeline
+25,high-hot,agent call,0.823076923076923,pipeline
+25,high-hot,SMS,0.11153846153846154,pipeline
+25,high-hot,app push,0.06538461538461539,pipeline
+25,high-warm,agent call,0.2333333333333333,pipeline
+25,high-warm,SMS,0.3143939393939394,pipeline
+25,high-warm,app push,0.45227272727272727,pipeline
+25,high-cold,agent call,0.00805439330543933,pipeline
+25,high-cold,SMS,0.07050209205020921,pipeline
+25,high-cold,app push,0.9214435146443515,pipeline
+25,medium-hot,agent call,0.5071428571428571,pipeline
+25,medium-hot,SMS,0.3,pipeline
+25,medium-hot,app push,0.19285714285714284,pipeline
+25,medium-warm,agent call,0.3602941176470588,pipeline
+25,medium-warm,SMS,0.47352941176470587,pipeline
+25,medium-warm,app push,0.16617647058823531,pipeline
+25,medium-cold,agent call,0.14416058394160586,pipeline
+25,medium-cold,SMS,0.5287104622871046,pipeline
+25,medium-cold,app push,0.32712895377128953,pipeline
+26,high-hot,agent call,0.8366666666666667,pipeline
+26,high-hot,SMS,0.08666666666666667,pipeline
+26,high-hot,app push,0.07666666666666666,pipeline
+26,high-warm,agent call,0.2824675324675324,pipeline
+26,high-warm,SMS,0.3331168831168831,pipeline
+26,high-warm,app push,0.38441558441558443,pipeline
+26,high-cold,agent call,0.007716049382716049,pipeline
+26,high-cold,SMS,0.054475308641975306,pipeline
+26,high-cold,app push,0.9378086419753087,pipeline
+26,medium-hot,agent call,0.4625,pipeline
+26,medium-hot,SMS,0.3625,pipeline
+26,medium-hot,app push,0.175,pipeline
+26,medium-warm,agent call,0.31886792452830187,pipeline
+26,medium-warm,SMS,0.5018867924528302,pipeline
+26,medium-warm,app push,0.17924528301886794,pipeline
+26,medium-cold,agent call,0.1614010989010989,pipeline
+26,medium-cold,SMS,0.5199175824175823,pipeline
+26,medium-cold,app push,0.3186813186813187,pipeline
+27,high-hot,agent call,0.8222222222222222,pipeline
+27,high-hot,SMS,0.11527777777777777,pipeline
+27,high-hot,app push,0.0625,pipeline
+27,high-warm,agent call,0.2785714285714286,pipeline
+27,high-warm,SMS,0.3193877551020408,pipeline
+27,high-warm,app push,0.4020408163265306,pipeline
+27,high-cold,agent call,0.0062254901960784315,pipeline
+27,high-cold,SMS,0.04980392156862745,pipeline
+27,high-cold,app push,0.9439705882352941,pipeline
+27,medium-hot,agent call,0.5,pipeline
+27,medium-hot,SMS,0.31666666666666665,pipeline
+27,medium-hot,app push,0.18333333333333332,pipeline
+27,medium-warm,agent call,0.3395348837209302,pipeline
+27,medium-warm,SMS,0.5,pipeline
+27,medium-warm,app push,0.16046511627906976,pipeline
+27,medium-cold,agent call,0.1495664739884393,pipeline
+27,medium-cold,SMS,0.5618497109826589,pipeline
+27,medium-cold,app push,0.28858381502890174,pipeline
+28,high-hot,agent call,0.8285714285714286,pipeline
+28,high-hot,SMS,0.11607142857142858,pipeline
+28,high-hot,app push,0.05535714285714286,pipeline
+28,high-warm,agent call,0.263963963963964,pipeline
+28,high-warm,SMS,0.3162162162162162,pipeline
+28,high-warm,app push,0.4198198198198198,pipeline
+28,high-cold,agent call,0.007820197044334976,pipeline
+28,high-cold,SMS,0.04642857142857143,pipeline
+28,high-cold,app push,0.9457512315270936,pipeline
+28,medium-hot,agent call,0.5357142857142857,pipeline
+28,medium-hot,SMS,0.34285714285714286,pipeline
+28,medium-hot,app push,0.12142857142857141,pipeline
+28,medium-warm,agent call,0.32216494845360827,pipeline
+28,medium-warm,SMS,0.5118556701030927,pipeline
+28,medium-warm,app push,0.165979381443299,pipeline
+28,medium-cold,agent call,0.18359550561797752,pipeline
+28,medium-cold,SMS,0.537752808988764,pipeline
+28,medium-cold,app push,0.27865168539325846,pipeline
+29,high-hot,agent call,0.82,pipeline
+29,high-hot,SMS,0.10800000000000001,pipeline
+29,high-hot,app push,0.07200000000000001,pipeline
+29,high-warm,agent call,0.2618421052631579,pipeline
+29,high-warm,SMS,0.31052631578947365,pipeline
+29,high-warm,app push,0.4276315789473684,pipeline
+29,high-cold,agent call,0.00865771812080537,pipeline
+29,high-cold,SMS,0.04899328859060403,pipeline
+29,high-cold,app push,0.9423489932885906,pipeline
+29,medium-hot,agent call,0.515,pipeline
+29,medium-hot,SMS,0.28500000000000003,pipeline
+29,medium-hot,app push,0.2,pipeline
+29,medium-warm,agent call,0.33051948051948055,pipeline
+29,medium-warm,SMS,0.5071428571428571,pipeline
+29,medium-warm,app push,0.16233766233766234,pipeline
+29,medium-cold,agent call,0.18100189035916825,pipeline
+29,medium-cold,SMS,0.5427221172022685,pipeline
+29,medium-cold,app push,0.2762759924385633,pipeline
+30,high-hot,agent call,0.8227272727272726,pipeline
+30,high-hot,SMS,0.11515151515151516,pipeline
+30,high-hot,app push,0.06212121212121212,pipeline
+30,high-warm,agent call,0.26892857142857146,pipeline
+30,high-warm,SMS,0.3107142857142857,pipeline
+30,high-warm,app push,0.4203571428571428,pipeline
+30,high-cold,agent call,0.007513661202185792,pipeline
+30,high-cold,SMS,0.055327868852459015,pipeline
+30,high-cold,app push,0.9371584699453551,pipeline
+30,medium-hot,agent call,0.5416666666666667,pipeline
+30,medium-hot,SMS,0.30833333333333335,pipeline
+30,medium-hot,app push,0.15,pipeline
+30,medium-warm,agent call,0.3196969696969697,pipeline
+30,medium-warm,SMS,0.5035353535353535,pipeline
+30,medium-warm,app push,0.17676767676767677,pipeline
+30,medium-cold,agent call,0.1704081632653061,pipeline
+30,medium-cold,SMS,0.5536734693877551,pipeline
+30,medium-cold,app push,0.2759183673469388,pipeline
+31,high-hot,agent call,0.8196969696969697,pipeline
+31,high-hot,SMS,0.1181818181818182,pipeline
+31,high-hot,app push,0.06212121212121212,pipeline
+31,high-warm,agent call,0.2756756756756757,pipeline
+31,high-warm,SMS,0.3,pipeline
+31,high-warm,app push,0.4243243243243243,pipeline
+31,high-cold,agent call,0.005237045203969129,pipeline
+31,high-cold,SMS,0.04906284454244763,pipeline
+31,high-cold,app push,0.9457001102535832,pipeline
+31,medium-hot,agent call,0.4916666666666667,pipeline
+31,medium-hot,SMS,0.3416666666666667,pipeline
+31,medium-hot,app push,0.16666666666666669,pipeline
+31,medium-warm,agent call,0.31724137931034485,pipeline
+31,medium-warm,SMS,0.503448275862069,pipeline
+31,medium-warm,app push,0.1793103448275862,pipeline
+31,medium-cold,agent call,0.1748337028824834,pipeline
+31,medium-cold,SMS,0.5736141906873614,pipeline
+31,medium-cold,app push,0.25155210643015524,pipeline
+32,high-hot,agent call,0.8307692307692308,pipeline
+32,high-hot,SMS,0.12307692307692308,pipeline
+32,high-hot,app push,0.046153846153846156,pipeline
+32,high-warm,agent call,0.27045454545454545,pipeline
+32,high-warm,SMS,0.2909090909090909,pipeline
+32,high-warm,app push,0.43863636363636366,pipeline
+32,high-cold,agent call,0.005439330543933054,pipeline
+32,high-cold,SMS,0.05277196652719666,pipeline
+32,high-cold,app push,0.9417887029288703,pipeline
+32,medium-hot,agent call,0.5071428571428571,pipeline
+32,medium-hot,SMS,0.34285714285714286,pipeline
+32,medium-hot,app push,0.15,pipeline
+32,medium-warm,agent call,0.28088235294117647,pipeline
+32,medium-warm,SMS,0.5411764705882354,pipeline
+32,medium-warm,app push,0.1779411764705882,pipeline
+32,medium-cold,agent call,0.1705596107055961,pipeline
+32,medium-cold,SMS,0.5782238442822385,pipeline
+32,medium-cold,app push,0.25121654501216545,pipeline
+33,high-hot,agent call,0.8318181818181818,pipeline
+33,high-hot,SMS,0.11212121212121211,pipeline
+33,high-hot,app push,0.056060606060606054,pipeline
+33,high-warm,agent call,0.28,pipeline
+33,high-warm,SMS,0.2823076923076923,pipeline
+33,high-warm,app push,0.4376923076923077,pipeline
+33,high-cold,agent call,0.004893410852713179,pipeline
+33,high-cold,SMS,0.047771317829457365,pipeline
+33,high-cold,app push,0.9473352713178294,pipeline
+33,medium-hot,agent call,0.55625,pipeline
+33,medium-hot,SMS,0.3125,pipeline
+33,medium-hot,app push,0.13125,pipeline
+33,medium-warm,agent call,0.2930232558139535,pipeline
+33,medium-warm,SMS,0.5139534883720931,pipeline
+33,medium-warm,app push,0.19302325581395346,pipeline
+33,medium-cold,agent call,0.14106583072100315,pipeline
+33,medium-cold,SMS,0.6075235109717869,pipeline
+33,medium-cold,app push,0.25141065830721004,pipeline
+34,high-hot,agent call,0.8388888888888889,pipeline
+34,high-hot,SMS,0.1125,pipeline
+34,high-hot,app push,0.04861111111111111,pipeline
+34,high-warm,agent call,0.26492537313432835,pipeline
+34,high-warm,SMS,0.258955223880597,pipeline
+34,high-warm,app push,0.47611940298507466,pipeline
+34,high-cold,agent call,0.005048543689320389,pipeline
+34,high-cold,SMS,0.04572815533980583,pipeline
+34,high-cold,app push,0.9492233009708737,pipeline
+34,medium-hot,agent call,0.51875,pipeline
+34,medium-hot,SMS,0.30625,pipeline
+34,medium-hot,app push,0.175,pipeline
+34,medium-warm,agent call,0.30300000000000005,pipeline
+34,medium-warm,SMS,0.517,pipeline
+34,medium-warm,app push,0.18,pipeline
+34,medium-cold,agent call,0.13737864077669903,pipeline
+34,medium-cold,SMS,0.5993527508090615,pipeline
+34,medium-cold,app push,0.2632686084142395,pipeline
+35,high-hot,agent call,0.8273809523809523,pipeline
+35,high-hot,SMS,0.11071428571428572,pipeline
+35,high-hot,app push,0.06190476190476191,pipeline
+35,high-warm,agent call,0.2859375,pipeline
+35,high-warm,SMS,0.275,pipeline
+35,high-warm,app push,0.4390625,pipeline
+35,high-cold,agent call,0.0050644567219152855,pipeline
+35,high-cold,SMS,0.04654696132596685,pipeline
+35,high-cold,app push,0.9483885819521178,pipeline
+35,medium-hot,agent call,0.5166666666666667,pipeline
+35,medium-hot,SMS,0.325,pipeline
+35,medium-hot,app push,0.15833333333333333,pipeline
+35,medium-warm,agent call,0.28255813953488373,pipeline
+35,medium-warm,SMS,0.5372093023255814,pipeline
+35,medium-warm,app push,0.1802325581395349,pipeline
+35,medium-cold,agent call,0.13458498023715415,pipeline
+35,medium-cold,SMS,0.5875494071146246,pipeline
+35,medium-cold,app push,0.27786561264822135,pipeline

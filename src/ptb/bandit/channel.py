@@ -52,6 +52,7 @@ CHANNEL_LIFT = {
     "app push": {"hot": 0.3, "warm": 0.4, "cold": 0.4},
 }
 APP_HIGH_TIER = 0.3            # extra app-push lift for high-tier leads (mock-up)
+THOMPSON_PRIOR = (0.02, 10.0)   # the bandit's prior: a 2% bought rate, worth 10 offers
 CHANNEL_COST = {"agent call": 100.0, "SMS": 5.0, "app push": 1.0}   # THB per contact
 STATUS_QUO = "always agent call"
 
@@ -138,7 +139,9 @@ def best_channels(ep: Episodes, econ: Economics, lift: dict | None = None) -> np
 
 def channel_policies(best: np.ndarray, seed: int = 0) -> list[Policy]:
     n, k = len(CELLS), len(CHANNELS)
-    pols = [Oracle(n, k, best, seed=seed), TakeUpThompson(n, k, prior_rate=0.02, seed=seed), Uniform(n, k, seed=seed)]
+    rate, weight = THOMPSON_PRIOR
+    pols = [Oracle(n, k, best, seed=seed), TakeUpThompson(n, k, prior_rate=rate, prior_weight=weight, seed=seed),
+            Uniform(n, k, seed=seed)]
     pols += [Fixed(n, k, j, c, seed=seed) for j, c in enumerate(CHANNELS)]
     pols[0].name = "oracle (knows the best channel)"
     return pols
@@ -251,3 +254,42 @@ def channel_monthly(history: pd.DataFrame) -> pd.DataFrame:
                                                              true=("true", "sum"), test=("test", "first"))
     return pd.DataFrame({"bought_rate": g.exp_sales / g.offers, "margin_per_offer": g.true / g.offers,
                          "test": g.test}).reset_index()
+
+
+def _by_channel(h: pd.DataFrame, keys: list[str], col: str) -> pd.DataFrame:
+    """Sum of `col` per keys x channel, with a column for every channel (rows with no offers
+    may be missing from a history)."""
+    t = h.groupby([*keys, "channel"])[col].sum().unstack("channel", fill_value=0)
+    return t.reindex(columns=list(CHANNELS), fill_value=0)
+
+
+def channel_allocation(history: pd.DataFrame, policy: str = "Thompson sampling") -> pd.DataFrame:
+    """Per campaign month, cell and channel: the share of the cell's offers sent by that
+    channel, averaged over runs. Shows what the policy learned, cell by cell."""
+    t = _by_channel(history[history.policy == policy], ["seed", "batch", "cell"], "offers")
+    t = t[t.sum(axis=1) > 0]
+    share = t.div(t.sum(axis=1), axis=0).groupby(["batch", "cell"]).mean()
+    out = share.stack().rename("share").reset_index()
+    out["cell"] = pd.Categorical(out.cell, CELLS, ordered=True)
+    out["channel"] = pd.Categorical(out.channel, CHANNELS, ordered=True)
+    return out.sort_values(["batch", "cell", "channel"]).reset_index(drop=True)
+
+
+def channel_beliefs(history: pd.DataFrame, batch: int, policy: str = "Thompson sampling",
+                    delay: int = TARGET_HORIZON, prior: tuple[float, float] = THOMPSON_PRIOR) -> pd.DataFrame:
+    """The bandit's beta posterior on each channel's bought rate, per run and cell, when it
+    picks channels in `batch`: the prior plus the sales of offers made up to batch - delay
+    (later results have not arrived). Columns: seed, cell, channel, offers, sales, a, b, mean."""
+    h = history[(history.policy == policy) & (history.batch <= batch - delay)]
+    n = _by_channel(h, ["seed", "cell"], "offers")
+    keep = n.sum(axis=1) > 0
+    s = pd.DataFrame({"offers": n[keep].stack(), "sales": _by_channel(h, ["seed", "cell"], "sales")[keep].stack()})
+    s = s.reset_index()
+    rate, weight = prior
+    s["a"] = rate * weight + s.sales
+    s["b"] = (1 - rate) * weight + s.offers - s.sales
+    s["mean"] = s.a / (s.a + s.b)
+    s["cell"] = pd.Categorical(s.cell, CELLS, ordered=True)
+    s["channel"] = pd.Categorical(s.channel, CHANNELS, ordered=True)
+    return s[["seed", "cell", "channel", "offers", "sales", "a", "b", "mean"]].sort_values(
+        ["seed", "cell", "channel"]).reset_index(drop=True)

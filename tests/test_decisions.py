@@ -12,7 +12,8 @@ from ptb.bandit import (
     with_price_sensitivity,
 )
 from ptb.bandit.channel import (
-    CELLS, CHANNELS, ChannelSimConfig, best_channels, campaign_schedule, channel_lifts, channel_outcomes, channel_table,
+    CELLS, CHANNELS, THOMPSON_PRIOR, ChannelSimConfig, best_channels, campaign_schedule, channel_allocation,
+    channel_beliefs, channel_lifts, channel_outcomes, channel_table,
     run_channels, summarize_channels,
 )
 from ptb.bandit.env import conversion, sample_outcome
@@ -218,6 +219,28 @@ def test_channel_bandit_beats_calling_everyone():
     assert s.loc["oracle (knows the best channel)", "share_at_best"] == pytest.approx(1.0)
     assert s.loc["Thompson sampling", "bought_rate"] > s.loc["always agent call", "bought_rate"]
     assert s.loc["Thompson sampling", "share_at_best"] > s.loc["A/B test (equal split)", "share_at_best"]
+
+
+def test_allocation_and_beliefs_follow_the_bandit():
+    ep = toy_channel_episodes()
+    cfg = ChannelSimConfig(n_batches=12, batch_size=9000, n_test=0)
+    h = run_channels(ep, ECON, cfg)
+    h = h[h.offers > 0]                                              # stored histories drop empty rows
+    a = channel_allocation(h)
+    assert np.allclose(a.groupby(["batch", "cell"], observed=True).share.sum(), 1.0)
+    th = h[h.policy == "Thompson sampling"]
+    b = channel_beliefs(h, batch=8)                                  # results from months 0 to 5 have arrived
+    seen = th[th.batch <= 8 - cfg.delay].groupby(["cell", "channel"])[["offers", "sales"]].sum()
+    seen = seen.reindex(pd.MultiIndex.from_product([CELLS, CHANNELS]), fill_value=0)
+    assert len(b) == len(CELLS) * len(CHANNELS)
+    rate, weight = THOMPSON_PRIOR
+    got = b.set_index(["cell", "channel"])
+    assert np.allclose(got.a + got.b, weight + seen.loc[got.index, "offers"])
+    assert np.allclose(got.a, rate * weight + seen.loc[got.index, "sales"])
+    late = a[a.batch == 11].set_index(["cell", "channel"]).share   # by the end it favours the best channel
+    best = best_channels(ep, ECON)
+    on_best = [late.loc[(c, CHANNELS[k])] for c, k in zip(CELLS, best)]
+    assert np.mean(on_best) > 0.5
 
 
 def test_app_push_sells_nothing_to_leads_without_the_app():
