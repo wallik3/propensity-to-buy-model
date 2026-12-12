@@ -57,6 +57,7 @@ class MonthResult:
     second: pd.DataFrame       # runner-up per segment
     leads: pd.DataFrame        # the contact list
     baselines: dict[str, pd.DataFrame] = field(default_factory=dict)  # simpler lists to compare with
+    models: tuple | None = field(default=None, repr=False)  # (BuyModel, PurePremiumModel) fit at this month
 
 
 def grid_rank(temperature: pd.Series, tier: pd.Series) -> np.ndarray:
@@ -108,7 +109,7 @@ def run_month(fs: FeatureSet, purchases: pd.DataFrame, T: int, segmenter: Segmen
         b = pros.iloc[idx][cols].assign(package=ref, loading=1.0)
         baselines[name] = _price_leads(b, X.iloc[idx], claims, appeal, econ).reset_index(drop=True)
     return MonthResult(month=pd.Timestamp(months[T]), scores=scores, matrix=matrix, plan=plan, second=second,
-                       leads=leads, baselines=baselines)
+                       leads=leads, baselines=baselines, models=(buy, claims))
 
 
 def _price_leads(leads: pd.DataFrame, X: pd.DataFrame, claims, appeal: pd.DataFrame, econ: Economics,

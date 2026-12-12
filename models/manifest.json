@@ -1,0 +1,104 @@
+{
+  "month": "2025-09",
+  "trained_on": "customer-months whose 3-month outcome was known by the end of this month",
+  "files": {
+    "buy": "buy_model.pkl",
+    "claims": "claim_model.pkl",
+    "segmenter": "segmenter.pkl"
+  },
+  "buy_kind": "logit",
+  "claim_kind": "tweedie",
+  "buy_features": [
+    "age",
+    "tenure_months",
+    "digital_active",
+    "married",
+    "n_dependents",
+    "has_mortgage",
+    "mortgage_balance",
+    "income_declared",
+    "deposit_start",
+    "income_est",
+    "income_cv_6m",
+    "income_growth",
+    "has_payroll",
+    "self_transfer_rate_3m",
+    "self_transfer_rate_12m",
+    "self_transfer_amt_ratio_6m",
+    "ext_premium_annual_est",
+    "ext_cover_flag",
+    "spend_ratio_3m",
+    "net_inflow_ratio_3m",
+    "loan_payment_3m",
+    "med_ipd_n_12m",
+    "med_ipd_amt_12m",
+    "med_opd_n_3m",
+    "med_opd_n_12m",
+    "med_opd_amt_12m",
+    "ref_premium",
+    "premium_to_income",
+    "ever_held",
+    "months_since_lapse",
+    "months_since_bonus",
+    "months_since_salary_raise",
+    "months_since_job_change",
+    "months_since_medical_bill",
+    "bonus_last3m",
+    "salary_raise_last3m",
+    "job_change_last3m",
+    "medical_bill_last3m",
+    "bonus_ratio_last3m",
+    "medical_bill_amt_last3m",
+    "occupation",
+    "region",
+    "branch_id",
+    "gender"
+  ],
+  "claim_features": [
+    "age",
+    "n_dependents",
+    "married",
+    "income_est",
+    "med_ipd_n_12m",
+    "med_ipd_amt_12m",
+    "med_opd_n_3m",
+    "med_opd_n_12m",
+    "med_opd_amt_12m",
+    "coverage_limit",
+    "copay",
+    "opd_rider",
+    "occupation",
+    "region",
+    "gender"
+  ],
+  "seasonal_factor": 1.3171898043388852,
+  "buy_tier_cuts": [
+    0.1,
+    0.3
+  ],
+  "risk_cuts": [
+    0.4,
+    0.8
+  ],
+  "risk_cut_points": [
+    500.29568804533307,
+    969.0541173131323
+  ],
+  "reference_package": {
+    "limit": 1000000,
+    "copay": 0.0,
+    "opd_rider": false
+  },
+  "segment_attributes": [
+    "income_est",
+    "age"
+  ],
+  "python": "3.13.18",
+  "libraries": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "optbinning": "1.1.0"
+  }
+}

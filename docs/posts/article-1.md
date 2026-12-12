@@ -57,41 +57,43 @@ We frame the problem as: who will buy health insurance within the next 3 months?
 
 Some leads go stale fast. A month or two after a life event, the chance of buying drops a lot. That is why we add rule-based temperature (hot, warm, cold), which insurers commonly use.
 
-Each month, every customer without a policy gets a temperature from the rules and a tier from the ML score: high (top 10%), medium (next 20%) or low. Here's the result, out of time from December 2024 to September 2025 (140,310 customer-months, 1.2% bought):
+Each month, every customer without a policy gets a temperature from the rules and a tier from the ML score: high (top 10%), medium (next 20%) or low. Here's how the two compare on the leads the rules picked and an agent called, July to September 2025: 4,500 offers, 1.82% bought. That is the "before" in the result at the end.
 
-![3x3 grid of bought rate by ML tier and temperature](img/fig-p1-grid.png)
+![Bought rate by ML tier and temperature, called leads, July to September 2025](img/fig-a1-grid.png)
 
-*Figure: bought rate by ML tier and temperature.*
+*Figure: bought rate by ML tier and temperature. Leads the rules picked and an agent called, July to September 2025.*
 
-- The ML tier separates the most: 4.0% of the high tier bought, against 0.6% of the low tier.
-- Temperature adds on top. In the high tier, hot leads bought at 7.3% and cold ones at 3.6%.
-- So the contact list goes tier first, then temperature.
+- The ML tier separates the most: 6.4% of high-tier leads bought, against 0.4% of low-tier ones.
+- Temperature adds on top. In the high tier, hot leads bought at 10.4% and cold ones at 3.4%. Part of that gap is the call itself, which this simulation makes stronger for hot leads.
+- The rules put 60% of the calls on low-tier leads. So the new contact list goes tier first, then temperature.
 
 ### Rule-based temperature scorecard
 
-We measured how buying changes in the months after a life event shows up in transactions. Every event lifts buying most in the month it shows up, then fades. Against an average of 1.4%:
+We set the rules from how buying changes in the months after a life event shows up in transactions. Every event lifts buying most in the month it shows up, then fades, so each one keeps a lead hot or warm for a while:
 
-- A hospital bill lifts the bought rate to 6.5% in that month, and it stays above 3% for two more months. Hot for 2 months, then warm for 1.
-- A job change: 4.5%, then 2.7% and 2.3%. Hot for 1 month, then warm for 2.
-- A bonus or a salary raise: about 2.3% in the month it lands, then back near average. Warm for 1 month only.
+- A hospital bill: hot for the month it shows up and the next, then warm for one more.
+- A job change: hot for 1 month, then warm for 2.
+- A bonus or a salary raise: warm for the month it lands.
 
-![Bought rate by months since each life event](img/fig-a1-temperature.png)
+On the same called leads, hot ones bought at 5.2%, warm ones at 2.1% and cold ones at 0.9%. A hot lead after a job change bought at 5.5%, and after a hospital bill at 5.1%. Most calls (61%) still went to cold leads, because the three months had only about 600 hot and 1,150 warm leads.
 
-*Figure: bought within 3 months, by months since the event. Customers without a policy, June 2024 to September 2025.*
+![Bought rate of called leads by temperature and the event behind it](img/fig-a1-temperature.png)
+
+*Figure: bought rate of called leads by temperature and the event behind it, July to September 2025.*
 
 ### Propensity ML scorecard
 
-The model's out-of-time AUC is 0.76, and its top 10% holds 32% of next quarter's buyers. The top features, ranked by how much AUC the model loses without them:
+The model's out-of-time AUC is 0.76, and its top 10% holds 32% of next quarter's buyers, measured on everyone without a policy from December 2024 to September 2025. The top features, ranked by how much AUC the model loses without them, with the bought rate of the called leads:
 
-1. Affordability, the premium as a share of income. Customers whose premium is under 3% of their income buy at 2.9%; above 9%, at 0.1%. It ranks leads better than income alone.
-2. Cover held elsewhere. Customers already paying premiums to another insurer buy at 0.4%, against 1.3%. Those payments show up in transactions, so they are a cheap signal to move a lead down the list.
-3. Family. Customers with dependents buy at 1.5%, against 1.0%.
-4. Life-event triggers. A hospital bill in the last 3 months lifts buying from 1.2% to 3.9%, but few customers have one in any month, so it barely moves the AUC. It works better as a rule on top of the score (the temperature) than as one more feature.
+1. Affordability, the premium as a share of income. Leads whose premium is under 3% of their income bought at 4.6%; above 9%, at 0.1%. It ranks leads better than income alone.
+2. Cover held elsewhere. Leads already paying premiums to another insurer bought at 0.6%, against 2.0%. Those payments show up in transactions, so they are a cheap signal to move a lead down the list.
+3. Family. Leads with dependents bought at 2.2%, against 1.5%.
+4. Life-event triggers. A hospital bill in the last 3 months lifts buying from 1.4% to 4.1%, but few customers have one in any month, so it barely moves the AUC. It works better as a rule on top of the score (the temperature) than as one more feature.
 5. Medical spending and app activity add little.
 
-![ML scorecard](img/fig-p1-scorecard.png)
+![What drives the ML score](img/fig-a1-scorecard.png)
 
-*Figure: what drives the score, how well it is calibrated, and the scores of buyers against non-buyers.*
+*Figure: what drives the score, and the bought rate of called leads for each driver.*
 
 For those who are interested, the code is on GitHub: [github.com/wallik3/propensity-to-buy-model](https://github.com/wallik3/propensity-to-buy-model)
 
@@ -112,12 +114,12 @@ We simulate 36 months, 20 times. The bandit learns on the earlier contact lists,
 The first months are close to random, and the bandit gets better as results come in. It trails always using app push for the first 8 months and leads from month 9. In the last 3 months:
 
 - The bandit sells 5.24% of offers, against 3.84% with agent calls only, 5.02% with app push only, and 5.30% for an oracle that knows the best channel in every cell.
-- Most of its edge over app push comes from calling the hot high-tier leads, where a call sells 9.7% against 6.4% for an app push.
+- Most of its edge over app push comes from calling the hot high-tier leads, where a call sells 10.4% against 7.1% for an app push.
 - Margin per offer goes from 238 THB with calls only to 460 THB, level with always app push (462 THB), the cheapest channel.
 
-![Channel bandit results](img/fig-p1-channels.png)
+![Channel bandit results](img/fig-a1-channels.png)
 
-*Figure: bought rate by cell and channel, each policy in the last 3 months, and the bandit against always app push month by month.*
+*Figure: bought rate by cell and channel and by policy, both in the last 3 months, and the bandit against always app push month by month.*
 
 ## 2. Margin per offer
 
@@ -127,11 +129,13 @@ Two modules: a claim model estimates each customer's risk, then LP picks the pac
 
 Hidden health makes a customer over-claim, and the bank can't see it directly. A pure premium model predicts each customer's claims per month of cover from what the bank can see, such as age, income, region, the package, and past hospital and clinic bills on their card. We fit one Tweedie GLM per benefit, inpatient and the outpatient rider. Customers are then ranked: the lowest 40% are preferred, the next 40% standard and the top 20% substandard.
 
+Claims need a policy, so we test the claim model on policyholders over 10 out-of-time months, December 2024 to September 2025:
+
 - Claims are hard to predict. 75% of policyholder rows have no claim over the next 3 months, and the top 1% of rows hold 66% of all claims paid.
-- Tweedie ranks claims best of the seven models we tried, with a Gini of 0.379 over 10 out-of-time months. LightGBM came last at 0.325.
+- Tweedie ranks claims best of the seven models we tried, with a Gini of 0.379. LightGBM came last at 0.325.
 - A model that knew each customer's hidden health would reach 0.54, so the bank's data gets about 70% of what can be learned.
 - The risk levels separate actual claims: 366 THB per month of cover for preferred, 932 for standard and 1,917 for substandard.
-- Hot leads are riskier: 39% of them are substandard, against 18% of cold leads. The same hospital bill that makes someone want cover also predicts their claims.
+- Hot leads are riskier. Of the leads the rules called in July to September 2025, 41% of the hot ones were substandard, against 18% of the cold ones. The same hospital bill that makes someone want cover also predicts their claims.
 
 ![Claim model](img/fig-p1-tweedie.png)
 
@@ -142,7 +146,7 @@ Hidden health makes a customer over-claim, and the bank can't see it directly. A
 A hot, high lead who is also substandard is still someone to sell to, at a higher price. Three steps set that price:
 
 1. Segments. Income and age separate buyers best (information value 0.71 and 0.59). Optimal 2D bins on the two give six behaviour bins, which make 18 segments with the 3 risk levels.
-2. Price test. The bank never changed its prices, so we run a simulated test: 15,000 SMS offers of the standard plan at random prices from 0.5 to 1.5 times list. Take-up falls about 1.4% for each 1% higher price.
+2. Price test. The bank never changed its prices, so we run a simulated test from September to November 2024, before the LP starts: 15,000 SMS offers of the standard plan at random prices from 0.5 to 1.5 times list. Take-up falls about 1.4% for each 1% higher price.
 3. LP. Each month, for every segment, the LP picks one of 16 packages at one of 10 prices, or no offer, for the most expected margin. Each segment's expected loss ratio must stay between 45% and 65%, the premium at most 5% of income, and the whole book's loss ratio under 60%.
 
 Price follows risk. In September 2025, customers earning 33k THB a month or more and under 46 (bin B1) pay 0.8 times list if preferred, 1.1 if standard and 1.5 if substandard. 11 of the 18 segments get an offer. The other 7 either can't afford a package priced for their risk or lose money on every package.
@@ -171,7 +175,6 @@ From before to after, the bought rate more than doubles and the margin per offer
 - Hot, warm, cold: lead temperature from rules on life events seen in transactions. Hot means a recent event that lifts buying, warm one that is fading, cold none.
 - High, medium, low: the ML tier. The top 10% of scores each month, the next 20%, and the rest.
 - AUC: the chance that the model scores a random buyer above a random non-buyer. 0.5 is a coin flip, 1.0 is perfect.
-- Calibrated: the predicted chance matches what happens. Of customers scored at 3%, about 3% buy.
 - Out of time: tested on months after the ones the model was trained on, the way it would run for real.
 - Multi-armed bandit: a test that moves offers to the option doing better while it is still learning, so less is lost on the weaker options than in a fixed A/B split.
 - Thompson sampling: a bandit rule. For each option it draws a plausible bought rate from what it has seen so far and picks the highest draw.

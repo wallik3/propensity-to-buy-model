@@ -2,6 +2,8 @@
 against after.
 
 python -m ptb.pipeline --data data/synthetic --out data/pipeline
+
+The last month's models are saved as .pkl files in <out>/models (or --models).
 """
 
 import argparse
@@ -17,7 +19,7 @@ from ptb.data import SyntheticBank, generate
 from ptb.features import build_features_from_bank
 from ptb.pipeline import (
     TEST_CHANNEL, TEST_SIZE, PipelineConfig, before_after, campaign_value, price_test_leads, run_pipeline,
-    run_price_test,
+    run_price_test, save_models,
 )
 
 
@@ -26,6 +28,7 @@ def main() -> None:
     parser.add_argument("--data", default="data/synthetic", help="dataset folder; generated if missing")
     parser.add_argument("--out", default="data/pipeline")
     parser.add_argument("--runs", type=int, default=20, help="bandit simulations to average")
+    parser.add_argument("--models", default=None, help="folder for the .pkl models (default: <out>/models)")
     args = parser.parse_args()
     warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -54,6 +57,8 @@ def main() -> None:
         t0 = time.perf_counter()
         segmenter, ranking, results = run_pipeline(fs, bank.purchases, cfg)
         print(f"Pipeline, {len(results)} months ({time.perf_counter() - t0:.0f}s)\n")
+        saved = save_models(args.models or out / "models", results[-1], segmenter)
+        print(f"Models fit at {results[-1].month:%b %Y} saved to {saved}/ (buy, claims, segmenter .pkl)\n")
         ranking.to_csv(out / "attribute_ranking.csv", index=False)
         print("Attributes by information value\n", ranking.head(8).to_string(index=False), "\n")
         print(f"Segments: bins on {segmenter.x} x {segmenter.y}, crossed with risk level\n",

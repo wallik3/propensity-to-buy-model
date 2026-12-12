@@ -54,7 +54,7 @@ data, and no real bank's code, is used.
 
 ## Status
 
-Built, tested (49 tests) and documented in six notebooks. An earlier version of this
+Built, tested (52 tests) and documented in six notebooks. An earlier version of this
 repository covered mutual funds, follow-up timing and life insurance advice; it is in the
 git history up to `ea3e03d`.
 

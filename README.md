@@ -55,7 +55,18 @@ python -m ptb.data --out data/synthetic                              # generate 
 python -m ptb.features --data data/synthetic --out data/features     # feature panel plus a grading report
 python -m ptb.scoring --data data/synthetic --out data/scoring       # backtests and the latest scores
 python -m ptb.pipeline --data data/synthetic --out data/pipeline     # price test, LP, channel bandit, before/after
-pytest                                                               # 49 tests, about a minute and a half
+pytest                                                               # 52 tests, about four minutes
+```
+
+The pipeline also saves the models behind its last contact list (September 2025) as `.pkl` files
+in `<out>/models`: the buy model, the claim model and the segmenter, with a `manifest.json` of the
+feature columns, seasonal factor, risk cut points and library versions. A copy from the default run is in
+[models/](models/):
+
+```python
+from ptb.pipeline import load_models
+m = load_models("models")              # {"buy", "claims", "segmenter", "manifest"}
+p_buy = m["buy"].predict(X[m["manifest"]["buy_features"]]) * m["manifest"]["seasonal_factor"]   # X: one month of the feature panel
 ```
 
 ```python
@@ -91,7 +102,7 @@ src/ptb/
   segment/    attribute ranking and 2D behaviour bins (optbinning)
   packages/   economics, package appeal, the package-and-price LP and its runner-up
   bandit/     offer-response simulator, channel bandit, package bandit (extra)
-  pipeline/   the price test, the monthly flow, before against after
+  pipeline/   the price test, the monthly flow, before against after, model export (.pkl)
 ```
 
 ## The synthetic bank

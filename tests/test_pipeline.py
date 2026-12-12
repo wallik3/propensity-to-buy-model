@@ -7,12 +7,15 @@ import pandas as pd
 import pytest
 
 from ptb.data import GeneratorConfig, generate
-from ptb.data.products import CATALOG
+from ptb.data.products import CATALOG, REFERENCE_PACKAGE
 from ptb.features import build_features_from_bank
 from ptb.packages import package_appeal
 from ptb.bandit.channel import ChannelSimConfig
-from ptb.pipeline import TEST_LOADINGS, PipelineConfig, before_after, campaign_value, run_pipeline, run_price_test
-from ptb.scoring import score_month
+from ptb.pipeline import (
+    TEST_LOADINGS, PipelineConfig, before_after, campaign_value, load_models, run_pipeline, run_price_test,
+    save_models,
+)
+from ptb.scoring import score_month, with_package
 from ptb.segment import fit_segments
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -100,3 +103,20 @@ def test_price_test_draws_every_price_and_fits_a_response(bank, pipe):
     assert set(test.by_loading.loading) == set(TEST_LOADINGS)
     assert np.isfinite(test.elasticity) and test.se > 0
     assert test.apply(PipelineConfig().econ).price_response == test.elasticity
+
+
+def test_saved_models_reproduce_the_last_month(fs, pipe, tmp_path):
+    segmenter, _, results = pipe
+    r = results[-1]
+    m = load_models(save_models(tmp_path, r, segmenter))
+    assert set(m) == {"buy", "claims", "segmenter", "manifest"}
+    assert m["manifest"]["month"] == f"{r.month:%Y-%m}"
+    pT = fs.panel[fs.panel.month == r.month].reset_index(drop=True)
+    assert (pT.customer_id.to_numpy() == r.scores.customer_id.to_numpy()).all()
+    elig = r.scores.eligible_buy.to_numpy()
+    X = pT.loc[elig, m["manifest"]["buy_features"]]
+    p_buy = m["buy"].predict(X) * m["manifest"]["seasonal_factor"]
+    assert np.allclose(p_buy, r.scores.p_buy[elig])
+    pp = m["claims"].predict(with_package(pT[m["manifest"]["claim_features"]], *REFERENCE_PACKAGE))
+    assert np.allclose(pp, r.scores.pp_ref)
+    assert (m["segmenter"].assign(r.scores, pT) == r.scores.segment).all()
