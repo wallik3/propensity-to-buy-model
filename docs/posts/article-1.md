@@ -34,6 +34,10 @@ The bank has no record of which channel reached a buyer, so we learn that by tes
 
 The performance period is 3 months, one contract term. A lead counts as bought if they buy within 3 months of the offer, and the claim model predicts claims over the next 3 months of cover.
 
+![Which months the article uses](img/fig-a1-timeline.png)
+
+*Figure: which months each part of the article uses.*
+
 ## Solution
 
 We built one solution for each KPI:
@@ -143,7 +147,7 @@ Claims need a policy, so we test the claim model on policyholders over 10 out-of
 - The risk levels separate actual claims: 366 THB per month of cover for preferred, 932 for standard and 1,917 for substandard.
 - Hot leads are riskier. Of the leads the rules called in July to September 2025, 41% of the hot ones were substandard, against 18% of the cold ones. The same hospital bill that makes someone want cover also predicts their claims.
 
-![Claim model](img/fig-p1-tweedie.png)
+![Claim model](img/fig-a1-claims.png)
 
 *Figure: Gini by model, the Tweedie power the data pick, and actual claims by risk level.*
 
@@ -157,9 +161,15 @@ A hot, high lead who is also substandard is still someone to sell to, at a highe
 
 Price follows risk. In September 2025, customers earning 33k THB a month or more and under 46 (bin B1) pay 0.8 times list if preferred, 1.1 if standard and 1.5 if substandard. 11 of the 18 segments get an offer. The other 7 either can't afford a package priced for their risk or lose money on every package.
 
-![Risk-based pricing](img/fig-p1-pricing.png)
+![Risk-based pricing](img/fig-a1-pricing.png)
 
 *Figure: the price test, and the package and price per segment in September 2025.*
+
+In every segment and month with an offer, the LP took the highest price its constraints allowed. Buyers here are not very price sensitive, so a higher price earns more per lead even after the buyers it loses. The loss-ratio band, which moves with risk, sets how high the price can go.
+
+![Why bin B1 pays 0.8, 1.1 and 1.5 times list](img/fig-a1-objective.png)
+
+*Figure: the LP's objective for bin B1 by price, September 2025.*
 
 ## Before vs after
 
@@ -172,7 +182,7 @@ We add one change at a time over the same 36 simulated months of 1,500 offers, a
 
 From before to after, the bought rate more than doubles and the margin per offer goes from 32 to 647 THB. Pricing gives back part of what the bandit gained in bought rate: segments that lose money get no offer, so the list reaches further down the grid, and prices go up more often than down. Each sale then earns much more. Knowing the best channel up front would add little (4.44%, 665 THB).
 
-![Before and after](img/fig-p1-result.png)
+![Before and after](img/fig-a1-result.png)
 
 *Figure: bought rate and margin per offer, before, after each step, and after.*
 

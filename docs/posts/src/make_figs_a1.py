@@ -196,6 +196,9 @@ a = s.index('<h3>Bought rate and margin per offer, by policy</h3>')
 b0 = s.index('<svg', a); b1 = s.index('</svg>', b0) + len('</svg>')
 s = s[:b0] + ''.join(bv) + s[b1:]
 s = s.replace('<title>Channel Bandit</title>', '<title>Channel bandit</title>')
+old_h1 = '<h1>Solution 1: a bandit picks the contact channel for each cell of the grid</h1>'
+assert s.count(old_h1) == 1
+s = s.replace(old_h1, '<h1>A bandit picks the contact channel for each cell of the grid</h1>')
 old_foot = 'where a call sells 9.7% against 6.4% for an app push'
 assert s.count(old_foot) == 1
 s = s.replace(old_foot, 'where a call sells 10.4% against 7.1% for an app push in the test months')
@@ -306,3 +309,187 @@ body = ('<body><div class="card" id="fig"><h1>What the bandit learns in each cel
         f'{key}{"".join(sv)}'
         '<p class="foot">Simulated data. Columns are campaign months 1 to 36. "avg": share in the test months, 34 to 36. "mean": the mean of its beta distribution.</p></div></body></html>')
 open(f'{D}/fig-a1-bandit-learn.html', 'w', encoding='utf-8').write(head.replace('{T}', 'Bandit learning') + body)
+
+# ---- the claim model and pricing figures from Post 1, retitled: the article numbers its sections by KPI
+RISK = {'preferred': '#00b894', 'standard': '#f2a600', 'substandard': '#d9480f'}
+def splice(src, dst, reps):
+    s = open(f'{D}/{src}.html', encoding='utf-8').read()
+    for a, b in reps:
+        assert s.count(a) == 1, a
+        s = s.replace(a, b)
+    open(f'{D}/{dst}.html', 'w', encoding='utf-8').write(s)
+splice('fig-p1-tweedie', 'fig-a1-claims', [
+    ('<title>Pure Premium</title>', '<title>Claim model</title>'),
+    ('<h1>Topic 2: one Tweedie model per benefit predicts claims, and sets the risk level</h1>',
+     '<h1>One Tweedie model per benefit predicts claims and sets the risk level</h1>'),
+    ('fill="#f47230"', f'fill="{RISK["substandard"]}"')])   # same risk colours as the LP objective figure
+splice('fig-p1-pricing', 'fig-a1-pricing', [
+    ('<title>Risk Pricing</title>', '<title>Risk pricing</title>'),
+    ('<h1>Solution 2: an LP sets the package and the price for each segment</h1>',
+     '<h1>An LP sets the package and the price for each segment</h1>')])
+
+# ---- the LP's objective for bin B1 in September 2025, on the 3M plan (no copay) it picks for all three risk levels.
+# From the run's package matrix: expected margin per lead (value / prospects) at each price loading, the loadings whose
+# expected loss ratio is inside 45% to 65%, and at the pick: leads, chance to buy (%), margin of a sale over 3 years, loss ratio.
+LOADS = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.5]
+obj = {'preferred': [-151.04, 188.18, 419.93, 583.45, 701.67, 788.71, 853.66, 902.56, 939.58, 988.84],
+       'standard': [-1195.66, -628.07, -232.65, 52.88, 264.90, 425.86, 550.22, 647.69, 724.97, 836.67],
+       'substandard': [-4114.06, -2981.46, -2165.63, -1557.88, -1092.90, -729.36, -440.00, -206.19, -14.85, 275.69]}
+allowed = {'preferred': (0.6, 0.8), 'standard': (0.9, 1.1), 'substandard': (1.5, 1.5)}
+at_pick = {'preferred': (0.8, 803, 9.4548, 7228.61, 47.2), 'standard': (1.1, 485, 5.9132, 10995.98, 49.0),
+           'substandard': (1.5, 23, 4.8342, 7771.43, 61.7)}
+W, H, L, R, T, B = 600, 372, 64, 104, 16, 46
+YMIN, YMAX = -1600, 1100
+X = lambda l: L + (l - 0.5) / 1.0 * (W - L - R)
+Y = lambda v: T + (YMAX - v) / (YMAX - YMIN) * (H - T - B)
+g = [f'<svg width="{W}" height="{H}"><defs><clipPath id="plot"><rect x="{L}" y="{T}" width="{W-L-R}" height="{H-T-B}"/></clipPath></defs>']
+for v in range(-1500, 1001, 500):
+    g.append(f'<line x1="{L}" x2="{W-R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{"#8a96a3" if v == 0 else "#e1e6eb"}"/>')
+    g.append(tx(L - 8, Y(v) + 4, f'{v:,}'.replace('-', '−'), 'ax', 'end'))
+for l in LOADS:
+    g.append(tx(X(l), H - B + 18, f'{l:g}×', 'ax', 'middle'))
+g.append(tx((L + W - R) / 2, H - 6, 'price as a multiple of the list tariff', 'ax', 'middle'))
+g.append(f'<text x="14" y="{(T + H - B) / 2:.0f}" class="ax" text-anchor="middle" transform="rotate(-90 14 {(T + H - B) / 2:.0f})">expected margin per lead (THB)</text>')
+pts = lambda name, sel: ' '.join(f'{X(l):.1f},{Y(v):.1f}' for l, v in zip(LOADS, obj[name]) if sel(l))
+g.append('<g clip-path="url(#plot)">')
+for name, col in RISK.items():
+    lo, hi = allowed[name]
+    g.append(f'<polyline points="{pts(name, lambda l: True)}" fill="none" stroke="{col}" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/>')
+    if hi > lo:
+        g.append(f'<polyline points="{pts(name, lambda l: lo - 1e-9 <= l <= hi + 1e-9)}" fill="none" stroke="{col}" stroke-width="3.5" stroke-linecap="round"/>')
+    for l, v in zip(LOADS, obj[name]):
+        if lo - 1e-9 <= l <= hi + 1e-9:
+            g.append(f'<circle cx="{X(l):.1f}" cy="{Y(v):.1f}" r="4" fill="{col}" stroke="#fff" stroke-width="2"/>')
+g.append('</g>')
+for name, col in RISK.items():
+    l = at_pick[name][0]; v = obj[name][LOADS.index(l)]
+    g.append(f'<circle cx="{X(l):.1f}" cy="{Y(v):.1f}" r="7.5" fill="{col}" stroke="#fff" stroke-width="2.5"/>')
+    g.append(f'<circle cx="{X(l):.1f}" cy="{Y(v):.1f}" r="11" fill="none" stroke="{INK}" stroke-width="1.5"/>')
+ends = {'preferred': -6, 'standard': 10, 'substandard': 0}
+for name in RISK:
+    g.append(tx(W - R + 16, Y(obj[name][-1]) + 4 + ends[name], name, 'labb'))
+g.append(tx(X(0.86), Y(-1500) - 7, 'substandard: −4,114 THB at 0.5×, below the chart', 'ax', 'start', f'style="fill:{RISK["substandard"]}"'))
+g.append('</svg>')
+P = 'class="sub" style="font-size:14px;color:#3b4652;margin:0 0 4px"'
+side = ['<div style="width:330px;margin-top:6px"><h3>At the LP\'s pick</h3>'
+        '<p class="sub">chance to buy × margin of a sale − 100 THB contact = expected margin per lead</p>']
+for name, col in RISK.items():
+    l, nl, buy, ms, lr = at_pick[name]
+    lo, hi = allowed[name]
+    rng = f'{lo:g}× only' if lo == hi else f'{lo:g}× to {hi:g}×'
+    side.append(f'<div style="border-left:4px solid {col};padding:2px 0 2px 10px;margin:14px 0 0">'
+                f'<h3 style="margin:0 0 2px">{name}, {l:g}× list</h3>'
+                f'<p {P}>{buy:.1f}% × {ms:,.0f} − 100 = <b>{buy / 100 * ms - 100:,.0f} THB</b></p>'
+                f'<p class="sub" style="margin:0">allowed {rng}; loss ratio {lr:.0f}%; {nl:,} leads</p></div>')
+side.append('</div>')
+key = (f'<span class="k"><svg width="30" height="10"><line x1="2" x2="28" y1="5" y2="5" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/></svg>allowed: expected loss ratio 45% to 65%</span>'
+       f'<span class="k"><svg width="30" height="10"><line x1="2" x2="28" y1="5" y2="5" stroke="{INK}" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/></svg>not allowed</span>'
+       f'<span class="k"><svg width="24" height="24"><circle cx="12" cy="12" r="5.5" fill="{INK}"/><circle cx="12" cy="12" r="9" fill="none" stroke="{INK}" stroke-width="1.5"/></svg>the LP\'s pick</span>')
+body = ('<body><div class="card" id="fig"><h1>Why bin B1 pays 0.8, 1.1 and 1.5 times list</h1>'
+        '<p class="lede">The LP\'s objective in September 2025 for bin B1 (income 33k THB a month or more, age under 46) on the 3M plan, by price. '
+        'Expected margin per lead: the chance a lead buys at that price, times what a sale earns over 3 years after 25% expenses and expected claims, minus 100 THB to contact them.</p>'
+        f'<div class="legend">{key}</div><div class="row"><div>{"".join(g)}</div>{"".join(side)}</div>'
+        '<p class="foot">Simulated data. Buyers here are not very price sensitive (take-up falls about 1.4% for each 1% higher price), '
+        'so in B1 a higher price earns more per lead across the whole range, and the LP takes the highest price the loss-ratio band allows. '
+        'The band moves with risk, and the price moves with it. The LP compares 16 packages; 3M is its pick for all three, so only 3M is drawn.</p></div></body></html>')
+open(f'{D}/fig-a1-objective.html', 'w', encoding='utf-8').write(head.replace('{T}', 'LP objective') + body)
+
+# ---- before vs after as one path: each step moves bought rate and margin per offer (before_after.csv of the run)
+path = [('Before', 'rules, agent call, standard plan', 1.8175, 32.00, '#8a96a3'),
+        ('+ ML score', 'grid order', 3.8396, 238.44, BLUES[3]),
+        ('+ channel bandit', 'Thompson sampling', 5.2396, 460.40, BLUES[3]),
+        ('After: + LP pricing', 'risk-based package and price', 4.3499, 646.85, BLUES[4])]
+oracle = (4.4420, 665.23)
+W, H, L, R, T, B = 720, 420, 64, 104, 20, 48
+X = lambda v: L + (v - 1.0) / 5.0 * (W - L - R)
+Y = lambda v: T + (750 - v) / 750 * (H - T - B)
+g = [f'<svg width="{W}" height="{H}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+     f'<path d="M0,0 L10,5 L0,10 z" fill="#8a96a3"/></marker></defs>']
+for v in range(0, 751, 150):
+    g.append(f'<line x1="{L}" x2="{W-R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="#e1e6eb"/>')
+    g.append(tx(L - 8, Y(v) + 4, f'{v:,}', 'ax', 'end'))
+for v in range(1, 7):
+    g.append(tx(X(v), H - B + 18, f'{v}%', 'ax', 'middle'))
+g.append(tx((L + W - R) / 2, H - 6, 'bought rate: share of offers that turn into a policy within 3 months', 'ax', 'middle'))
+g.append(f'<text x="14" y="{(T + H - B) / 2:.0f}" class="ax" text-anchor="middle" transform="rotate(-90 14 {(T + H - B) / 2:.0f})">margin per offer (THB)</text>')
+for (_, _, x0, y0, _), (_, _, x1, y1, _) in zip(path, path[1:]):
+    dx, dy = X(x1) - X(x0), Y(y1) - Y(y0); d = (dx * dx + dy * dy) ** 0.5
+    g.append(f'<line x1="{X(x0) + dx / d * 12:.1f}" y1="{Y(y0) + dy / d * 12:.1f}" x2="{X(x1) - dx / d * 13:.1f}" y2="{Y(y1) - dy / d * 13:.1f}" '
+             'stroke="#8a96a3" stroke-width="2" marker-end="url(#ar)"/>')
+g.append(f'<circle cx="{X(oracle[0]):.1f}" cy="{Y(oracle[1]):.1f}" r="6" fill="#fff" stroke="{BLUES[6]}" stroke-width="2"/>')
+place = {'Before': (-6, -30, 'end'), '+ ML score': (14, 18, 'start'), '+ channel bandit': (14, 0, 'start'),
+         'After: + LP pricing': (-16, -12, 'end')}
+for name, sub, x, y, col in path:
+    big = name.startswith('After')
+    g.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="{8 if big else 6.5}" fill="{col}" stroke="#fff" stroke-width="2"/>')
+    ox, oy, anc = place[name]
+    g.append(tx(X(x) + ox, Y(y) + oy, name, 'labb' if big else 'lab', anc))
+    g.append(tx(X(x) + ox, Y(y) + oy + 16, f'{x:.2f}%, {y:,.0f} THB', 'labb' if big else 'ax', anc))
+g.append(tx(X(oracle[0]) + 14, Y(oracle[1]) - 8, 'best channel known up front', 'ax'))
+g.append(tx(X(oracle[0]) + 14, Y(oracle[1]) + 8, f'{oracle[0]:.2f}%, {oracle[1]:,.0f} THB', 'ax'))
+g.append('</svg>')
+side = ['<div style="width:300px;margin-top:6px"><h3>What each step changed</h3><p class="sub">bought rate in percentage points; margin per offer in THB</p>']
+for (_, _, x0, y0, _), (name, sub, x1, y1, col) in zip(path, path[1:]):
+    side.append(f'<div style="border-left:4px solid {col};padding:2px 0 2px 10px;margin:14px 0 0"><h3 style="margin:0 0 2px">{name.replace("After: ", "")}</h3>'
+                f'<p class="sub" style="font-size:14px;color:#3b4652;margin:0">{x1 - x0:+.2f} points, {y1 - y0:+,.0f} THB</p></div>'.replace('-0', '−0'))
+side.append('<p class="sub" style="margin-top:16px">Before to after: 2.4 times the bought rate, and 32 to 647 THB per offer.</p></div>')
+body = ('<body><div class="card" id="fig"><h1>Before vs after: bought rate and margin per offer, one step at a time</h1>'
+        '<p class="lede">The same 36 simulated months of 1,500 offers a month. Graded on the last 3 months, on contact lists held out from learning, '
+        'with the answer key, average of 20 runs. Each step adds one change to the one before. Margin is the true margin over 3 years of quarterly renewals, after 25% expenses and the contact cost.</p>'
+        f'<div class="row"><div>{"".join(g)}</div>{"".join(side)}</div>'
+        '<p class="foot">Simulated data. Pricing moves the path left and up: segments that lose money get no offer, so the list reaches further down the grid, '
+        'and prices go up more often than down. Each sale then earns much more.</p></div></body></html>')
+open(f'{D}/fig-a1-result.html', 'w', encoding='utf-8').write(head.replace('{T}', 'Before and after') + body)
+
+# ---- which months each part of the article uses (pipeline config: training rows from month 6, scored from Dec 2024,
+# price test Sep to Nov 2024, bandit graded on the last 3 contact lists; buying is seen up to 3 months after an offer)
+MON = 'JFMAMJJASOND'
+LIGHT, DARK, TEST, GREY = BLUES[2], BLUES[5], '#f47230', '#c3cad2'
+rows = [('History for features', 'payroll, bills, life events', 0, 4, GREY, 'Jan to May 2024'),
+        ('Training rows', 'each month\'s models use rows 3+ months old', 5, 17, LIGHT, 'Jun 2024 to Jun 2025, growing'),
+        ('Price test', '15,000 SMS offers at random prices', 8, 10, LIGHT, 'Sep to Nov 2024'),
+        ('Scored out of time', 'AUC 0.76, claim Gini 0.379', 11, 20, DARK, 'Dec 2024 to Sep 2025'),
+        ('Bandit learns', 'on these 7 contact lists', 11, 17, LIGHT, 'Dec 2024 to Jun 2025'),
+        ('Test months', 'called leads, bandit graded, before vs after', 18, 20, TEST, 'Jul to Sep'),
+        ('LP plan in the article', 'package and price per segment', 20, 20, DARK, 'Sep'),
+        ('Last outcomes come in', 'bought within 3 months or not', 21, 23, GREY, 'Oct to Dec')]
+cw, rh, L0, top = 30, 46, 300, 48
+W = L0 + 24 * cw + 8; H = top + len(rows) * rh + 8
+g = [f'<svg width="{W}" height="{H}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+     f'<rect width="6" height="6" fill="#eef1f4"/><line x1="0" y1="0" x2="0" y2="6" stroke="{GREY}" stroke-width="2.5"/></pattern></defs>']
+g.append(f'<rect x="{L0 + 18 * cw}" y="{top - 18}" width="{3 * cw}" height="{H - top + 18}" fill="#fde8dc"/>')
+for i in range(24):
+    x = L0 + i * cw
+    if i % 12 == 0:
+        g.append(f'<line x1="{x}" x2="{x}" y1="4" y2="{H}" stroke="#c3cad2"/>')
+        g.append(tx(x + 6, 16, str(2024 + i // 12), 'labb'))
+    g.append(tx(x + cw / 2, top - 6, MON[i % 12], 'ax', 'middle'))
+for r, (name, sub, a, b, col, dates) in enumerate(rows):
+    y = top + r * rh
+    g.append(f'<line x1="0" x2="{W}" y1="{y}" y2="{y}" stroke="#eef1f4"/>')
+    g.append(tx(0, y + 19, name, 'big' if col == TEST else 'labb'))
+    g.append(tx(0, y + 36, sub, 'ax'))
+    x0, x1 = L0 + a * cw + 2, L0 + (b + 1) * cw - 2
+    fill = 'url(#hatch)' if name.startswith('Last') else col
+    g.append(f'<rect x="{x0}" y="{y + 10}" width="{x1 - x0}" height="{rh - 20}" rx="5" fill="{fill}"/>')
+    inside = (x1 - x0) > 7.2 * len(dates) + 12
+    tc = '#fff' if col in (DARK, TEST) else INK
+    if inside:
+        g.append(tx(x0 + 8, y + rh / 2 + 4, dates, 'lab', 'start', f'style="fill:{tc}"'))
+    elif a * cw > 7.2 * len(dates) + 16:   # room on the left of the bar
+        g.append(tx(x0 - 8, y + rh / 2 + 4, dates, 'ax', 'end'))
+    else:
+        g.append(tx(x1 + 8, y + rh / 2 + 4, dates, 'ax'))
+g.append(tx(L0 + 19.5 * cw, top - 24, 'test months', 'labb', 'middle', f'style="fill:{TEST}"'))
+g.append('</svg>')
+key = (f'<span class="k"><i style="background:{LIGHT}"></i>used to learn</span>'
+       f'<span class="k"><i style="background:{DARK}"></i>scored on months the models never trained on</span>'
+       f'<span class="k"><i style="background:{TEST}"></i>the 3 test months behind most numbers</span>'
+       f'<span class="k"><i style="background:{GREY}"></i>context</span>')
+body = ('<body><div class="card" id="fig"><h1>Which months the article uses</h1>'
+        '<p class="lede">The simulated bank runs from January 2024 to December 2025. Each month\'s models learn only from earlier months, '
+        'and most bought rates in the article come from the 3 test months, July to September 2025.</p>'
+        f'<div class="legend">{key}</div>{"".join(g)}'
+        '<p class="foot">Simulated data. A row needs 3 more months to know whether the lead bought, so the models for a month train on rows at least 3 months old. '
+        'The bandit replays the December to June contact lists for 33 simulated months, then is graded on the July to September lists, 20 times.</p></div></body></html>')
+open(f'{D}/fig-a1-timeline.html', 'w', encoding='utf-8').write(head.replace('{T}', 'Data timeline') + body)
