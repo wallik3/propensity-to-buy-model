@@ -1,6 +1,6 @@
 # Channel bandit
 
-Code: `src/ptb/bandit/channel.py`. Notebook: `06_pricing_and_value`.
+Code: `src/ptb/bandit/channel.py`. Notebook: `06_channel_bandit_and_value`.
 
 The 3 x 3 grid says who to contact first. The channel bandit learns how to reach them,
 to raise the bought rate. A lead on the contact list sits in one cell of the grid (buy

@@ -28,6 +28,7 @@ import pandas as pd
 
 from ptb.bandit import CHANNEL_COST, CHANNELS, Episodes, build_episodes, channel_lifts, expected_outcome
 from ptb.bandit.channel import ChannelSimConfig, campaign_schedule, run_channels_many, summarize_channels
+from ptb.bandit.env import conversion
 from ptb.packages import Economics
 
 CALL = CHANNELS.index("agent call")
@@ -74,6 +75,56 @@ def campaign_value(bank, results, econ: Economics) -> tuple[pd.DataFrame, dict[s
     table = pd.DataFrame([{"strategy": name, **grade(ep, econ)} for name, ep in episodes.items()])
     table["incremental_per_offer"] = table.incremental_value / table.offers
     return table, episodes
+
+
+LEAD_COLUMNS = ["customer_id", "month", "segment", "buy_tier", "temperature", "temperature_trigger", "risk_level"]
+LEAD_FEATURES = ["premium_to_income", "ext_cover_flag", "n_dependents", "medical_bill_last3m", "med_opd_n_12m", "age"]
+
+
+def lead_outcomes(ep: Episodes, econ: Economics, panel: pd.DataFrame | None = None, start=None, end=None,
+                  features=LEAD_FEATURES) -> pd.DataFrame:
+    """One row per lead: its month, segment, tier, temperature and the trigger behind it, risk
+    level, and its expected chance of buying within 3 months (answer key), offered its own
+    package through the channel effect set on the episodes (an agent call, from
+    campaign_value). Keeps lead months from start to end (inclusive) when given. With the
+    feature panel, adds the lead's features in its lead month."""
+    out = ep.lead[LEAD_COLUMNS].copy()
+    out["bought_rate"] = conversion(ep, 0, econ)
+    if start is not None:
+        out = out[out.month >= pd.Timestamp(start)]
+    if end is not None:
+        out = out[out.month <= pd.Timestamp(end)]
+    if panel is not None:
+        cols = [c for c in features if c in panel.columns]
+        out = out.merge(panel[["customer_id", "month", *cols]], on=["customer_id", "month"], how="left",
+                        validate="one_to_one")
+    return out.reset_index(drop=True)
+
+
+def rates(leads: pd.DataFrame, by) -> pd.DataFrame:
+    """Leads and expected bought rate per group (`by`: column name(s) or an array)."""
+    return leads.groupby(by, observed=True).bought_rate.agg(leads="size", bought_rate="mean")
+
+
+def driver_groups(leads: pd.DataFrame) -> dict[str, pd.Series]:
+    """The leads split by each driver the ML scorecard names (needs the LEAD_FEATURES columns)."""
+    yes_no = lambda flag, yes, no: pd.Series(np.where(flag, yes, no), index=leads.index)  # noqa: E731
+    return {
+        "Affordability": pd.cut(leads.premium_to_income, [0, .03, .06, .09, np.inf], right=False,
+                                labels=["premium under 3% of income", "3 to 6%", "6 to 9%", "9% or more"]),
+        "Cover held elsewhere": yes_no(leads.ext_cover_flag > 0, "pays premiums to another insurer", "does not"),
+        "Family": yes_no(leads.n_dependents > 0, "has dependents", "no dependents"),
+        "Life-event triggers": yes_no(leads.medical_bill_last3m > 0, "hospital bill in the last 3 months", "none"),
+        "Medical spending": yes_no(leads.med_opd_n_12m > 0, "clinic visit in the last 12 months", "none"),
+        "Age": pd.cut(leads.age, [0, 25, 35, 45, 55, np.inf], right=False,
+                      labels=["under 25", "25 to 34", "35 to 44", "45 to 54", "55 and over"]),
+    }
+
+
+def driver_rates(leads: pd.DataFrame) -> pd.DataFrame:
+    """Leads and expected bought rate for each group of each scorecard driver."""
+    return pd.concat({name: rates(leads, g.rename("group")) for name, g in driver_groups(leads).items()},
+                     names=["driver"])
 
 
 STEPS = [

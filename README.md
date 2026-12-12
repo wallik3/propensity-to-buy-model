@@ -87,10 +87,10 @@ Each one generates its own data (seed 42) and runs from the `notebooks/` folder
 
 1. [01_synthetic_data](notebooks/01_synthetic_data.ipynb): the product, policies and claims, hidden health and adverse selection
 2. [02_features_and_triggers](notebooks/02_features_and_triggers.ipynb): the panel, trigger detection, lift and the hot / warm / cold rule
-3. [03_scoring](notebooks/03_scoring.ipynb): buy model backtest and calibration, the 3 x 3 grid, seven pure premium models, the Tweedie power, risk levels
+3. [03_scoring](notebooks/03_scoring.ipynb): buy model backtest and calibration, the 3 x 3 grid, which feature groups the score needs, seven pure premium models, the Tweedie power, risk levels, and the leads the rules called (the "before" list) by tier, temperature, driver and risk level
 4. [04_segments](notebooks/04_segments.ipynb): attribute ranking, the 2D bins and the 18 segments
-5. [05_packages](notebooks/05_packages.ipynb): the price test, the list tariff against risk, the LP's package and price per segment, the contact list
-6. [06_pricing_and_value](notebooks/06_pricing_and_value.ipynb): the channel bandit, before against after, and the package bandit as an extra
+5. [05_pricing_lp](notebooks/05_pricing_lp.ipynb): the price test, the list tariff against risk, the LP's package and price per segment, where its price sits in the allowed range, the contact list
+6. [06_channel_bandit_and_value](notebooks/06_channel_bandit_and_value.ipynb): the channel bandit and what it learns per cell, before against after, and the package bandit as an extra
 
 ## Code
 
@@ -98,7 +98,7 @@ Each one generates its own data (seed 42) and runs from the `notebooks/` folder
 src/ptb/
   data/       generator, product catalog and tariff, answer-key helpers (truth.py)
   features/   customer x month panel, triggers, temperature, grading against the answer key
-  scoring/    buy model, pure premium models, backtests, tiers and risk levels
+  scoring/    buy model, pure premium models, backtests, feature-group importance, tiers and risk levels
   segment/    attribute ranking and 2D behaviour bins (optbinning)
   packages/   economics, package appeal, the package-and-price LP and its runner-up
   bandit/     offer-response simulator, channel bandit, package bandit (extra)

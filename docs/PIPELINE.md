@@ -1,6 +1,6 @@
 # Monthly pipeline, before and after
 
-Code: `src/ptb/pipeline/`. Notebook: `06_pricing_and_value`.
+Code: `src/ptb/pipeline/`. Notebook: `06_channel_bandit_and_value`.
 Run: `python -m ptb.pipeline --data data/synthetic --out data/pipeline`.
 
 ## Once, before pricing

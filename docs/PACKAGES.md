@@ -1,6 +1,6 @@
 # Packages and prices
 
-Code: `src/ptb/packages/`, `src/ptb/pipeline/pricing.py`. Notebook: `05_packages`.
+Code: `src/ptb/packages/`, `src/ptb/pipeline/pricing.py`. Notebook: `05_pricing_lp`.
 
 Risk-based pricing per segment: each month a linear program picks one package and one
 price for each of the 18 segments (behaviour bin x risk level), or no offer. The price is

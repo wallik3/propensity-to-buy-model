@@ -119,12 +119,12 @@ body = ('<body><div class="card" id="fig"><h1>Bought rate of called leads, by te
 open(f'{D}/fig-a1-temperature.html', 'w', encoding='utf-8').write(head.replace('{T}', 'Temperature scorecard') + body)
 
 # ---- ML scorecard: drivers (AUC lost, 10 out-of-time months) and the called leads' bought rates
-drivers = [("Affordability", 0.0504, "Premium under 3% of income: 4.6% bought. Over 9%: 0.1%."),
-           ("Cover held elsewhere", 0.0116, "Already insured elsewhere: 0.6% against 2.0%."),
-           ("Family", 0.0085, "With dependents: 2.2% against 1.5% without."),
-           ("Life-event triggers", 0.0038, "Hospital bill in the last 3 months: 4.1% against 1.4%."),
-           ("Medical spending", 0.0010, "Any clinic visit in the last year: 1.8% against 2.0% without."),
-           ("Age", 0.0004, "Peaks at 35 to 45 (3.0%), but the tariff already prices by age.")]
+drivers = [("Affordability", 0.0491, "Premium under 3% of income: 4.6% bought. Over 9%: 0.1%."),
+           ("Cover held elsewhere", 0.0115, "Already insured elsewhere: 0.6% against 2.0%."),
+           ("Family", 0.0084, "With dependents: 2.2% against 1.5% without."),
+           ("Life-event triggers", 0.0028, "Hospital bill in the last 3 months: 4.1% against 1.4%."),
+           ("Medical spending", 0.0011, "Any clinic visit in the last year: 1.8% against 2.0% without."),
+           ("Age", -0.0004, "Peaks at 35 to 45 (3.0%), but the tariff already prices by age.")]
 rowsH, W1, BX = 52, 640, 450
 mx = max(v for _, v, _ in drivers)
 g = [tx(0, 12, 'driver, and the bought rate of called leads', 'ax'), tx(BX, 12, 'AUC lost if removed', 'ax')]
@@ -132,9 +132,10 @@ for i, (name, v, fact) in enumerate(drivers):
     yy = 24 + i * rowsH
     g.append(tx(0, yy + 15, name, 'labb'))
     g.append(tx(0, yy + 34, fact, 'ax', 'start', 'style="font-size:12.5px"'))
-    w = max(v / mx * 120, 2)
-    g.append(f'<rect x="{BX}" y="{yy+4}" width="{w:.1f}" height="13" rx="3" fill="#257de0"/>')
-    g.append(tx(BX + w + 8, yy + 15, f'{v:.3f}' if v >= 0.001 else '<0.001', 'labb'))
+    w = max(v / mx * 120, 2) if v > 0 else 0
+    if w:
+        g.append(f'<rect x="{BX}" y="{yy+4}" width="{w:.1f}" height="13" rx="3" fill="#257de0"/>')
+    g.append(tx(BX + w + (8 if w else 0), yy + 15, f'{v:.3f}' if v >= 0.001 else '<0.001' if v > 0 else 'none', 'labb'))
     g.append(f'<line x1="0" x2="{W1}" y1="{yy+rowsH-6}" y2="{yy+rowsH-6}" stroke="#e1e6eb"/>')
 svg = f'<svg width="{W1}" height="{24 + rowsH * len(drivers)}">' + ''.join(g) + '</svg>'
 body = ('<body><div class="card" id="fig"><h1>What drives the ML score</h1>'

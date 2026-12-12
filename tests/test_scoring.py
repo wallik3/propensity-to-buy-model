@@ -7,6 +7,7 @@ from ptb.data import GeneratorConfig, generate
 from ptb.features import build_features_from_bank
 from ptb.scoring import BacktestConfig, PurePremiumModel, backtest_buy, backtest_claims, score_month
 from ptb.scoring.claims import CLAIM_KINDS, TARGETS, tweedie_loglik
+from ptb.scoring.importance import feature_groups, group_auc_loss, importance_ranking
 from ptb.scoring.metrics import capture, normalized_gini
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -96,3 +97,22 @@ def test_score_month_labels(fs):
     assert set(s.risk_level) == {"preferred", "standard", "substandard"}
     assert abs((s.risk_level == "substandard").mean() - 0.20) < 0.01
     assert set(s.temperature) <= {"hot", "warm", "cold"}
+
+
+def test_feature_groups_hold_every_buy_feature_once(fs):
+    groups = feature_groups(fs.buy_features)
+    flat = [f for cols in groups.values() for f in cols]
+    assert sorted(flat) == sorted(fs.buy_features)
+    assert "months_since_lapse" in groups["Past policy"]
+    assert groups["Life-event triggers"] and all(f.startswith("months_since_") or f.endswith("_last3m")
+                                                 for f in groups["Life-event triggers"])
+    with pytest.raises(ValueError):
+        feature_groups([*fs.buy_features, "not_a_feature"])
+
+
+def test_group_auc_loss_finds_affordability(fs):
+    groups = {k: v for k, v in feature_groups(fs.buy_features).items() if k in ("Affordability", "Region, branch, gender")}
+    loss = group_auc_loss(fs, groups, BacktestConfig(first_month=18, last_month=19))
+    assert len(loss) == 2 and (loss.full_auc > 0.6).all()
+    rank = importance_ranking(loss)
+    assert rank.index[0] == "Affordability" and rank.auc_lost.iloc[0] > 0.01

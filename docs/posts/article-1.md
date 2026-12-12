@@ -18,7 +18,7 @@ By the end, you'll see how we took the bought rate from 1.82% to 4.35% and the m
 
 This comes from my own experience plus a lot that the data community has shared. All data here is simulated.
 
-The code is on GitHub at [github.com/wallik3/propensity-to-buy-model](https://github.com/wallik3/propensity-to-buy-model/tree/claude/propensity-buy-model-reverse-eng-ir4zkg), and each section below links to its part.
+The code is on GitHub at [github.com/wallik3/propensity-to-buy-model](https://github.com/wallik3/propensity-to-buy-model/tree/claude/propensity-buy-model-reverse-eng-ir4zkg), and each section below links to the notebook that produces its numbers.
 
 ## Data
 
@@ -40,7 +40,7 @@ The performance period is 3 months, one contract term. A lead counts as bought i
 
 *Figure: which months each part of the article uses.*
 
-Code: [data/generator.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/data/generator.py) simulates the bank, and [features/panel.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/features/panel.py) builds one row per customer and month.
+Code: [01_synthetic_data](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/01_synthetic_data.ipynb) walks through the simulated bank, which [data/generator.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/data/generator.py) builds.
 
 ## Solution
 
@@ -77,7 +77,7 @@ Each month, every customer without a policy gets a temperature from the rules an
 - Temperature adds on top. In the high tier, hot leads bought at 10.4% and cold ones at 3.4%. Part of that gap is the call itself, which this simulation makes stronger for hot leads.
 - The rules put 60% of the calls on low-tier leads. So the new contact list goes tier first, then temperature.
 
-Code: [scoring/tiers.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/tiers.py) sets the ML tier, and [pipeline/run.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/run.py) orders the contact list by tier, then temperature.
+Code: the last section of [03_scoring](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/03_scoring.ipynb) has these numbers, and [pipeline/run.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/run.py) orders the contact list by tier, then temperature.
 
 ### Rule-based temperature scorecard
 
@@ -93,7 +93,7 @@ On the same called leads, hot ones bought at 5.2%, warm ones at 2.1% and cold on
 
 *Figure: bought rate of called leads by temperature and the event behind it, July to September 2025.*
 
-Code: [features/triggers.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/features/triggers.py) finds the life events in transactions, and [features/temperature.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/features/temperature.py) turns them into hot, warm or cold.
+Code: [02_features_and_triggers](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/02_features_and_triggers.ipynb) measures how long each event lifts buying and sets the rules from it. The rates on the called leads are in the last section of [03_scoring](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/03_scoring.ipynb).
 
 ### Propensity ML scorecard
 
@@ -109,7 +109,7 @@ The model's out-of-time AUC is 0.76, and its top 10% holds 32% of next quarter's
 
 *Figure: what drives the score, and the bought rate of called leads for each driver.*
 
-Code: [scoring/buy.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/buy.py) is the model, and [scoring/backtest.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/backtest.py) tests it out of time.
+Code: [03_scoring](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/03_scoring.ipynb) tests the model out of time, ranks the feature groups by AUC lost, and splits the called leads by each driver. The model is [scoring/buy.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/buy.py).
 
 ### Multi-armed bandit: pick the right channel
 
@@ -141,7 +141,7 @@ Each cell learns at its own pace. The cold high-tier cell gets about 1,170 offer
 
 *Figure: what the bandit learns in each cell. Left, the share of offers by channel each month; right, its estimate of each channel's bought rate going into the test months.*
 
-Code: [bandit/channel.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/bandit/channel.py) has the bandit and the 36-month simulation.
+Code: [06_channel_bandit_and_value](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/06_channel_bandit_and_value.ipynb) runs the 36-month simulation and shows what the bandit learns in each cell. The bandit is in [bandit/channel.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/bandit/channel.py).
 
 ## 2. Margin per offer
 
@@ -163,7 +163,7 @@ Claims need a policy, so we test the claim model on policyholders over 10 out-of
 
 *Figure: Gini by model, the Tweedie power the data pick, and actual claims by risk level.*
 
-Code: [scoring/claims.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/claims.py) fits the Tweedie GLMs and the six other models, and [scoring/tiers.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/tiers.py) sets the risk levels.
+Code: [03_scoring](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/03_scoring.ipynb) compares the seven claim models and sets the risk levels, and its last section has the risk mix of the called leads. The models are in [scoring/claims.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/claims.py).
 
 ### Package and price for each segment
 
@@ -185,7 +185,7 @@ In every segment and month with an offer, the LP took the highest price its cons
 
 *Figure: the LP's objective for bin B1 by price, September 2025.*
 
-Code: [segment/segments.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/segment/segments.py) builds the segments, [pipeline/pricing.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/pricing.py) runs the price test, and [packages/optimize.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/packages/optimize.py) is the LP, with its costs and limits in [packages/assumptions.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/packages/assumptions.py).
+Code: [04_segments](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/04_segments.ipynb) builds the segments, and [05_pricing_lp](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/05_pricing_lp.ipynb) runs the price test and the LP and shows where the LP's price sits. The LP is [packages/optimize.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/packages/optimize.py), with its costs and limits in [packages/assumptions.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/packages/assumptions.py).
 
 ## Before vs after
 
@@ -202,7 +202,7 @@ From before to after, the bought rate more than doubles and the margin per offer
 
 *Figure: bought rate and margin per offer, before, after each step, and after.*
 
-Code: [pipeline/evaluate.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/pipeline/evaluate.py) grades each step, and `python -m ptb.pipeline` runs it all. [make_figs_a1.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/docs/posts/src/make_figs_a1.py) draws the figures.
+Code: [06_channel_bandit_and_value](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/notebooks/06_channel_bandit_and_value.ipynb) grades each step, and `python -m ptb.pipeline` runs it all. [make_figs_a1.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/docs/posts/src/make_figs_a1.py) draws the figures.
 
 ## Glossary
 

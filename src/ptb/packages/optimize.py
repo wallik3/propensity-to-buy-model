@@ -148,3 +148,19 @@ def best_unconstrained(matrix: pd.DataFrame) -> pd.DataFrame:
     """For comparison: the highest-value offer per segment ignoring every constraint."""
     m = matrix.loc[matrix.groupby("segment").value.idxmax()]
     return m[["segment", "package", "loading", "value", "loss_ratio"]].reset_index(drop=True)
+
+
+def price_position(matrix: pd.DataFrame, plan: pd.DataFrame) -> pd.DataFrame:
+    """Where the LP's price sits, per segment with an offer: the lowest and highest
+    loading its limits allow for the chosen package, whether the LP took the highest,
+    and whether that package's value rises with every step up in price (constraints
+    ignored)."""
+    out = []
+    for r in plan[plan.package != "none"].itertuples():
+        g = matrix[(matrix.segment == r.segment) & (matrix.package == r.package)].sort_values("loading")
+        ok = g[g.feasible]
+        out.append({"segment": r.segment, "package": r.package, "loading": r.loading,
+                    "lowest_allowed": ok.loading.min(), "highest_allowed": ok.loading.max(),
+                    "at_highest": bool(np.isclose(r.loading, ok.loading.max())),
+                    "value_rises_with_price": bool((np.diff(g.value.to_numpy()) > 0).all())})
+    return pd.DataFrame(out)

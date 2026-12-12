@@ -9,12 +9,13 @@ import pytest
 from ptb.data import GeneratorConfig, generate
 from ptb.data.products import CATALOG, REFERENCE_PACKAGE
 from ptb.features import build_features_from_bank
-from ptb.packages import package_appeal
+from ptb.packages import package_appeal, price_position
 from ptb.bandit.channel import ChannelSimConfig
 from ptb.pipeline import (
     TEST_LOADINGS, PipelineConfig, before_after, campaign_value, load_models, run_pipeline, run_price_test,
     save_models,
 )
+from ptb.pipeline.evaluate import LEAD_FEATURES, driver_rates, lead_outcomes, rates
 from ptb.scoring import score_month, with_package
 from ptb.segment import fit_segments
 
@@ -120,3 +121,31 @@ def test_saved_models_reproduce_the_last_month(fs, pipe, tmp_path):
     pp = m["claims"].predict(with_package(pT[m["manifest"]["claim_features"]], *REFERENCE_PACKAGE))
     assert np.allclose(pp, r.scores.pp_ref)
     assert (m["segmenter"].assign(r.scores, pT) == r.scores.segment).all()
+
+
+def test_lead_outcomes_keep_the_window_and_match_the_grade(bank, fs, pipe):
+    econ = PipelineConfig().econ
+    table, episodes = campaign_value(bank, pipe[2], econ)
+    ep = episodes["rules only"]
+    all_leads = lead_outcomes(ep, econ)
+    assert len(all_leads) == len(ep.lead)
+    row = table.set_index("strategy").loc["rules only"]
+    assert np.isclose(all_leads.bought_rate.mean(), row.bought_rate)        # same answer key as the grade
+    last = pipe[2][-1].month
+    leads = lead_outcomes(ep, econ, fs.panel, start=last, end=last)
+    assert (leads.month == last).all() and len(leads) == (ep.lead.month == last).sum()
+    assert set(LEAD_FEATURES) <= set(leads.columns) and leads[LEAD_FEATURES].notna().all().all()
+    d = driver_rates(leads)
+    assert set(d.index.get_level_values("driver")) == {"Affordability", "Cover held elsewhere", "Family",
+                                                        "Life-event triggers", "Medical spending", "Age"}
+    assert (d.groupby("driver").leads.sum() == len(leads)).all()           # every lead in one group per driver
+    g = rates(leads, "temperature")
+    assert np.isclose((g.leads * g.bought_rate).sum() / g.leads.sum(), leads.bought_rate.mean())
+
+
+def test_price_position_reads_the_plan(pipe):
+    r = pipe[2][-1]
+    pos = price_position(r.matrix, r.plan)
+    assert len(pos) == (r.plan.package != "none").sum()
+    assert (pos.lowest_allowed <= pos.loading).all() and (pos.loading <= pos.highest_allowed).all()
+    assert pos.at_highest.dtype == bool
