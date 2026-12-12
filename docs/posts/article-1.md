@@ -109,7 +109,7 @@ The model's out-of-time AUC is 0.76, and its top 10% holds 32% of next quarter's
 
 *Figure: what drives the score, and the bought rate of called leads for each driver.*
 
-For those who are interested, the code is on GitHub: [github.com/wallik3/propensity-to-buy-model](https://github.com/wallik3/propensity-to-buy-model)
+Code: [scoring/buy.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/buy.py) is the model, and [scoring/backtest.py](https://github.com/wallik3/propensity-to-buy-model/blob/claude/propensity-buy-model-reverse-eng-ir4zkg/src/ptb/scoring/backtest.py) tests it out of time.
 
 ### Multi-armed bandit: pick the right channel
 
@@ -219,5 +219,3 @@ Code: [pipeline/evaluate.py](https://github.com/wallik3/propensity-to-buy-model/
 - Loss ratio: claims paid divided by premium earned. Above 100% the insurer loses money before any costs.
 - Information value: how well one attribute separates buyers from non-buyers. Above 0.3 counts as strong.
 - LP (linear programming): picks the best choice under constraints. Here, one package and one price per segment.
-
-*All data in this article is simulated.*
