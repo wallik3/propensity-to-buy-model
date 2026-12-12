@@ -28,7 +28,7 @@ This comes from my own experience building these systems plus a lot that the dat
 
 We mix rule-based leads, which the insurance industry has traditionally always used, with an ML score. Rule-based: we classify each lead into 3 categories, hot, warm and cold. The ML score sorts them into high, medium and low.
 
-- Rule-based: a lead turns hot or warm when a life event shows up in their transactions, such as a hospital bill, a job change, a bonus or a salary raise. It stays hot for as long as the event still lifts buying. A hospital bill keeps a customer hot for the month it shows up and the two after. A bonus or a raise keeps them hot for the month it lands, then warm for one more.
+- Rule-based: a lead turns hot or warm when a life event shows up in their transactions, such as a hospital bill, a job change, a bonus or a salary raise. It stays hot for as long as the event still lifts buying. A hospital bill keeps a customer hot for the month it shows up and the next, then warm for one more. A job change keeps them hot for one month, then warm for two. A bonus or a raise makes them warm for the month it lands.
 - ML-based: a calibrated logistic regression on 44 features from the bank's own tables: profile, income and spending read from transactions, card payments at hospitals and clinics, and premiums paid to other insurers. Every month it ranks customers without a policy. The top 10% are high, the next 20% medium and the rest low.
 
 ### The 3×3 grid

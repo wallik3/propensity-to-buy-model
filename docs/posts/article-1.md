@@ -1,0 +1,186 @@
+# LinkedIn article: the right customers for health insurance
+
+Mirror of the Claude Docs draft (https://claude.ai/artifact/2syEeKp7743g2bK78gTdZs), 12 Dec 2026.
+The doc is the working copy. All data is simulated.
+
+## The goal
+
+As health insurance agents, we want customers who are likely to buy, and we want to avoid customers who over-claim.
+
+Say we can make 1,500 offers a month, and about 14,000 customers have no policy yet. Which 1,500 should we pick?
+
+In this article, I'll show how we pick them, measured by two KPIs:
+
+1. Bought rate: the share of offers that turn into a policy within 3 months.
+2. Margin per offer: what an offer earns after claims and the cost of contact. A customer who over-claims costs more in claims (ค่าสินไหมทดแทน) than they pay in premium (เบี้ยประกัน).
+
+By the end, you'll see how we took the bought rate from 1.82% to 4.35% and the margin per offer from 32 to 647 THB.
+
+This comes from my own experience plus a lot that the data community has shared. All data here is simulated.
+
+## Data
+
+Suppose we work for a bancassurance business, a bank that sells insurance as an agent (ธนาคารที่เป็นตัวแทนขายประกัน). We sell only health insurance on quarterly contracts that renew. The simulated bank has 20,000 customers over 24 months, January 2024 to December 2025:
+
+| Table | One row is | Rows | What we use it for |
+| --- | --- | --- | --- |
+| Customers | a customer: age, income, occupation, dependents, region, app user or not | 20,000 | profile features |
+| Transactions | a card or account transaction | 5.9 million | income, spending, hospital and clinic bills, premiums paid to other insurers, life events |
+| Purchases | a health policy bought | 1,548 | the target: bought within 3 months (0/1) |
+| Policies | a policy held, with its package and premium | 6,821 | who already has cover |
+| Claims | a claim, with the amount paid | 17,169 | the target of the claim model |
+
+The bank has no record of which channel reached a buyer, so we learn that by testing (section 1).
+
+The performance period is 3 months, one contract term. A lead counts as bought if they buy within 3 months of the offer, and the claim model predicts claims over the next 3 months of cover.
+
+## Solution
+
+We built one solution for each KPI:
+
+1. Bought rate: a propensity-to-buy model, rule-based temperature mixed with an ML score, ranks who is likely to buy. A multi-armed bandit, a simple form of reinforcement learning, then picks the channel (agent call, SMS or app push) for each segment.
+2. Margin per offer: a pure premium model estimates each customer's claims over the performance period. Linear programming (LP) then picks a package and a price for each segment, so risky customers pay for their risk.
+
+![One solution for each KPI, and the result](img/fig-a1-flow.png)
+
+*Figure: the two KPIs, the model and solution behind each, and the result.*
+
+Together, they sell to more customers who buy, and price the risky ones to cover their claims.
+
+## 1. Bought rate
+
+Two modules: a propensity model ranks who to contact, then a multi-armed bandit picks how to reach them.
+
+### Propensity
+
+We frame the problem as: who will buy health insurance within the next 3 months? An ML model learns that from past months.
+
+Some leads go stale fast. A month or two after a life event, the chance of buying drops a lot. That is why we add rule-based temperature (hot, warm, cold), which insurers commonly use.
+
+Each month, every customer without a policy gets a temperature from the rules and a tier from the ML score: high (top 10%), medium (next 20%) or low. Here's the result, out of time from December 2024 to September 2025 (140,310 customer-months, 1.2% bought):
+
+![3x3 grid of bought rate by ML tier and temperature](img/fig-p1-grid.png)
+
+*Figure: bought rate by ML tier and temperature.*
+
+- The ML tier separates the most: 4.0% of the high tier bought, against 0.6% of the low tier.
+- Temperature adds on top. In the high tier, hot leads bought at 7.3% and cold ones at 3.6%.
+- So the contact list goes tier first, then temperature.
+
+### Rule-based temperature scorecard
+
+We measured how buying changes in the months after a life event shows up in transactions. Every event lifts buying most in the month it shows up, then fades. Against an average of 1.4%:
+
+- A hospital bill lifts the bought rate to 6.5% in that month, and it stays above 3% for two more months. Hot for 2 months, then warm for 1.
+- A job change: 4.5%, then 2.7% and 2.3%. Hot for 1 month, then warm for 2.
+- A bonus or a salary raise: about 2.3% in the month it lands, then back near average. Warm for 1 month only.
+
+![Bought rate by months since each life event](img/fig-a1-temperature.png)
+
+*Figure: bought within 3 months, by months since the event. Customers without a policy, June 2024 to September 2025.*
+
+### Propensity ML scorecard
+
+The model's out-of-time AUC is 0.76, and its top 10% holds 32% of next quarter's buyers. The top features, ranked by how much AUC the model loses without them:
+
+1. Affordability, the premium as a share of income. Customers whose premium is under 3% of their income buy at 2.9%; above 9%, at 0.1%. It ranks leads better than income alone.
+2. Cover held elsewhere. Customers already paying premiums to another insurer buy at 0.4%, against 1.3%. Those payments show up in transactions, so they are a cheap signal to move a lead down the list.
+3. Family. Customers with dependents buy at 1.5%, against 1.0%.
+4. Life-event triggers. A hospital bill in the last 3 months lifts buying from 1.2% to 3.9%, but few customers have one in any month, so it barely moves the AUC. It works better as a rule on top of the score (the temperature) than as one more feature.
+5. Medical spending and app activity add little.
+
+![ML scorecard](img/fig-p1-scorecard.png)
+
+*Figure: what drives the score, how well it is calibrated, and the scores of buyers against non-buyers.*
+
+For those who are interested, the code is on GitHub: [github.com/wallik3/propensity-to-buy-model](https://github.com/wallik3/propensity-to-buy-model)
+
+### Multi-armed bandit: pick the right channel
+
+Our goal is to pick the right channel for each segment: an agent call (about 100 THB), an SMS (5 THB) or an app push (1 THB). We can't just take the best channel from history. The bank has no record of which channel reached a buyer, and a channel that was never tried would be missed. A multi-armed bandit keeps trying every channel while it moves offers to the one that sells best, so it learns each channel's bought rate in each segment as sales come in.
+
+We pick per segment (the 9 cells of the grid) instead of per person, because a customer buys a policy at most once. An e-commerce platform has many purchases per person to learn from; we don't.
+
+Each month, the bandit picks a channel for each of 1,500 offers from the grid, and sees who bought 3 months later. For each cell, Thompson sampling keeps a guess of each channel's bought rate, draws from those guesses, and sends each offer through the channel with the highest draw.
+
+![The bandit's monthly loop](img/fig-a1-bandit-loop.png)
+
+*Figure: the bandit's monthly loop. Results arrive 3 months after each offer.*
+
+We simulate 36 months, 20 times. The bandit learns on the earlier contact lists, and we grade the last 3 months on lists it never saw. The channel effects are a mock-up set by hand: a call lifts buying most for hot leads, an app push for cold ones, and SMS sits in between. An app push reaches only app users (88% of leads). The bandit is told none of this.
+
+The first months are close to random, and the bandit gets better as results come in. It trails always using app push for the first 8 months and leads from month 9. In the last 3 months:
+
+- The bandit sells 5.24% of offers, against 3.84% with agent calls only, 5.02% with app push only, and 5.30% for an oracle that knows the best channel in every cell.
+- Most of its edge over app push comes from calling the hot high-tier leads, where a call sells 9.7% against 6.4% for an app push.
+- Margin per offer goes from 238 THB with calls only to 460 THB, level with always app push (462 THB), the cheapest channel.
+
+![Channel bandit results](img/fig-p1-channels.png)
+
+*Figure: bought rate by cell and channel, each policy in the last 3 months, and the bandit against always app push month by month.*
+
+## 2. Margin per offer
+
+Two modules: a claim model estimates each customer's risk, then LP picks the package and price for each segment.
+
+### Claim model
+
+Hidden health makes a customer over-claim, and the bank can't see it directly. A pure premium model predicts each customer's claims per month of cover from what the bank can see: age, region, the package, and past hospital and clinic bills on their card. We fit one Tweedie GLM per benefit, inpatient and the outpatient rider. Customers are then ranked: the lowest 40% are preferred, the next 40% standard and the top 20% substandard.
+
+- Claims are hard to predict. 75% of policyholder rows have no claim over the next 3 months, and the top 1% of rows hold 66% of all claims paid.
+- Tweedie ranks claims best of the seven models we tried, with a Gini of 0.379 over 10 out-of-time months. LightGBM came last at 0.325.
+- A model that knew each customer's hidden health would reach 0.54, so the bank's data gets about 70% of what can be learned.
+- The risk levels separate actual claims: 366 THB per month of cover for preferred, 932 for standard and 1,917 for substandard.
+- Hot leads are riskier: 39% of them are substandard, against 18% of cold leads. The same hospital bill that makes someone want cover also predicts their claims.
+
+![Claim model](img/fig-p1-tweedie.png)
+
+*Figure: Gini by model, the Tweedie power the data pick, and actual claims by risk level.*
+
+### Package and price for each segment
+
+A hot, high lead who is also substandard is still someone to sell to, at a higher price. Three steps set that price:
+
+1. Segments. Income and age separate buyers best (information value 0.71 and 0.59). Optimal 2D bins on the two give six behaviour bins, which make 18 segments with the 3 risk levels.
+2. Price test. The bank never changed its prices, so we run a simulated test: 15,000 SMS offers of the standard plan at random prices from 0.5 to 1.5 times list. Take-up falls about 1.4% for each 1% higher price.
+3. LP. Each month, for every segment, the LP picks one of 16 packages at one of 10 prices, or no offer, for the most expected margin. Each segment's expected loss ratio must stay between 45% and 65%, the premium at most 5% of income, and the whole book's loss ratio under 60%.
+
+Price follows risk. In September 2025, customers earning 33k THB a month or more and under 46 (bin B1) pay 0.8 times list if preferred, 1.1 if standard and 1.5 if substandard. 11 of the 18 segments get an offer. The other 7 either can't afford a package priced for their risk or lose money on every package.
+
+![Risk-based pricing](img/fig-p1-pricing.png)
+
+*Figure: the price test, and the package and price per segment in September 2025.*
+
+## Before vs after
+
+We add one change at a time over the same 36 simulated months of 1,500 offers, and grade the last 3 months on contact lists held out from learning. Margin is the true margin over 3 years of quarterly renewals at the offered price (premium after 25% expenses, minus true expected claims), minus the contact cost, averaged over 20 runs.
+
+- Before: temperature rules, agent calls, and one standard plan (1M, no copay) at list price. 1.82% bought, 32 THB per offer.
+- With the ML score, in grid order: 3.84%, 238 THB.
+- With the channel bandit: 5.24%, 460 THB.
+- With LP risk-based pricing (after): 4.35%, 647 THB.
+
+From before to after, the bought rate more than doubles and the margin per offer goes from 32 to 647 THB. Pricing gives back part of what the bandit gained in bought rate: segments that lose money get no offer, so the list reaches further down the grid, and prices go up more often than down. Each sale then earns much more. Knowing the best channel up front would add little (4.44%, 665 THB).
+
+![Before and after](img/fig-p1-result.png)
+
+*Figure: bought rate and margin per offer, before, after each step, and after.*
+
+## Glossary
+
+- Hot, warm, cold: lead temperature from rules on life events seen in transactions. Hot means a recent event that lifts buying, warm one that is fading, cold none.
+- High, medium, low: the ML tier. The top 10% of scores each month, the next 20%, and the rest.
+- AUC: the chance that the model scores a random buyer above a random non-buyer. 0.5 is a coin flip, 1.0 is perfect.
+- Calibrated: the predicted chance matches what happens. Of customers scored at 3%, about 3% buy.
+- Out of time: tested on months after the ones the model was trained on, the way it would run for real.
+- Multi-armed bandit: a test that moves offers to the option doing better while it is still learning, so less is lost on the weaker options than in a fixed A/B split.
+- Thompson sampling: a bandit rule. For each option it draws a plausible bought rate from what it has seen so far and picks the highest draw.
+- Oracle: a policy that knows the true answer up front, the upper bound on what testing can gain.
+- Pure premium: the expected claims per month of cover, before costs and profit.
+- Tweedie GLM: a regression for amounts that are often zero and sometimes large, like claims.
+- Gini: how well a model ranks customers by claims. 0 is random.
+- Loss ratio: claims paid divided by premium earned. Above 100% the insurer loses money before any costs.
+- Information value: how well one attribute separates buyers from non-buyers. Above 0.3 counts as strong.
+- LP (linear programming): picks the best choice under constraints. Here, one package and one price per segment.
+
+*All data in this article is simulated.*
