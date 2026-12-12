@@ -44,7 +44,7 @@ key += '<span class="k"><svg width="22" height="10"><line x1="0" x2="22" y1="5" 
 body = ('<body><div class="card" id="fig"><h1>A life event lifts buying most in the month it shows up, then fades</h1>'
         '<p class="lede">Bought within 3 months (%), by months since the event shows up in transactions. The bar colour is the temperature our rules give. Customers without a policy, June 2024 to September 2025.</p>'
         f'<div class="legend">{key}</div><div class="row" style="gap:28px">' + ''.join(panels) + '</div>'
-        '<p class="foot">Simulated data. 900 to 4,500 customer-months per bar.</p></div></body></html>')
+        '<p class="foot">Simulated data. 850 to 4,500 customer-months per bar.</p></div></body></html>')
 open(f'{D}/fig-a1-temperature.html', 'w', encoding='utf-8').write(head.replace('{T}', 'Temperature scorecard') + body)
 
 step = lambda n, h, t: f'<div class="topic" style="width:190px"><div class="n">{n}</div><h2 style="font-size:16.5px">{h}</h2><p class="m" style="margin:0">{t}</p></div>'

@@ -107,7 +107,7 @@ Each month, the bandit picks a channel for each of 1,500 offers from the grid, a
 
 *Figure: the bandit's monthly loop. Results arrive 3 months after each offer.*
 
-We simulate 36 months, 20 times. The bandit learns on the earlier contact lists, and we grade the last 3 months on lists it never saw. The channel effects are a mock-up set by hand: a call lifts buying most for hot leads, an app push for cold ones, and SMS sits in between. An app push reaches only app users (88% of leads). The bandit is told none of this.
+We simulate 36 months, 20 times. The bandit learns on the earlier contact lists, and we grade the last 3 months on lists it never saw. The channel effects are a mock-up set by hand: a call lifts buying most for hot leads, an app push for cold ones, and an SMS for warm ones. An app push reaches only app users (88% of leads). The bandit is told none of this.
 
 The first months are close to random, and the bandit gets better as results come in. It trails always using app push for the first 8 months and leads from month 9. In the last 3 months:
 
@@ -125,7 +125,7 @@ Two modules: a claim model estimates each customer's risk, then LP picks the pac
 
 ### Claim model
 
-Hidden health makes a customer over-claim, and the bank can't see it directly. A pure premium model predicts each customer's claims per month of cover from what the bank can see: age, region, the package, and past hospital and clinic bills on their card. We fit one Tweedie GLM per benefit, inpatient and the outpatient rider. Customers are then ranked: the lowest 40% are preferred, the next 40% standard and the top 20% substandard.
+Hidden health makes a customer over-claim, and the bank can't see it directly. A pure premium model predicts each customer's claims per month of cover from what the bank can see, such as age, income, region, the package, and past hospital and clinic bills on their card. We fit one Tweedie GLM per benefit, inpatient and the outpatient rider. Customers are then ranked: the lowest 40% are preferred, the next 40% standard and the top 20% substandard.
 
 - Claims are hard to predict. 75% of policyholder rows have no claim over the next 3 months, and the top 1% of rows hold 66% of all claims paid.
 - Tweedie ranks claims best of the seven models we tried, with a Gini of 0.379 over 10 out-of-time months. LightGBM came last at 0.325.

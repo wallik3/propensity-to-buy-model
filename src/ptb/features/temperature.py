@@ -5,16 +5,19 @@ months. Triggers move faster than that: the chance peaks right after a trigger
 and fades within a few months. Temperature captures that timing.
 
 Measured lift on buying in the next three months, by months since the trigger
-was reported (default run, customers without a policy):
+was reported (default run, customers without a policy, June 2024 to September 2025):
 
                   0      1      2      3
-    medical_bill  4.6x   2.1x   1.3x   0.8x
-    job_change    2.8x   1.7x   1.7x   1.2x
-    salary_raise  1.5x   1.2x   1.1x   1.0x
-    bonus         1.5x   1.1x   1.0x   1.2x
+    medical_bill  4.6x   2.6x   2.3x   1.4x
+    job_change    3.2x   1.9x   1.6x   1.2x
+    salary_raise  1.6x   1.2x   0.9x   0.9x
+    bonus         1.7x   1.1x   1.2x   1.0x
 
 A lead is hot where the lift is about 2x or more, warm where it is about
-1.3x to 2x, and cold otherwise. Hence the windows below.
+1.3x to 2x, and cold otherwise. Hence the windows below. They were set on an
+earlier run of the generator: on this data a medical bill stays above 2x one
+month longer (hot for months 0 to 2, warm in month 3), so its window is short
+by a month.
 """
 
 from __future__ import annotations
