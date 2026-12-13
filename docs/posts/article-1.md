@@ -123,7 +123,7 @@ Each month, the bandit picks a channel for each of 1,500 offers from the grid, a
 
 *Figure: the bandit's monthly loop. Results arrive 3 months after each offer.*
 
-We simulate 36 months, 20 times. The bandit learns on the earlier contact lists, and we grade the last 3 months on lists it never saw. The channel effects are a mock-up set by hand: a call lifts buying most for hot leads, an app push for cold ones, and an SMS for warm ones. An app push reaches only app users (88% of leads). The bandit is told none of this.
+We simulate 36 months, 20 times. The bandit learns on the earlier contact lists, and we grade the last 3 months on lists it never saw. The channel effects are a mock-up set by hand: a call lifts buying most for hot leads, an app push for cold ones, and an SMS for warm ones. An app push also works better on high-tier leads and reaches only app users (88% of leads). The bandit is told none of this.
 
 The first months are close to random, and the bandit gets better as results come in. It trails always using app push for the first 8 months and leads from month 9. In the last 3 months:
 
@@ -203,6 +203,14 @@ From before to after, the bought rate more than doubles and the margin per offer
 *Figure: bought rate and margin per offer, before, after each step, and after.*
 
 Code: [06_channel_bandit_and_value](https://github.com/wallik3/propensity-to-buy-model/blob/main/notebooks/06_channel_bandit_and_value.ipynb) grades each step, and `python -m ptb.pipeline` runs it all. [make_figs_a1.py](https://github.com/wallik3/propensity-to-buy-model/blob/main/docs/posts/src/make_figs_a1.py) draws the figures.
+
+## What's next
+
+This article stops at the sale. Next, I want to add:
+
+1. Renewals. Margin here assumes every policy stays 3 years at the price it was sold at, so nothing stops the LP from taking the highest price its limits allow. A higher price can also make more customers lapse at renewal. A lapse model would turn margin per offer into lifetime value and give the LP a real trade-off. That is the next article.
+2. Monitoring. The models are refitted every month, so each month should also check that their inputs haven't drifted and that predicted buyers still match actual ones.
+3. Matching leads to agents. The bandit picks a channel for each segment; the same approach could decide which telesales agent gets which lead.
 
 ## Glossary
 
