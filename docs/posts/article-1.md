@@ -3,7 +3,7 @@
 Mirror of the Claude Docs draft (https://claude.ai/artifact/2syEeKp7743g2bK78gTdZs), 12 Dec 2026.
 The doc is the working copy. All data is simulated.
 
-![Cover: who gets a health insurance offer, and at what price? Bought rate 1.82% to 4.35%, margin per offer 32 to 647 THB. All data simulated.](img/cover-a1.png)
+![Cover: who gets a health insurance offer, and at what price? 1,500 offers as dots, buyers lit. Before: rules, agent call, list price, 1.82% bought, 32 THB per offer, 27 buyers. After: ML score, channel bandit, LP pricing, 4.35% bought, 647 THB per offer, 65 buyers. All data simulated.](img/cover-a1.png)
 
 ## The goal
 
