@@ -1,4 +1,4 @@
-# LinkedIn article: the right customers for health insurance
+# Which 1,500 customers should a bank offer health insurance to, and at what price?
 
 Mirror of the Claude Docs draft (https://claude.ai/artifact/2syEeKp7743g2bK78gTdZs), 12 Dec 2026.
 The doc is the working copy. All data is simulated.
