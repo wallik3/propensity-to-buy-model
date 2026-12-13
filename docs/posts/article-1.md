@@ -115,7 +115,7 @@ Code: [03_scoring](https://github.com/wallik3/propensity-to-buy-model/blob/main/
 
 Our goal is to pick the right channel for each segment: an agent call (about 100 THB), an SMS (5 THB) or an app push (1 THB). We can't just take the best channel from history. The bank has no record of which channel reached a buyer, and a channel that was never tried would be missed. A multi-armed bandit keeps trying every channel while it moves offers to the one that sells best, so it learns each channel's bought rate in each segment as sales come in.
 
-We pick per segment (the 9 cells of the grid) instead of per person, because a customer buys a policy at most once. Unlike an e-commerce platform has many purchases per person to learn from; we don't.
+We pick per segment (the 9 cells of the grid) instead of per person, because a customer buys a policy at most once. An e-commerce platform has many purchases per person to learn from; we don't.
 
 Each month, the bandit picks a channel for each of 1,500 offers from the grid, and sees who bought 3 months later. For each cell, Thompson sampling keeps a guess of each channel's bought rate, draws from those guesses, and sends each offer through the channel with the highest draw.
 
@@ -208,15 +208,15 @@ Code: [06_channel_bandit_and_value](https://github.com/wallik3/propensity-to-buy
 
 This article stops at the sale. Next, I want to add:
 
-1. Renewals. Margin here assumes every policy stays 3 years at the price it was sold at, so nothing stops the LP from taking the highest price its limits allow. A higher price can also make more customers lapse at renewal. A lapse model would turn margin per offer into lifetime value and give the LP a real trade-off. That is the next article.
+1. Renewals. Margin here assumes every policy stays 3 years, so the LP always takes the highest price it can. A higher price can also make customers lapse, which would give it a real trade-off. That is the next article.
 
-   Framework: a discrete-time survival model, a logistic regression with one row per policy at each quarterly renewal, gives the chance of lapsing from the price, its share of income, tenure and recent claims. Lifetime value adds up each quarter's margin times the chance the policy is still on the books, and the LP maximises take-up times lifetime value. A renewal price test, like the one for new sales, measures how lapses respond to price.
-2. Monitoring. The models are refitted every month, so each month should also check that their inputs haven't drifted and that predicted buyers still match actual ones.
+   Framework: a survival model of lapses at each quarterly renewal, a renewal price test, and an LP that maximises take-up times lifetime value.
+2. Monitoring. A model refitted every month needs monthly checks that its inputs and predictions still hold.
 
-   Framework: a population stability index (PSI) for each input compares this month's customers with the training months, so drift shows up right away. Actual against expected buyers and the out-of-time AUC follow once the 3-month outcomes arrive. Each check has a threshold that raises an alert.
-3. Matching leads to agents. The bandit picks a channel for each segment; the same approach could decide which telesales agent gets which lead.
+   Framework: a population stability index (PSI) per input right away, then actual against expected buyers and AUC once outcomes arrive 3 months later.
+3. Matching leads to agents. The same approach as the channel bandit could pick which telesales agent calls which lead.
 
-   Framework: a bandit learns each agent's bought rate in each segment, as it does for channels, and an assignment LP gives leads to agents for the most expected sales, within the number of calls each agent can make a day.
+   Framework: a bandit learns each agent's bought rate by segment, and an assignment LP shares out the leads within each agent's daily calls.
 
 ## Glossary
 
@@ -232,4 +232,4 @@ This article stops at the sale. Next, I want to add:
 - Gini: how well a model ranks customers by claims. 0 is random.
 - Loss ratio: claims paid divided by premium earned. Above 100% the insurer loses money before any costs.
 - Information value: how well one attribute separates buyers from non-buyers. Above 0.3 counts as strong.
-- LP (linear programming): picks the best choice under constraints. Here, one package and one price per segment.
+- LP (linear programming): picks the best choice under constraints. Here, one package and one price per segment. Each choice is a yes or no, so strictly it is an integer linear program.
