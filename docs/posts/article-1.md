@@ -22,7 +22,7 @@ The code is on GitHub at [github.com/wallik3/propensity-to-buy-model](https://gi
 
 ## Data
 
-Suppose we work for a bancassurance business, a bank that sells insurance as an agent (ธนาคารที่เป็นตัวแทนขายประกัน). We sell only health insurance on quarterly contracts that renew. The simulated bank has 20,000 customers over 24 months, January 2024 to December 2025:
+Suppose we work for a bancassurance business, a bank that sells insurance as an agent (ธนาคารที่เป็นตัวแทนขายประกัน). We sell only health insurance on quarterly contracts that renew. There are 16 packages: an annual hospital limit of 500k, 1M, 3M or 5M THB, a 0% or 30% copay, and an outpatient (OPD) rider or not. The simulated bank has 20,000 customers over 24 months, January 2024 to December 2025:
 
 | Table | One row is | Rows | What we use it for |
 | --- | --- | --- | --- |
@@ -171,7 +171,7 @@ A hot, high lead who is also substandard is still someone to sell to, at a highe
 
 1. Segments. Income and age separate buyers best (information value 0.71 and 0.59). Optimal 2D bins on the two give six behaviour bins, which make 18 segments with the 3 risk levels.
 2. Price test. The bank never changed its prices, so we run a simulated test from September to November 2024, before the LP starts: 15,000 SMS offers of the standard plan at random prices from 0.5 to 1.5 times list. Take-up falls about 1.4% for each 1% higher price.
-3. LP. Each month, for every segment, the LP picks one of 16 packages at one of 10 prices, or no offer, for the most expected margin. Expected margin adds up, over the segment's leads, the chance each one buys at that price times what a sale earns over 3 years (premium after 25% expenses, minus expected claims), minus the cost of contact. Each segment's expected loss ratio must stay between 45% and 65%, the premium at most 5% of income, and the whole book's loss ratio under 60%.
+3. LP. Each month, the LP gives every segment one of 16 packages (4 limits × 2 copays × OPD rider or not) at one of 10 prices (0.5 to 1.5 times list), or no offer, whichever earns the most expected margin. That margin is each lead's chance of buying at that price times what a sale earns over 3 years (premium after 25% expenses, minus expected claims), added up over the segment, minus the cost of contact. It must keep each segment's expected loss ratio between 45% and 65% and its premium at most 5% of its income, and the whole book's loss ratio under 60%.
 
 Price follows risk. In September 2025, customers earning 33k THB a month or more and under 46 (bin B1) pay 0.8 times list if preferred, 1.1 if standard and 1.5 if substandard. 11 of the 18 segments get an offer. The other 7 either can't afford a package priced for their risk or lose money on every package.
 
