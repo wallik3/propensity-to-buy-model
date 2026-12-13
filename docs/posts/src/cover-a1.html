@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Article cover</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#101822;--ink:#ffffff;--muted:#9aa6b3;--dim:#6f7c8a;--blue:#5f9fe8;--line:#253244}
+html,body{margin:0;background:var(--bg)}
+#fig{width:1920px;height:1080px;box-sizing:border-box;padding:200px 150px 0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans",sans-serif;position:relative;overflow:hidden}
+.eyebrow{font-size:28px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:0 0 28px}
+h1{font-size:92px;line-height:1.06;font-weight:600;letter-spacing:-.02em;margin:0;max-width:1450px}
+.kpis{display:flex;gap:56px;margin-top:84px}
+.kpi{flex:0 0 auto;border-left:6px solid var(--blue);padding:4px 0 6px 32px}
+.kpi .label{font-size:30px;color:var(--muted);margin:0 0 10px}
+.kpi .val{font-size:88px;font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.kpi .from{color:var(--dim);font-weight:500}
+.kpi .arrow{color:var(--dim);font-weight:400;margin:0 18px}
+.kpi .unit{font-size:44px;font-weight:500;color:var(--muted);margin-left:10px}
+.foot{position:absolute;left:150px;right:150px;bottom:96px;display:flex;justify-content:space-between;
+  font-size:27px;color:var(--muted);border-top:2px solid var(--line);padding-top:26px}
+</style></head><body>
+<div id="fig">
+  <p class="eyebrow">Health insurance · Bancassurance</p>
+  <h1>Who gets a health insurance offer, and at what price?</h1>
+  <div class="kpis">
+    <div class="kpi"><p class="label">Bought rate</p>
+      <div class="val"><span class="from">1.82%</span><span class="arrow">→</span>4.35%</div></div>
+    <div class="kpi"><p class="label">Margin per offer</p>
+      <div class="val"><span class="from">32</span><span class="arrow">→</span>647<span class="unit">THB</span></div></div>
+  </div>
+  <div class="foot"><span>ML scoring · Channel bandit · LP pricing</span><span>All data simulated</span></div>
+</div>
+</body></html>
