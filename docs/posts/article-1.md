@@ -209,8 +209,14 @@ Code: [06_channel_bandit_and_value](https://github.com/wallik3/propensity-to-buy
 This article stops at the sale. Next, I want to add:
 
 1. Renewals. Margin here assumes every policy stays 3 years at the price it was sold at, so nothing stops the LP from taking the highest price its limits allow. A higher price can also make more customers lapse at renewal. A lapse model would turn margin per offer into lifetime value and give the LP a real trade-off. That is the next article.
+
+   Framework: a discrete-time survival model, a logistic regression with one row per policy at each quarterly renewal, gives the chance of lapsing from the price, its share of income, tenure and recent claims. Lifetime value adds up each quarter's margin times the chance the policy is still on the books, and the LP maximises take-up times lifetime value. A renewal price test, like the one for new sales, measures how lapses respond to price.
 2. Monitoring. The models are refitted every month, so each month should also check that their inputs haven't drifted and that predicted buyers still match actual ones.
+
+   Framework: a population stability index (PSI) for each input compares this month's customers with the training months, so drift shows up right away. Actual against expected buyers and the out-of-time AUC follow once the 3-month outcomes arrive. Each check has a threshold that raises an alert.
 3. Matching leads to agents. The bandit picks a channel for each segment; the same approach could decide which telesales agent gets which lead.
+
+   Framework: a bandit learns each agent's bought rate in each segment, as it does for channels, and an assignment LP gives leads to agents for the most expected sales, within the number of calls each agent can make a day.
 
 ## Glossary
 
